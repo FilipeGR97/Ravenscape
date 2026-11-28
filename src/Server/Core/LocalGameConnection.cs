@@ -44,19 +44,19 @@ public sealed class LocalGameConnection : IGameConnection
         new(new SqliteSaveRepository(saveFilePath), logger, dataDirectory);
 
     /// <exception cref="PersistenceException">The save is in use by another session or could not be read.</exception>
-    /// <exception cref="GameDataException">The map file is missing or invalid.</exception>
+    /// <exception cref="GameDataException">A data file is missing, invalid or references something that does not exist.</exception>
     public void Connect()
     {
         if (_host is not null)
             throw new InvalidOperationException("Already connected.");
 
         // The simulation reads its own copy of the data, never the client's: in the online
-        // phase the client cannot be trusted to say what the map is.
-        var map = WorldMapLoader.Load(WorldPaths.MapFile(_dataDirectory, WorldRules.StartingMapId));
+        // phase the client cannot be trusted to say what the map or the items are.
+        var content = GameContent.Load(_dataDirectory, WorldRules.StartingMapId);
         var sessionLock = _repository.AcquireSessionLock();
         try
         {
-            var simulation = GameSimulation.LoadOrCreate(_repository, _logger, _timeProvider, _settings, map, _random);
+            var simulation = GameSimulation.LoadOrCreate(_repository, _logger, _timeProvider, _settings, content, _random);
             var host = new SimulationHost(simulation, _logger, _settings.TickDuration);
             host.Start();
             _host = host;

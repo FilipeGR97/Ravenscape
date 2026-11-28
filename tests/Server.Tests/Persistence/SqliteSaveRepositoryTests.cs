@@ -56,7 +56,7 @@ public sealed class SqliteSaveRepositoryTests : IDisposable
     {
         new SqliteSaveRepository(_file.Path).Save(new SaveData(1, SavedAt));
 
-        Assert.Equal(2L, Scalar("PRAGMA user_version;"));
+        Assert.Equal(3L, Scalar("PRAGMA user_version;"));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class SqliteSaveRepositoryTests : IDisposable
 
         Assert.Equal(321, loaded?.WorldTick);
         Assert.Null(loaded?.PlayerPosition);
-        Assert.Equal(2L, Scalar("PRAGMA user_version;"));
+        Assert.Equal(3L, Scalar("PRAGMA user_version;"));
         string backup = repository.BackupPathFor(1);
         Assert.True(File.Exists(backup), "Backup of the v1 save was not created.");
         Assert.Equal(1L, ScalarOn(backup, "PRAGMA user_version;"));

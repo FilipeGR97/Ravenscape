@@ -139,7 +139,7 @@ public sealed class SimulationHostTests
     {
         logger = new RecordingLogger();
         var simulation = GameSimulation.LoadOrCreate(
-            repository, logger, FixedTimeProvider.Default, FastSettings, TestWorlds.OpenField(), new Random(1));
+            repository, logger, FixedTimeProvider.Default, FastSettings, TestWorlds.RealContent.WithMap(TestWorlds.OpenField()), new Random(1));
         return new SimulationHost(simulation, logger, FastSettings.TickDuration);
     }
 

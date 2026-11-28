@@ -1,3 +1,5 @@
+using Ravenscape.Server.Skills;
+using Ravenscape.Shared.Data;
 using Ravenscape.Server.Npcs;
 using Ravenscape.Server.Persistence;
 using Ravenscape.Server.Players;
@@ -51,14 +53,14 @@ public sealed class GameSimulation
         IGameLogger logger,
         TimeProvider timeProvider,
         SimulationSettings settings,
-        WorldMap map,
+        GameContent content,
         Random random)
     {
         ArgumentNullException.ThrowIfNull(repository);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(random);
         if (settings.MaxCommandsPerTick < 1)
             throw new ArgumentOutOfRangeException(nameof(settings), "MaxCommandsPerTick must be at least 1.");
@@ -68,8 +70,9 @@ public sealed class GameSimulation
             ? "No save found. Starting a new world."
             : $"Save loaded at tick {save.WorldTick} (saved {save.SavedAtUtc:O}).");
 
-        var start = ChoosePlayerStart(save, map, logger);
-        var world = new WorldState(map, start, WorldRules.DefaultPlayerName, save?.WorldTick ?? 0);
+        var start = ChoosePlayerStart(save, content.Map, logger);
+        var character = CharacterSnapshots.FromSave(save?.Character, content, logger);
+        var world = new WorldState(content, start, WorldRules.DefaultPlayerName, character, save?.WorldTick ?? 0);
         var saveSystem = new SaveSystem(repository, logger, timeProvider, settings.AutosaveIntervalTicks);
         var pipeline = new TickPipeline(new ITickSystem[]
         {
@@ -77,6 +80,9 @@ public sealed class GameSimulation
             new MovementSystem(),
             new DoorSystem(),
             new BotSystem(world, random),
+            new WorldObjectsSystem(),
+            new GatheringSystem(random),
+            new FiremakingSystem(random),
             saveSystem,
             new StateBroadcastSystem(),
         });
@@ -112,7 +118,12 @@ public sealed class GameSimulation
     {
         if (save?.PlayerPosition is not { } saved)
             return map.PlayerSpawn;
-        if (map.Collision.IsWalkable(saved))
+
+        // Objects (trees, rocks) block their tile; the map may have gained one where the player stood.
+        var objectTiles = map.Objects.Select(o => o.Position).ToHashSet();
+        bool IsFree(TilePosition tile) => map.Collision.IsWalkable(tile) && !objectTiles.Contains(tile);
+
+        if (IsFree(saved))
             return saved;
 
         if (map.Collision.GetTile(saved) == TileKind.Door)
@@ -120,7 +131,7 @@ public sealed class GameSimulation
             foreach (var direction in Direction.All)
             {
                 var beside = saved.Step(direction);
-                if (map.Collision.IsWalkable(beside))
+                if (IsFree(beside))
                     return beside;
             }
         }

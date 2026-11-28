@@ -52,19 +52,24 @@ public sealed class SqliteSaveRepository : ISaveRepository
 
         return Execute("load", connection =>
         {
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT world_tick, saved_at_utc, player_x, player_z FROM world_state WHERE id = 1;";
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
+            SaveData? world;
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT world_tick, saved_at_utc, player_x, player_z FROM world_state WHERE id = 1;";
+                using var reader = command.ExecuteReader();
+                if (!reader.Read())
+                    return null;
 
-            TilePosition? position = reader.IsDBNull(2) || reader.IsDBNull(3)
-                ? null
-                : new TilePosition(reader.GetInt32(2), reader.GetInt32(3));
-            return new SaveData(
-                reader.GetInt64(0),
-                DateTimeOffset.Parse(reader.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                position);
+                TilePosition? position = reader.IsDBNull(2) || reader.IsDBNull(3)
+                    ? null
+                    : new TilePosition(reader.GetInt32(2), reader.GetInt32(3));
+                world = new SaveData(
+                    reader.GetInt64(0),
+                    DateTimeOffset.Parse(reader.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                    position);
+            }
+
+            return world with { Character = CharacterRows.Read(connection) };
         });
     }
 
@@ -91,6 +96,8 @@ public sealed class SqliteSaveRepository : ISaveRepository
             command.Parameters.AddWithValue("$playerX", (object?)data.PlayerPosition?.X ?? DBNull.Value);
             command.Parameters.AddWithValue("$playerZ", (object?)data.PlayerPosition?.Z ?? DBNull.Value);
             command.ExecuteNonQuery();
+            if (data.Character is not null)
+                CharacterRows.Write(connection, transaction, data.Character);
             transaction.Commit();
             return null;
         });

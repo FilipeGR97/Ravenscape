@@ -56,6 +56,27 @@ public sealed class GameContent
         return content;
     }
 
+    /// <summary>Same content on a different map (tests and tools). The new map's objects are checked too.</summary>
+    public GameContent WithMap(WorldMap map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var copy = new GameContent
+        {
+            Map = map,
+            Skills = Skills,
+            Items = Items,
+            ResourceNodes = ResourceNodes,
+            Fires = Fires,
+            Texts = Texts,
+            Combat = Combat,
+            StartingTools = StartingTools,
+        };
+        var problems = copy.FindBrokenReferences().ToList();
+        if (problems.Count > 0)
+            throw new GameDataException("Broken data references:\n  " + string.Join("\n  ", problems));
+        return copy;
+    }
+
     public IEnumerable<string> FindBrokenReferences()
     {
         foreach (var placed in Map.Objects)
