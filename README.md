@@ -141,7 +141,21 @@ ravenscape/
 
 ## Como rodar
 
-> Será preenchido no **Patch 0 — Fundação**, com os comandos oficiais de build, teste e execução do servidor e do cliente.
+### Pré-requisitos
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (versão fixada em `global.json`)
+- [Godot 4.7.2 **.NET**](https://godotengine.org/download) (a versão com C#, não a padrão)
+
+### Comandos (na raiz do repositório)
+
+```bash
+dotnet build Ravenscape.slnx                # compila tudo
+dotnet test --solution Ravenscape.slnx      # roda todos os testes
+```
+
+### Jogar
+Abra `src/Client/project.godot` no Godot .NET e aperte **F5**. Na fase offline a simulação do jogo roda dentro do próprio cliente; não há servidor para iniciar.
+
+O save fica em `%APPDATA%\Godot\app_userdata\Ravenscape\saves\ravenscape.db`.
 
 ---
 

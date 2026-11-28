@@ -23,13 +23,17 @@ Idioma: conversar e escrever textos de jogo, documentação e commits em **portu
 - Pathfinding: **A\* próprio em grade de tiles**, o mesmo no cliente e no servidor (não usar NavMesh para validação)
 - Tick do servidor: **600 ms**
 
-> Comandos oficiais de build, teste e execução: **preencher aqui no Patch 0.**
-> ```
-> build:   (a definir)
-> testes:  (a definir)
-> servidor:(a definir)
-> cliente: (a definir)
-> ```
+Comandos oficiais (rodar na raiz do repositório):
+```
+build:    dotnet build Ravenscape.slnx
+testes:   dotnet test --solution Ravenscape.slnx
+servidor: não existe processo separado na fase offline; a simulação roda embutida no cliente
+cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
+          (linha de comando: <Godot_v4.7.2-stable_mono_win64.exe> --path src/Client)
+```
+- SDK fixado em `global.json` (.NET 10, runner de testes Microsoft.Testing.Platform).
+- `Ravenscape.slnx` (raiz) tem todos os projetos. `src/Client/Ravenscape.Client.sln` existe só para o editor do Godot.
+- Save local do jogo: `%APPDATA%\Godot\app_userdata\Ravenscape\saves\ravenscape.db`.
 
 ## 3. Regras de ouro
 

@@ -1,5 +1,10 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Client/">
+    <Project Path="src/Client/Ravenscape.Client.csproj">
+      <BuildType Project="Debug" />
+    </Project>
+  </Folder>
   <Folder Name="/src/Server/">
     <Project Path="src/Server/Ravenscape.Server.csproj" />
   </Folder>
