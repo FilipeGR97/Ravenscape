@@ -2,7 +2,7 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
-## Patch 0 — Fundação (em andamento)
+## Patch 0 — Fundação (concluído em 2026-11-28)
 
 ### Adicionado
 - Estrutura de pastas do plano (`docs/`, `data/`, `src/`, `tests/`, `tools/`).

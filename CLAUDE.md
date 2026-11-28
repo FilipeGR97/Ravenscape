@@ -159,6 +159,8 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 
 ## 13. Patch atual
 
-> **Patch 0 — Fundação.** Estrutura de pastas, solution .NET (`Shared`, `Server`, testes), projeto Godot ligado à simulação **embutida** pela interface `IGameConnection`, loop de ticks de 600 ms, save mínimo em SQLite, e preenchimento da seção 2 deste arquivo com os comandos oficiais. **Sem rede.**
+> **Patch 1 — Mundo e movimento.** Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa. **Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação.
+
+Patches concluídos: **Patch 0 — Fundação** (2026-11-28).
 
 Atualize esta seção a cada patch concluído.
