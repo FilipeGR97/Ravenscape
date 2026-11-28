@@ -27,6 +27,7 @@ public partial class EntityView : Node3D
     private float _elapsed;
     private float _targetYaw;
     private bool _hasPosition;
+    private bool _movedSinceLastFrame;
 
     public int EntityId { get; private set; }
 
@@ -68,6 +69,13 @@ public partial class EntityView : Node3D
 
     public void MoveTo(TilePosition tile)
     {
+        // Several snapshots in one frame (the simulation catching up after a stall): finish
+        // the previous step instantly, so the glide is always one legal tile and never cuts
+        // a straight line through a wall corner.
+        if (_movedSinceLastFrame)
+            Position = _to;
+        _movedSinceLastFrame = true;
+
         var target = TileSpace.Center(tile);
         bool snap = !_hasPosition || Tile.ChebyshevDistanceTo(tile) > SnapDistanceTiles;
         _from = snap ? target : Position;
@@ -85,6 +93,7 @@ public partial class EntityView : Node3D
 
     public override void _Process(double delta)
     {
+        _movedSinceLastFrame = false;
         if (!_hasPosition)
             return;
 

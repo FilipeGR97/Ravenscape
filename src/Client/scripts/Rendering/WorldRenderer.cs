@@ -22,6 +22,7 @@ public partial class WorldRenderer : Node3D
     private static readonly Color DoorColor = new(0.45f, 0.28f, 0.14f);
 
     private readonly Dictionary<TilePosition, Node3D> _doorHinges = new();
+    private readonly HashSet<TilePosition> _openDoors = new();
 
     public CollisionMap? Collision { get; private set; }
 
@@ -31,6 +32,7 @@ public partial class WorldRenderer : Node3D
         foreach (var child in GetChildren())
             child.QueueFree();
         _doorHinges.Clear();
+        _openDoors.Clear();
         Collision = map.Collision;
 
         AddChild(BuildFloor(map.Collision));
@@ -41,19 +43,23 @@ public partial class WorldRenderer : Node3D
 
     public void SetOpenDoors(IReadOnlyList<TilePosition> openDoors)
     {
-        var open = openDoors.ToHashSet();
+        _openDoors.Clear();
+        _openDoors.UnionWith(openDoors);
         foreach (var (tile, hinge) in _doorHinges)
         {
-            float angle = open.Contains(tile) ? DoorOpenDegrees : 0f;
+            float angle = _openDoors.Contains(tile) ? DoorOpenDegrees : 0f;
             hinge.RotationDegrees = new Vector3(0f, (float)hinge.GetMeta("closed_yaw") + angle, 0f);
         }
     }
 
-    /// <summary>Visual height of whatever stands on a tile, used to pick what the mouse is over.</summary>
+    /// <summary>
+    /// Visual height of whatever stands on a tile, used to pick what the mouse is over.
+    /// An open doorway is flat: clicking just past it must walk through, not close the door.
+    /// </summary>
     public float TileHeight(TilePosition tile) => Collision?.GetTile(tile) switch
     {
         TileKind.Wall => WallHeight,
-        TileKind.Door => DoorHeight,
+        TileKind.Door when !_openDoors.Contains(tile) => DoorHeight,
         _ => 0f,
     };
 

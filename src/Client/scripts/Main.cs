@@ -88,6 +88,8 @@ public partial class Main : Node3D
 
     private void OnTileClicked(TilePosition tile, TileKind kind)
     {
+        // A snapshot from before this click must not count toward "player stopped".
+        _stillTicks = 0;
         if (kind == TileKind.Door)
         {
             _marker.HideMarker();

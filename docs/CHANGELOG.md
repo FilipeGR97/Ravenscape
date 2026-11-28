@@ -20,7 +20,16 @@ Notas de cada patch, do mais recente para o mais antigo.
   - Clique no chão para andar, com marcador de destino. Clique em porta para abrir ou fechar.
   - Movimento suavizado entre ticks, nomes sobre a cabeça e mensagens de recusa ("Longe demais.", "Não dá para chegar lá.").
 - **Ferramentas:** validador de dados (`tools/DataValidator`, atalho `tools/validar-dados.cmd`).
-- 118 testes automáticos.
+- 130 testes automáticos.
+
+### Corrigido (revisão do Patch 1)
+- Clicar logo depois de uma porta aberta fechava a porta em vez de passar por ela.
+- Valores enormes em `wanderRadius` ou `maxIdleTicks` nos dados derrubavam a simulação. Agora o validador recusa.
+- Salvar parado no vão de uma porta mandava o jogador para o spawn. Agora ele volta ao lado da porta.
+- Depois de um engasgo, personagens deslizavam em linha reta cortando paredes na tela.
+- O marcador de destino às vezes sumia logo depois do clique.
+- Num flood de cliques, os mais novos eram descartados. Agora vale sempre o último, e só ele calcula caminho.
+- Coordenadas extremas (`int.MinValue`) não estouram mais o cálculo de distância do A\*.
 
 ## Patch 0 — Fundação (concluído em 2026-11-28)
 

@@ -31,6 +31,19 @@ public sealed class DoorTests
     }
 
     [Fact]
+    public void LastStepAndDoorToggle_HappenInTheSameTick()
+    {
+        // Pins the phase order: DoorSystem must run after MovementSystem within a tick.
+        var simulation = TestWorlds.Simulation(TestWorlds.Map(Corridor, new TilePosition(1, 1)));
+        simulation.Enqueue(new InteractDoorCommand(Door));
+
+        simulation.ProcessTick();
+
+        Assert.Equal(new TilePosition(2, 1), simulation.World.Player.Position);
+        Assert.True(simulation.World.Doors.IsOpen(Door));
+    }
+
+    [Fact]
     public void OpenDoor_CanBeWalkedThrough_AndAppearsInSnapshot()
     {
         var simulation = NewSimulation();

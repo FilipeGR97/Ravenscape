@@ -49,14 +49,14 @@ public static class Pathfinder
         if (isGoal(start))
             return PathResult.AlreadyThere;
 
-        var open = new PriorityQueue<TilePosition, int>();
+        var open = new PriorityQueue<TilePosition, long>();
         var costSoFar = new Dictionary<TilePosition, int> { [start] = 0 };
         var cameFrom = new Dictionary<TilePosition, TilePosition>();
         var closed = new HashSet<TilePosition>();
         open.Enqueue(start, Heuristic(start, target));
 
         var closest = start;
-        int closestDistance = Heuristic(start, target);
+        long closestDistance = Heuristic(start, target);
 
         while (closed.Count < maxSearchNodes && open.TryDequeue(out var current, out _))
         {
@@ -65,7 +65,7 @@ public static class Pathfinder
             if (isGoal(current))
                 return new PathResult(Reconstruct(cameFrom, current), ReachedGoal: true);
 
-            int distance = Heuristic(current, target);
+            long distance = Heuristic(current, target);
             if (distance < closestDistance)
             {
                 closest = current;
@@ -94,10 +94,11 @@ public static class Pathfinder
     }
 
     // Octile distance: exact cost on an empty grid with these step costs.
-    private static int Heuristic(TilePosition from, TilePosition to)
+    // 64-bit so any pair of int coordinates is safe, even from a malformed request.
+    private static long Heuristic(TilePosition from, TilePosition to)
     {
-        int dx = Math.Abs(from.X - to.X);
-        int dz = Math.Abs(from.Z - to.Z);
+        long dx = Math.Abs((long)from.X - to.X);
+        long dz = Math.Abs((long)from.Z - to.Z);
         return (StraightCost * (dx + dz)) + ((DiagonalCost - (2 * StraightCost)) * Math.Min(dx, dz));
     }
 

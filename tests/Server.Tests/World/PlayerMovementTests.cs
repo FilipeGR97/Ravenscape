@@ -82,6 +82,8 @@ public sealed class PlayerMovementTests
     [Theory]
     [InlineData(-1, 1)]
     [InlineData(1, 99)]
+    [InlineData(int.MinValue, 0)]
+    [InlineData(int.MaxValue, int.MinValue)]
     public void MoveTo_OutsideMap_IsRejected(int x, int z)
     {
         var simulation = TestWorlds.Simulation(TestWorlds.OpenField());
@@ -131,6 +133,19 @@ public sealed class PlayerMovementTests
         TestWorlds.RunTicks(simulation, 10);
 
         Assert.Equal(new TilePosition(1, 5), Player(simulation));
+    }
+
+    [Fact]
+    public void ClickFlood_TheNewestClickSurvives()
+    {
+        var simulation = TestWorlds.Simulation(TestWorlds.OpenField());
+        for (int i = 0; i < TestWorlds.Settings.MaxCommandsPerTick + 20; i++)
+            simulation.Enqueue(new MoveToCommand(new(8, 1)));
+        simulation.Enqueue(new MoveToCommand(new(1, 7)));
+
+        TestWorlds.RunTicks(simulation, 10);
+
+        Assert.Equal(new TilePosition(1, 7), Player(simulation));
     }
 
     [Fact]

@@ -37,6 +37,8 @@ public sealed class WorldMapLoaderTests
     [InlineData("\"id\": \"mapa_teste\"", "\"id\": \"Mapa Teste\"", "must be lowercase")]
     [InlineData("\"door\" }", "\"lava\" }", "unknown tile 'lava'")]
     [InlineData("\"maxIdleTicks\": 3", "\"maxIdleTicks\": 0", "maxIdleTicks")]
+    [InlineData("\"maxIdleTicks\": 3", "\"maxIdleTicks\": 2147483647", "maxIdleTicks' must be an integer from 1 to 1000")]
+    [InlineData("\"wanderRadius\": 2", "\"wanderRadius\": 2147483647", "wanderRadius' must be an integer from 0 to 5")]
     [InlineData("\"x\": 2, \"z\": 1", "\"x\": 2, \"z\": 2", "'bots[0]' at (2, 2) is not a walkable")]
     public void Parse_InvalidData_ExplainsTheProblem(string find, string replace, string expectedMessage)
     {

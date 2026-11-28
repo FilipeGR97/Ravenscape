@@ -47,6 +47,20 @@ public sealed class GameSimulationTests
     }
 
     [Fact]
+    public void LoadOrCreate_SavedInDoorway_StartsBesideTheDoor()
+    {
+        // Doors load closed, so a doorway save must not trap the player or send them to spawn.
+        var map = TestWorlds.Map(new[] { "#####", "..D..", "#####" }, new TilePosition(0, 1));
+        var repository = new InMemorySaveRepository(new SaveData(10, DateTimeOffset.UnixEpoch, new TilePosition(2, 1)));
+
+        var simulation = TestWorlds.Simulation(map, repository);
+
+        var start = simulation.World.Player.Position;
+        Assert.True(start.IsCardinallyAdjacentTo(new TilePosition(2, 1)), $"Started at {start}");
+        Assert.True(map.Collision.IsWalkable(start));
+    }
+
+    [Fact]
     public void LoadOrCreate_OldSaveWithoutPosition_UsesSpawn()
     {
         var map = TestWorlds.OpenField();

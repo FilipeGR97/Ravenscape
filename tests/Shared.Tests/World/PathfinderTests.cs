@@ -156,6 +156,26 @@ public sealed class PathfinderTests
         Assert.Equal(first.Steps, second.Steps);
     }
 
+    [Theory]
+    [InlineData(int.MinValue, 0)]
+    [InlineData(int.MaxValue, int.MaxValue)]
+    [InlineData(int.MinValue, int.MinValue)]
+    public void ExtremeTarget_DoesNotOverflow(int x, int z)
+    {
+        var map = TestGrid.Parse("...", "...");
+
+        var path = Pathfinder.FindPath(map, new(1, 1), new(x, z), Budget);
+
+        Assert.False(path.ReachedGoal);
+    }
+
+    [Fact]
+    public void ChebyshevDistance_ExtremeCoordinates_CapsInsteadOfOverflowing()
+    {
+        Assert.Equal(int.MaxValue, new TilePosition(int.MaxValue, 0).ChebyshevDistanceTo(new(int.MinValue, 0)));
+        Assert.False(new TilePosition(int.MaxValue, 0).IsCardinallyAdjacentTo(new(int.MinValue, 0)));
+    }
+
     [Fact]
     public void OutsideMap_IsNeverWalkable()
     {

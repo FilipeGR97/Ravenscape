@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Ravenscape.Shared.Rules;
 
 namespace Ravenscape.Shared.World;
 
@@ -129,9 +130,10 @@ public static partial class WorldMapLoader
 
             var position = ParseTile(new TileFileModel { X = bot.X, Z = bot.Z }, source, field);
             RequireWalkable(collision, position, source, field);
-            int radius = RequireRange(bot.WanderRadius, 0, int.MaxValue, source, $"{field}.wanderRadius");
-            int minIdle = RequireRange(bot.MinIdleTicks, 1, int.MaxValue, source, $"{field}.minIdleTicks");
-            int maxIdle = RequireRange(bot.MaxIdleTicks, minIdle, int.MaxValue, source, $"{field}.maxIdleTicks");
+            int maxRadius = Math.Max(collision.Width, collision.Height);
+            int radius = RequireRange(bot.WanderRadius, 0, maxRadius, source, $"{field}.wanderRadius");
+            int minIdle = RequireRange(bot.MinIdleTicks, 1, BotRules.MaxIdleTicks, source, $"{field}.minIdleTicks");
+            int maxIdle = RequireRange(bot.MaxIdleTicks, minIdle, BotRules.MaxIdleTicks, source, $"{field}.maxIdleTicks");
 
             result.Add(new BotSpawn(id, Require(bot.Name, source, $"{field}.name"), position, radius, minIdle, maxIdle));
         }
@@ -155,7 +157,7 @@ public static partial class WorldMapLoader
     private static int RequireRange(int? value, int min, int max, string source, string field)
     {
         if (value is not int number || number < min || number > max)
-            throw new WorldDataException($"{source}: '{field}' must be an integer >= {min}.");
+            throw new WorldDataException($"{source}: '{field}' must be an integer from {min} to {max}.");
         return number;
     }
 

@@ -12,9 +12,6 @@ namespace Ravenscape.Server.Npcs;
 /// </summary>
 public sealed class BotSystem : ITickSystem
 {
-    /// <summary>Random tiles tried per decision before the bot just waits again.</summary>
-    public const int MaxWanderAttempts = 10;
-
     private readonly Random _random;
     private readonly List<BotBrain> _brains = new();
 
@@ -49,7 +46,7 @@ public sealed class BotSystem : ITickSystem
     private void TryStartWander(ITileWalkability collision, BotBrain brain)
     {
         var spawn = brain.Spawn;
-        for (int attempt = 0; attempt < MaxWanderAttempts; attempt++)
+        for (int attempt = 0; attempt < BotRules.MaxWanderAttempts; attempt++)
         {
             var target = new TilePosition(
                 spawn.Position.X + _random.Next(-spawn.WanderRadius, spawn.WanderRadius + 1),

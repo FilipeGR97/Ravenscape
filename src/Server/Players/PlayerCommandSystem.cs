@@ -19,17 +19,16 @@ public sealed class PlayerCommandSystem : ITickSystem
 
     public void Process(TickContext context)
     {
-        foreach (var command in context.Commands)
+        // Only the last movement request matters; earlier ones in the same tick would be
+        // overwritten anyway, so they are not even pathfound (cheap under a click flood).
+        switch (context.Commands.LastOrDefault(c => c is MoveToCommand or InteractDoorCommand))
         {
-            switch (command)
-            {
-                case MoveToCommand move:
-                    HandleMove(context, move.Target);
-                    break;
-                case InteractDoorCommand interact:
-                    HandleDoor(context, interact.Door);
-                    break;
-            }
+            case MoveToCommand move:
+                HandleMove(context, move.Target);
+                break;
+            case InteractDoorCommand interact:
+                HandleDoor(context, interact.Door);
+                break;
         }
     }
 

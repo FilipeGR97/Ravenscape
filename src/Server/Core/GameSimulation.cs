@@ -36,7 +36,10 @@ public sealed class GameSimulation
 
     public bool LoadedFromSave { get; }
 
-    /// <summary>Read-only view for tests and diagnostics; mutate only through commands.</summary>
+    /// <summary>
+    /// Live world state. Only for the simulation thread and for tests; other code must
+    /// go through commands and messages, never touch this from another thread.
+    /// </summary>
     public WorldState World => _world;
 
     /// <exception cref="PersistenceException">
@@ -102,8 +105,8 @@ public sealed class GameSimulation
     public SaveResultMessage SaveNow() => _saveSystem.SaveNow(_world);
 
     /// <summary>
-    /// Saved position if it is still a floor tile; otherwise the map spawn. The map can change
-    /// between versions, and doors always load closed, so a saved tile may no longer be valid.
+    /// Saved position if it is still a floor tile. Doors always load closed, so a player saved
+    /// in a doorway goes to a free tile beside it. Anything else (map changed) goes to spawn.
     /// </summary>
     private static TilePosition ChoosePlayerStart(SaveData? save, WorldMap map, IGameLogger logger)
     {
@@ -111,6 +114,16 @@ public sealed class GameSimulation
             return map.PlayerSpawn;
         if (map.Collision.IsWalkable(saved))
             return saved;
+
+        if (map.Collision.GetTile(saved) == TileKind.Door)
+        {
+            foreach (var direction in Direction.All)
+            {
+                var beside = saved.Step(direction);
+                if (map.Collision.IsWalkable(beside))
+                    return beside;
+            }
+        }
 
         logger.Warning($"Saved position {saved} is not walkable on map '{map.Id}'. Moving the player to spawn {map.PlayerSpawn}.");
         return map.PlayerSpawn;
@@ -122,7 +135,8 @@ public sealed class GameSimulation
         if (dropped > 0)
             _logger.Warning($"Tick {_world.CurrentTick}: dropped {dropped} commands over the per-tick limit of {_maxCommandsPerTick}.");
 
-        var accepted = _pendingCommands.Take(_maxCommandsPerTick).ToArray();
+        // Keep the newest: the player's latest intent is the one that should survive a flood.
+        var accepted = _pendingCommands.TakeLast(_maxCommandsPerTick).ToArray();
         _pendingCommands.Clear();
         return accepted;
     }

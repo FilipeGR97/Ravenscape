@@ -106,7 +106,9 @@ public sealed class SqliteSaveRepository : ISaveRepository
             SaveSchemaMigrator.Migrate(connection, oldVersion => BackUp(connection, oldVersion));
             return action(connection);
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or FormatException)
+        // Overflow/InvalidCast: a tampered or corrupted value that does not fit its column type.
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException
+                                       or FormatException or OverflowException or InvalidCastException)
         {
             throw new PersistenceException($"Failed to {operation} save file '{FilePath}': {ex.Message}", ex);
         }
