@@ -123,11 +123,23 @@ public partial class EntityView : Node3D
             return;
         Activity = activity;
         _swingTime = 0f;
-        _tool ??= CreateTool();
-        _tool.Visible = activity is EntityActivity.Woodcutting or EntityActivity.Mining;
-        _tool.RotationDegrees = Vector3.Zero;
+        _hatchet ??= CreateTool(isPickaxe: false);
+        _pickaxe ??= CreateTool(isPickaxe: true);
+        _hatchet.Visible = activity == EntityActivity.Woodcutting;
+        _pickaxe.Visible = activity == EntityActivity.Mining;
+        _hatchet.RotationDegrees = Vector3.Zero;
+        _pickaxe.RotationDegrees = Vector3.Zero;
         Scale = Vector3.One;
     }
+
+    /// <summary>The tool in hand for the current activity (null when nothing is held).</summary>
+    private Node3D? _tool => Activity switch
+    {
+        EntityActivity.Woodcutting => _hatchet,
+        EntityActivity.Mining => _pickaxe,
+        EntityActivity.Firemaking => _hatchet, // Only used as "something is happening"; hidden.
+        _ => null,
+    };
 
     private void AnimateWork(float step)
     {
@@ -151,19 +163,22 @@ public partial class EntityView : Node3D
             ToolStrike?.Invoke(Activity);
     }
 
-    private Node3D CreateTool()
+    /// <summary>Placeholder tools: a hatchet has a flat blade, a pickaxe a long pointed head across the handle.</summary>
+    private Node3D CreateTool(bool isPickaxe)
     {
-        var pivot = new Node3D { Position = new Vector3(0.28f, BodyHeight * 0.62f, 0.1f) };
+        var pivot = new Node3D { Position = new Vector3(0.28f, BodyHeight * 0.62f, 0.1f), Visible = false };
         pivot.AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.05f, 0.55f) },
-            Position = new Vector3(0f, 0f, 0.27f),
+            Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.05f, 0.6f) },
+            Position = new Vector3(0f, 0f, 0.3f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHandleColor },
         });
         pivot.AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.18f, 0.08f) },
-            Position = new Vector3(0f, 0.06f, 0.52f),
+            Mesh = isPickaxe
+                ? new BoxMesh { Size = new Vector3(0.05f, 0.46f, 0.06f) }
+                : new BoxMesh { Size = new Vector3(0.03f, 0.2f, 0.14f) },
+            Position = isPickaxe ? new Vector3(0f, 0f, 0.58f) : new Vector3(0f, 0.08f, 0.55f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHeadColor },
         });
         AddChild(pivot);
@@ -173,6 +188,7 @@ public partial class EntityView : Node3D
     private const float SwingSeconds = 1.2f;
     private static readonly Color ToolHandleColor = new(0.72f, 0.62f, 0.45f);
     private static readonly Color ToolHeadColor = new(0.25f, 0.25f, 0.28f);
-    private Node3D? _tool;
+    private Node3D? _hatchet;
+    private Node3D? _pickaxe;
     private float _swingTime;
 }

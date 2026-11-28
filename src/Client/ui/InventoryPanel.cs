@@ -16,6 +16,7 @@ public partial class InventoryPanel : VBoxContainer
     private Catalog<ItemDefinition>? _items;
     private GameTextCatalog? _texts;
     private Label _toolsLabel = null!;
+    private HBoxContainer _toolRow = null!;
 
     /// <summary>Slot index plus whether Shift (examine) and Ctrl (drop) were held.</summary>
     public event Action<int, bool, bool>? SlotClicked;
@@ -44,10 +45,14 @@ public partial class InventoryPanel : VBoxContainer
             ShowEmpty(button);
         }
 
-        _toolsLabel = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        // Tool bag: separate row, outside the 28 slots, so tools never take inventory space.
+        _toolsLabel = new Label();
         _toolsLabel.AddThemeFontSizeOverride("font_size", 12);
         _toolsLabel.AddThemeColorOverride("font_color", UiStyle.Parchment);
         AddChild(_toolsLabel);
+        _toolRow = new HBoxContainer();
+        _toolRow.AddThemeConstantOverride("separation", 4);
+        AddChild(_toolRow);
     }
 
     public void Configure(Catalog<ItemDefinition> items, GameTextCatalog texts)
@@ -77,8 +82,35 @@ public partial class InventoryPanel : VBoxContainer
             button.AddThemeStyleboxOverride("pressed", style);
         }
 
-        var names = tools.Select(id => _items is not null && _items.TryGet(id, out var tool) ? tool.Name : id);
-        _toolsLabel.Text = _texts?.Format(GameTextKeys.ToolBag, new Dictionary<string, string> { ["tools"] = string.Join(", ", names) }) ?? string.Empty;
+        _toolsLabel.Text = _texts?.Format(GameTextKeys.ToolBag) ?? string.Empty;
+        ShowTools(tools);
+    }
+
+    private void ShowTools(IReadOnlyList<string> tools)
+    {
+        foreach (var child in _toolRow.GetChildren())
+            child.QueueFree();
+
+        foreach (string id in tools)
+        {
+            if (_items is null || !_items.TryGet(id, out var tool))
+                continue;
+            var slot = new Button
+            {
+                Text = tool.Name,
+                TooltipText = $"{tool.Name}\n{tool.Examine}",
+                CustomMinimumSize = new Vector2(88, 40),
+                FocusMode = FocusModeEnum.None,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                ClipText = true,
+            };
+            slot.AddThemeFontSizeOverride("font_size", 10);
+            var style = UiStyle.Slot(ItemIcons.ColorOf(tool.Id));
+            slot.AddThemeStyleboxOverride("normal", style);
+            slot.AddThemeStyleboxOverride("hover", UiStyle.Slot(ItemIcons.ColorOf(tool.Id).Lightened(0.2f)));
+            slot.AddThemeStyleboxOverride("pressed", style);
+            _toolRow.AddChild(slot);
+        }
     }
 
     private static void ShowEmpty(Button button)

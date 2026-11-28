@@ -2,12 +2,13 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
-## Patch 2 — Habilidades e coleta (em andamento)
+## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 
 ### Decisões do dono
 - **Coleta é point-and-click puro:** um clique e o personagem trabalha sozinho **até aquele recurso acabar**; então para e espera o próximo clique. Vale para todas as habilidades (a fogueira acende uma por clique). Botões e poderes ficam só no combate. Proposta 0001 (Técnicas de Ofício) recusada.
 - **Um mapa só, vivo:** o antigo campo de testes virou **o mundo** (`data/world/mundo.json`), que cresce região por região. Ganhou **floresta ao norte** e **mineração a leste**.
 - Catálogo de conteúdo aprovado (`docs/catalogo/patch-2.md`). Ritmo de XP aprovado: ~200 h até o 99.
+- **Personagens podem passar uns pelos outros** (modelo clássico): jogador e bots não se bloqueiam.
 
 ### Adicionado
 - **Curva de XP única** (`data/skills/xp_curve.json`): ~60 mil XP no nível 50 e ~10 milhões no 99.
@@ -16,6 +17,7 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Lenharia:** Pinheiro (1), Freixo (15), Cedro-rubro (30). **Mineração:** Cobre e Estanho (1), Ferro (12). Árvores viram toco e renascem; rochas esgotam a cada minério e renascem.
 - **Fogueira (Sobrevivência):** clicar numa tora acende uma fogueira; o personagem dá um passo ao lado (evitando vãos de porta). A fogueira bloqueia o tile, ilumina em volta e apaga depois de um tempo. O ritmo vem da Pederneira.
 - **Largar item:** Ctrl+clique no inventário.
+- **Bolsa de ferramentas visível:** fileira de slots abaixo do inventário; a ferramenta na mão tem o formato certo (machadinha ou picareta).
 - **Examinar:** Shift+clique no mundo ou no inventário. O texto da ação aparece sob o mouse ("Cortar Pinheiro").
 - **Feedback:** chat com as mensagens do jogo, XP subindo na tela, aviso grande de nível, animação de trabalho e sons provisórios (gerados em código, sem licença).
 - **Dados validados de ponta a ponta:** `GameContent` confere toda referência (tipo de objeto, item produzido, ferramenta, texto). Validador e jogo usam o mesmo código.

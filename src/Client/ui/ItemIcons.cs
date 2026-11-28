@@ -17,6 +17,9 @@ public static class ItemIcons
         ["ore_copper"] = new Color(0.80f, 0.42f, 0.18f),
         ["ore_tin"] = new Color(0.62f, 0.68f, 0.74f),
         ["ore_iron"] = new Color(0.25f, 0.25f, 0.28f),
+        ["tool_hatchet_field"] = new Color(0.42f, 0.36f, 0.30f),
+        ["tool_pickaxe_field"] = new Color(0.36f, 0.34f, 0.32f),
+        ["tool_flint"] = new Color(0.20f, 0.20f, 0.22f),
     };
 
     private static readonly Color Fallback = new(0.4f, 0.4f, 0.45f);

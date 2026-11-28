@@ -34,7 +34,7 @@
     // Interface
     "ui_tab_inventory": "Inventário",
     "ui_tab_skills": "Habilidades",
-    "ui_tool_bag": "Bolsa de ferramentas: {tools}",
+    "ui_tool_bag": "Bolsa de ferramentas (não ocupa o inventário)",
     "ui_skill_progress": "{skill}: {xp} XP\nFaltam {remaining} XP para o nível {next}",
     "ui_skill_max": "{skill}: {xp} XP (nível máximo)",
     "ui_levels_footer": "Nível total: {total}    Nível de combate: {combat}",
