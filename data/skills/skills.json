@@ -1,0 +1,17 @@
+{
+  // As 11 habilidades da Fase A (docs/HABILIDADES.md, seção 2), na ordem do painel.
+  // ids são estáveis: nunca renomear ou reaproveitar sem migração do save.
+  "skills": [
+    { "id": "strength", "name": "Força", "group": "combat", "affectsCombatLevel": true },
+    { "id": "defence", "name": "Defesa", "group": "combat", "affectsCombatLevel": true },
+    { "id": "life", "name": "Vida", "group": "combat", "affectsCombatLevel": true, "startLevel": 10 },
+    { "id": "ranged", "name": "Distância", "group": "combat", "affectsCombatLevel": true },
+    { "id": "magic", "name": "Magia", "group": "combat", "affectsCombatLevel": true },
+    { "id": "woodcutting", "name": "Lenharia", "group": "gathering" },
+    { "id": "mining", "name": "Mineração", "group": "gathering" },
+    { "id": "fishing", "name": "Pesca", "group": "gathering" },
+    { "id": "cooking", "name": "Cozinha", "group": "production" },
+    { "id": "smithing", "name": "Forja", "group": "production" },
+    { "id": "survival", "name": "Sobrevivência", "group": "world" }
+  ]
+}

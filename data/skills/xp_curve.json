@@ -1,0 +1,11 @@
+{
+  // Curva única de XP de todas as habilidades (docs/HABILIDADES.md, seção 9).
+  // XP para ir do nível N ao N+1 = floor(firstLevelXp × growthPerLevel^(N-1)).
+  // Com 40 e 1,11: nível 50 ≈ 60 mil XP e nível 99 ≈ 10 milhões de XP.
+  // Ritmo aprovado pelo dono: ~5 h até o 50 e ~200 h até o 99 numa habilidade de coleta.
+  "firstLevelXp": 40,
+  "growthPerLevel": 1.11,
+  "maxLevel": 99,
+  // Depois do 99 o XP continua contando até este teto (meta de longo prazo).
+  "maxXp": 50000000
+}
