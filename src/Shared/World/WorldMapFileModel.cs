@@ -18,6 +18,44 @@ internal sealed class WorldMapFileModel
     public List<string>? Rows { get; set; }
 
     public List<ObjectFileModel>? Objects { get; set; }
+
+    public List<RegionFileModel>? Regions { get; set; }
+
+    public List<BuildingFileModel>? Buildings { get; set; }
+
+    public string? DefaultAtmosphere { get; set; }
+}
+
+internal sealed class RegionFileModel
+{
+    public string? Id { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? Atmosphere { get; set; }
+
+    public int? X { get; set; }
+
+    public int? Z { get; set; }
+
+    public int? Width { get; set; }
+
+    public int? Height { get; set; }
+
+    public bool? Wilderness { get; set; }
+}
+
+internal sealed class BuildingFileModel
+{
+    public int? X { get; set; }
+
+    public int? Z { get; set; }
+
+    public int? Width { get; set; }
+
+    public int? Height { get; set; }
+
+    public string? Style { get; set; }
 }
 
 internal sealed class ObjectFileModel

@@ -23,6 +23,19 @@ public static partial class WorldMapLoader
         ["floor"] = TileKind.Floor,
         ["wall"] = TileKind.Wall,
         ["door"] = TileKind.Door,
+        ["water"] = TileKind.Water,
+    };
+
+    private static readonly Dictionary<string, GroundKind> GroundKindsByName = new(StringComparer.Ordinal)
+    {
+        ["grass"] = GroundKind.Grass,
+        ["path"] = GroundKind.Path,
+        ["stone"] = GroundKind.Stone,
+        ["sand"] = GroundKind.Sand,
+        ["dirt"] = GroundKind.Dirt,
+        ["wild"] = GroundKind.WildGround,
+        ["wood"] = GroundKind.Wood,
+        ["riverbed"] = GroundKind.Riverbed,
     };
 
     public static WorldMap Load(string filePath)
@@ -64,7 +77,7 @@ public static partial class WorldMapLoader
         string id = RequireId(model.Id, source, "id");
         string name = Require(model.Name, source, "name");
         var legend = ParseLegend(model.Legend, source);
-        var collision = ParseRows(model.Rows, legend, source);
+        var (collision, ground) = ParseRows(model.Rows, legend, source);
 
         var objects = ParseObjects(model.Objects, collision, source);
         var occupied = objects.Select(o => o.Position).ToHashSet();
@@ -76,7 +89,10 @@ public static partial class WorldMapLoader
         for (int i = 0; i < bots.Count; i++)
             RequireFree(occupied, bots[i].Position, source, $"bots[{i}]");
 
-        return new WorldMap(id, name, collision, spawn, bots, objects);
+        var regions = WorldMapAreasParser.ParseRegions(model.Regions, collision, source);
+        var buildings = WorldMapAreasParser.ParseBuildings(model.Buildings, collision, source);
+        string defaultAtmosphere = model.DefaultAtmosphere is null ? "fields" : RequireId(model.DefaultAtmosphere, source, "defaultAtmosphere");
+        return new WorldMap(id, name, collision, spawn, bots, objects, ground, regions, buildings, defaultAtmosphere);
     }
 
     /// <summary>Objects stand on floor tiles, one per tile. Whether the type exists is checked by the data validator.</summary>
@@ -104,26 +120,42 @@ public static partial class WorldMapLoader
             throw new GameDataException($"{source}: '{field}' at {tile} is on top of an object.");
     }
 
-    private static Dictionary<char, TileKind> ParseLegend(Dictionary<string, string>? legend, string source)
+    /// <summary>Legend values are "tile" or "tile:ground", e.g. "floor", "floor:path", "water".</summary>
+    private static Dictionary<char, (TileKind Tile, GroundKind Ground)> ParseLegend(Dictionary<string, string>? legend, string source)
     {
         if (legend is null || legend.Count == 0)
             throw new GameDataException($"{source}: 'legend' is required.");
 
-        var result = new Dictionary<char, TileKind>();
-        foreach (var (symbol, kindName) in legend)
+        var result = new Dictionary<char, (TileKind, GroundKind)>();
+        foreach (var (symbol, value) in legend)
         {
             if (symbol.Length != 1)
                 throw new GameDataException($"{source}: legend key '{symbol}' must be a single character.");
-            if (!TileKindsByName.TryGetValue(kindName, out var kind))
+
+            string[] parts = value.Split(':');
+            if (parts.Length > 2 || !TileKindsByName.TryGetValue(parts[0], out var kind))
                 throw new GameDataException(
-                    $"{source}: legend '{symbol}' uses unknown tile '{kindName}'. Known: {string.Join(", ", TileKindsByName.Keys)}.");
-            result[symbol[0]] = kind;
+                    $"{source}: legend '{symbol}' uses unknown tile '{value}'. Known: {string.Join(", ", TileKindsByName.Keys)}.");
+
+            var ground = DefaultGround(kind);
+            if (parts.Length == 2 && !GroundKindsByName.TryGetValue(parts[1], out ground))
+                throw new GameDataException(
+                    $"{source}: legend '{symbol}' uses unknown ground '{parts[1]}'. Known: {string.Join(", ", GroundKindsByName.Keys)}.");
+            result[symbol[0]] = (kind, ground);
         }
 
         return result;
     }
 
-    private static CollisionMap ParseRows(List<string>? rows, Dictionary<char, TileKind> legend, string source)
+    private static GroundKind DefaultGround(TileKind kind) => kind switch
+    {
+        TileKind.Wall => GroundKind.Stone,
+        TileKind.Door => GroundKind.Wood,
+        TileKind.Water => GroundKind.Riverbed,
+        _ => GroundKind.Grass,
+    };
+
+    private static (CollisionMap Collision, GroundMap Ground) ParseRows(List<string>? rows, Dictionary<char, (TileKind Tile, GroundKind Ground)> legend, string source)
     {
         if (rows is null || rows.Count == 0)
             throw new GameDataException($"{source}: 'rows' is required.");
@@ -133,6 +165,7 @@ public static partial class WorldMapLoader
             throw new GameDataException($"{source}: rows cannot be empty.");
 
         var tiles = new TileKind[width * rows.Count];
+        var ground = new GroundKind[width * rows.Count];
         for (int z = 0; z < rows.Count; z++)
         {
             if (rows[z].Length != width)
@@ -140,13 +173,14 @@ public static partial class WorldMapLoader
 
             for (int x = 0; x < width; x++)
             {
-                if (!legend.TryGetValue(rows[z][x], out var kind))
+                if (!legend.TryGetValue(rows[z][x], out var entry))
                     throw new GameDataException($"{source}: unknown symbol '{rows[z][x]}' at ({x}, {z}).");
-                tiles[(z * width) + x] = kind;
+                tiles[(z * width) + x] = entry.Tile;
+                ground[(z * width) + x] = entry.Ground;
             }
         }
 
-        return new CollisionMap(width, rows.Count, tiles);
+        return (new CollisionMap(width, rows.Count, tiles), new GroundMap(width, rows.Count, ground));
     }
 
     private static List<BotSpawn> ParseBots(List<BotFileModel>? bots, CollisionMap collision, string source)

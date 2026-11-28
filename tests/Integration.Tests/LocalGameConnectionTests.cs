@@ -127,7 +127,11 @@ public sealed class LocalGameConnectionTests : IDisposable
     public async Task CuttingTreesInTheRealWorld_LogsAndXpSurviveAReconnect()
     {
         // End to end on the shipped data: a real pine from data/world/mundo.json, the real save file.
-        var pine = TestContent.World.Map.Objects.First(o => o.TypeId == "tree_pine").Position;
+        var spawn = TestContent.World.Map.PlayerSpawn;
+        var pine = TestContent.World.Map.Objects
+            .Where(o => o.TypeId == "tree_pine")
+            .OrderBy(o => o.Position.ChebyshevDistanceTo(spawn))
+            .First().Position;
         using (var first = Connect())
         {
             first.Send(new GatherCommand(pine));

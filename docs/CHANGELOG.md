@@ -2,6 +2,21 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
+## Patch 2.5 — Look-dev da Região 1 (em andamento)
+
+### Decisões do dono
+- **Arte do look-dev procedural, feita em código** (ADR 0005). IA entra depois, só para peças de destaque.
+- **O mundo único cresceu para a Região 1** (256×256).
+- **Prédios em estilo medieval:** enxaimel com telhado de terracota, casas de pedra com ardósia e casas de palha.
+
+### Etapa 1 — Mundo da Região 1
+- Mapa com **tipos de chão** (grama, caminho, pedra, areia, terra, chão selvagem, madeira), **água**, **regiões** com perfil de atmosfera e **prédios** (para os telhados).
+- `tools/gerar_mundo.py` gera a Região 1: vila medieval com 9 prédios em volta de uma praça, estradas para os quatro lados, floresta ao norte (pinheiros, freixos a nordeste e cedros a noroeste), pedreiras a leste, rio com margens de areia e duas pontes, e terra selvagem depois de uma linha de pedras com passagens.
+- 811 objetos (698 árvores e 113 rochas), todos alcançáveis a partir do spawn (testado).
+- Perfis de atmosfera em `data/world/atmosphere.json` (vila, campos, floresta, selvagem, caverna, ruínas), validados.
+- Terreno desenhado como malha por chunk 64×64, com cores que se misturam nas bordas e leito do rio afundado; água translúcida.
+- Busca de caminho com orçamento maior, para desvios longos no mapa grande.
+
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 
 ### Decisões do dono

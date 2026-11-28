@@ -13,12 +13,11 @@ public partial class WorldRenderer : Node3D
     public const float WallHeight = 2.5f;
     public const float DoorHeight = 2.1f;
 
-    private const float FloorThickness = 0.1f;
+    private const float WaterLevel = -0.15f;
     private const float DoorThickness = 0.15f;
     private const float DoorOpenDegrees = 95f;
 
-    private static readonly Color FloorLight = new(0.42f, 0.58f, 0.30f);
-    private static readonly Color FloorDark = new(0.38f, 0.53f, 0.27f);
+    private static readonly Color WaterColor = new(0.22f, 0.62f, 0.66f, 0.72f);
     private static readonly Color WallColor = new(0.55f, 0.53f, 0.50f);
     private static readonly Color DoorColor = new(0.45f, 0.28f, 0.14f);
 
@@ -36,7 +35,9 @@ public partial class WorldRenderer : Node3D
         _openDoors.Clear();
         Collision = map.Collision;
 
-        AddChild(BuildFloor(map.Collision));
+        foreach (var chunk in TerrainBuilder.BuildChunks(map))
+            AddChild(chunk);
+        AddChild(BuildWater(map.Collision));
         AddChild(BuildWalls(map.Collision));
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
             AddDoor(map.Collision, door);
@@ -64,17 +65,31 @@ public partial class WorldRenderer : Node3D
         _ => 0f,
     };
 
-    private static MultiMeshInstance3D BuildFloor(CollisionMap collision)
+    /// <summary>Flat translucent surface over every water tile; the sunken riverbed shows through it.</summary>
+    private static MultiMeshInstance3D BuildWater(CollisionMap collision)
     {
-        var tiles = new List<TilePosition>();
-        for (int z = 0; z < collision.Height; z++)
+        var tiles = collision.FindTiles(TileKind.Water).ToList();
+        var multiMesh = new MultiMesh
         {
-            for (int x = 0; x < collision.Width; x++)
-                tiles.Add(new TilePosition(x, z));
-        }
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            Mesh = new PlaneMesh { Size = Vector2.One },
+        };
+        multiMesh.InstanceCount = tiles.Count;
+        for (int i = 0; i < tiles.Count; i++)
+            multiMesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, TileSpace.Center(tiles[i]) + new Vector3(0f, WaterLevel, 0f)));
 
-        var mesh = new BoxMesh { Size = new Vector3(1f, FloorThickness, 1f) };
-        return Instanced(mesh, tiles, -FloorThickness / 2f, t => (t.X + t.Z) % 2 == 0 ? FloorLight : FloorDark);
+        return new MultiMeshInstance3D
+        {
+            Multimesh = multiMesh,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D
+            {
+                AlbedoColor = WaterColor,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                Roughness = 0.15f,
+                Metallic = 0f,
+            },
+        };
     }
 
     private static MultiMeshInstance3D BuildWalls(CollisionMap collision)

@@ -7,4 +7,7 @@ public enum TileKind
 
     /// <summary>Blocks movement while closed. Open/closed state lives in the simulation, not the map.</summary>
     Door = 2,
+
+    /// <summary>Rivers and lakes: never walkable.</summary>
+    Water = 3,
 }

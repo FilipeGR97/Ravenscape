@@ -1,0 +1,19 @@
+{
+  // Perfis de atmosfera por tipo de lugar (docs/art/ART_BIBLE.md, seção 6 e 10), ao meio-dia.
+  // O cliente interpola entre perfis ao trocar de região e escurece para a noite.
+  // minBrightness: piso de luminosidade, para nenhum lugar ficar escuro demais para jogar.
+  "profiles": [
+    { "id": "city",   "sunColor": "#FFE6C2", "sunEnergy": 1.25, "ambientColor": "#D9C7A8", "ambientEnergy": 0.65,
+      "fogColor": "#CBD7E0", "fogDensity": 0.002, "skyTopColor": "#4F8BD6", "skyHorizonColor": "#C9DCEB", "minBrightness": 0.45 },
+    { "id": "fields", "sunColor": "#FFF1D6", "sunEnergy": 1.15, "ambientColor": "#C9D3B8", "ambientEnergy": 0.6,
+      "fogColor": "#C6D3D8", "fogDensity": 0.004, "skyTopColor": "#5A90D0", "skyHorizonColor": "#CFDDE3", "minBrightness": 0.4 },
+    { "id": "forest", "sunColor": "#F2D9A0", "sunEnergy": 0.95, "ambientColor": "#7E9A72", "ambientEnergy": 0.55,
+      "fogColor": "#8FA88E", "fogDensity": 0.012, "skyTopColor": "#5B7E8F", "skyHorizonColor": "#A9BCA6", "minBrightness": 0.35 },
+    { "id": "wild",   "sunColor": "#B7B3A6", "sunEnergy": 0.6,  "ambientColor": "#5C5A63", "ambientEnergy": 0.5,
+      "fogColor": "#3F4046", "fogDensity": 0.022, "skyTopColor": "#2B2D36", "skyHorizonColor": "#55545A", "minBrightness": 0.3 },
+    { "id": "cave",   "sunColor": "#404B5C", "sunEnergy": 0.15, "ambientColor": "#2E3A4D", "ambientEnergy": 0.6,
+      "fogColor": "#141A24", "fogDensity": 0.03,  "skyTopColor": "#05070B", "skyHorizonColor": "#0E131B", "minBrightness": 0.25 },
+    { "id": "ruins",  "sunColor": "#B9C8F0", "sunEnergy": 0.7,  "ambientColor": "#6F7CA8", "ambientEnergy": 0.6,
+      "fogColor": "#7C86B5", "fogDensity": 0.01,  "skyTopColor": "#2E3E7A", "skyHorizonColor": "#8D9BD1", "minBrightness": 0.3 }
+  ]
+}

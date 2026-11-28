@@ -8,6 +8,9 @@ public static class MovementRules
     /// <summary>Clicks farther than this (in tiles, diagonals count as one) are rejected.</summary>
     public const int MaxDestinationDistance = 48;
 
-    /// <summary>Upper bound on A* work per request: one full 64x64 chunk.</summary>
-    public const int MaxSearchNodes = 64 * 64;
+    /// <summary>
+    /// Upper bound on A* work per request: the whole square a click can reach
+    /// (MaxDestinationDistance in every direction), so long detours in Region 1 still resolve.
+    /// </summary>
+    public const int MaxSearchNodes = ((2 * MaxDestinationDistance) + 1) * ((2 * MaxDestinationDistance) + 1);
 }

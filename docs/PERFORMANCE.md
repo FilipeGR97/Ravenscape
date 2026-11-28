@@ -37,6 +37,7 @@ Orçamentos e medições. Os orçamentos vêm de [`art/ART_BIBLE.md`](art/ART_BI
 
 | Data | Patch | Cena | Máquina | Resolução | FPS médio | 1% baixo | Draw calls (méd/máx) | Triângulos (méd/máx) | VRAM | Observações |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 | 2.5 (etapa 1) | Região 1 256×256, floresta do norte, 811 objetos, terreno em malha por chunk | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 296 | 284 | 1338 / 1338 | 1,08M / 1,08M | 964 MB | **Acima do teto de draw calls** (1000) e do alvo de triângulos: cada árvore/rocha ainda é desenhada como nós separados. Corrigir na etapa 3 (MultiMesh por tipo de objeto). |
 | 2026-11-28 | 1 | Campo de testes 64×64, câmera padrão no spawn, jogador + 3 bots | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 357 | 330 | 49 / 54 | 184k / 192k | 193 MB | **Baseline.** VSync desligado. Greybox em escala real, sol com sombra (PSSM 2 cascatas, 70 m), névoa e céu procedural. |
 
 ### Leitura do baseline (Patch 1)

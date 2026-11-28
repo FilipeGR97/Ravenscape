@@ -32,6 +32,8 @@ public sealed class GameContent
 
     public required CombatRules Combat { get; init; }
 
+    public required Catalog<AtmosphereProfile> Atmospheres { get; init; }
+
     /// <summary>Tools every new character starts with in the tool bag.</summary>
     public required IReadOnlyList<string> StartingTools { get; init; }
 
@@ -47,6 +49,7 @@ public sealed class GameContent
             Fires = GatheringDataLoader.LoadFires(dataDirectory),
             Texts = GameTextCatalog.Load(dataDirectory),
             Combat = CombatRulesLoader.Load(CombatRulesLoader.FilePath(dataDirectory)),
+            Atmospheres = AtmosphereLoader.Load(dataDirectory),
             StartingTools = StartingKitLoader.LoadTools(dataDirectory),
         };
 
@@ -69,6 +72,7 @@ public sealed class GameContent
             Fires = Fires,
             Texts = Texts,
             Combat = Combat,
+            Atmospheres = Atmospheres,
             StartingTools = StartingTools,
         };
         var problems = copy.FindBrokenReferences().ToList();
@@ -83,6 +87,18 @@ public sealed class GameContent
         {
             if (!ResourceNodes.Contains(placed.TypeId))
                 yield return $"map '{Map.Id}': object at {placed.Position} uses unknown type '{placed.TypeId}'.";
+        }
+
+        foreach (string atmosphere in Map.Regions.Select(r => r.Atmosphere).Append(Map.DefaultAtmosphere))
+        {
+            if (!Atmospheres.Contains(atmosphere))
+                yield return $"map '{Map.Id}': unknown atmosphere '{atmosphere}'.";
+        }
+
+        foreach (var building in Map.Buildings)
+        {
+            if (!BuildingStyles.All.Contains(building.Style))
+                yield return $"map '{Map.Id}': building at ({building.X}, {building.Z}) has unknown style '{building.Style}'. Known: {string.Join(", ", BuildingStyles.All)}.";
         }
 
         foreach (var node in ResourceNodes.Entries)

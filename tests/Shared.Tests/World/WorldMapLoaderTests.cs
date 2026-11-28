@@ -76,35 +76,73 @@ public sealed class WorldMapLoaderTests
     }
 
     [Fact]
-    public void RealWorldMap_LoadsAndIsConsistent()
+    public void RealWorldMap_IsRegionOne()
     {
         var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "mundo"));
 
-        Assert.Equal(64, map.Collision.Width);
-        Assert.Equal(64, map.Collision.Height);
-        Assert.Equal(4, map.Collision.FindTiles(TileKind.Door).Count());
+        Assert.Equal(256, map.Collision.Width);
+        Assert.Equal(256, map.Collision.Height);
         Assert.Equal(3, map.Bots.Count);
+        Assert.Equal("city", map.AtmosphereAt(map.PlayerSpawn));
+        Assert.Contains(map.Regions, r => r.Wilderness);
+        Assert.NotEmpty(map.Buildings);
+        Assert.Equal(map.Buildings.Count, map.Collision.FindTiles(TileKind.Door).Count());
     }
 
     [Fact]
-    public void RealWorldMap_EveryDoorCanBeReachedFromSpawn()
+    public void RealWorldMap_EveryDoorAndResourceCanBeReachedFromSpawn()
     {
         var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "mundo"));
-        var doorsOpen = new AllDoorsOpen(map.Collision);
+        var objectTiles = map.Objects.Select(o => o.Position).ToHashSet();
+        var reached = FloodFill(map, objectTiles);
 
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
+            Assert.True(reached.Contains(door), $"Door {door} unreachable from spawn.");
+        foreach (var placed in map.Objects)
         {
-            var path = Pathfinder.FindPathToCardinalNeighbour(doorsOpen, map.PlayerSpawn, door, 64 * 64);
-            Assert.True(path.ReachedGoal, $"Door {door} unreachable from spawn.");
+            bool reachable = new[] { Direction.North, Direction.South, Direction.East, Direction.West }
+                .Any(d => reached.Contains(placed.Position.Step(d)));
+            Assert.True(reachable, $"{placed.TypeId} at {placed.Position} cannot be reached from spawn.");
         }
     }
 
-    private sealed class AllDoorsOpen : ITileWalkability
+    [Fact]
+    public void LegendWithGround_SetsBothCollisionAndGround()
     {
-        private readonly CollisionMap _map;
+        string json = ValidMap.Replace("\".\": \"floor\"", "\".\": \"floor:path\", \"~\": \"water\"").Replace("\"#...#\"", "\"#..~#\"");
 
-        public AllDoorsOpen(CollisionMap map) => _map = map;
+        var map = WorldMapLoader.Parse(json, "test");
 
-        public bool IsWalkable(TilePosition tile) => _map.GetTile(tile) is TileKind.Floor or TileKind.Door;
+        Assert.Equal(GroundKind.Path, map.Ground.At(new TilePosition(1, 1)));
+        Assert.Equal(TileKind.Water, map.Collision.GetTile(new TilePosition(3, 1)));
+        Assert.False(map.Collision.IsWalkable(new TilePosition(3, 1)));
+    }
+
+    [Fact]
+    public void RegionOutsideTheMap_IsRejected()
+    {
+        string json = ValidMap.Replace("\"rows\"", "\"regions\": [ { \"id\": \"r\", \"name\": \"R\", \"atmosphere\": \"city\", \"x\": 3, \"z\": 0, \"width\": 9, \"height\": 1 } ], \"rows\"");
+
+        var error = Assert.Throws<GameDataException>(() => WorldMapLoader.Parse(json, "test"));
+        Assert.Contains("inside the 5x3 map", error.Message);
+    }
+
+    /// <summary>Every tile a player can walk to from spawn with all doors open.</summary>
+    private static HashSet<TilePosition> FloodFill(WorldMap map, HashSet<TilePosition> blocked)
+    {
+        var reached = new HashSet<TilePosition> { map.PlayerSpawn };
+        var queue = new Queue<TilePosition>(reached);
+        while (queue.TryDequeue(out var tile))
+        {
+            foreach (var direction in new[] { Direction.North, Direction.South, Direction.East, Direction.West })
+            {
+                var next = tile.Step(direction);
+                bool open = map.Collision.GetTile(next) is TileKind.Floor or TileKind.Door;
+                if (open && !blocked.Contains(next) && reached.Add(next))
+                    queue.Enqueue(next);
+            }
+        }
+
+        return reached;
     }
 }
