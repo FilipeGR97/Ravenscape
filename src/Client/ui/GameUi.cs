@@ -77,6 +77,8 @@ public partial class GameUi : Control
         _skills.Show(state.SkillXp);
     }
 
+    public void ShowRegionName(string name) => _feedback.ShowRegionName(name);
+
     public void AddChatLine(string text, Color? color = null) => _chat.Add(text, color);
 
     public void ShowXpGain(string skillName, int amount, int? newLevel)

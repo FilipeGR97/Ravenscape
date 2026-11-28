@@ -38,6 +38,8 @@ public partial class Main : Node3D
     private TileClickPicker _picker = null!;
     private DestinationMarker _marker = null!;
     private SoundPlayer _sounds = null!;
+    private AtmosphereController _atmosphere = null!;
+    private string? _currentRegionId;
     private GameContent? _content;
     private PlayerStateMessage? _playerState;
     private HashSet<TilePosition> _openDoors = new();
@@ -59,6 +61,8 @@ public partial class Main : Node3D
         _picker = GetNode<TileClickPicker>("TileClickPicker");
         _marker = GetNode<DestinationMarker>("DestinationMarker");
         _sounds = GetNode<SoundPlayer>("Sounds");
+        _atmosphere = new AtmosphereController();
+        AddChild(_atmosphere);
 
         _connection.MessageReceived += OnMessageReceived;
         _connection.ConnectionFailed += _hud.ShowError;
@@ -103,6 +107,8 @@ public partial class Main : Node3D
         _world.Build(_content.Map);
         _picker.Configure(_camera.Camera, _content.Map.Collision, tile => Mathf.Max(_world.TileHeight(tile), _objects.HeightAt(tile)));
         _ui.Configure(_content);
+        _atmosphere.Configure(_content, GetNode<WorldEnvironment>("WorldEnvironment"), GetNode<DirectionalLight3D>("Sun"));
+        _atmosphere.SetAtmosphere(_content.Map.AtmosphereAt(_content.Map.PlayerSpawn));
         _camera.FocusOn(TileSpace.Center(_content.Map.PlayerSpawn));
         return true;
     }
@@ -143,51 +149,13 @@ public partial class Main : Node3D
         }
     }
 
-    private void OnHoverChanged(TilePosition? tile) => _ui.SetHoverText(tile is { } t ? ActionTextFor(t) : null);
-
-    private string? ActionTextFor(TilePosition tile)
-    {
-        if (_content is null)
-            return null;
-        if (_objects.TryGet(tile, out var obj))
-        {
-            if (obj.Kind == WorldObjectKind.Fire)
-                return Text(GameTextKeys.FireName);
-            if (!_content.ResourceNodes.TryGet(obj.TypeId, out var node))
-                return null;
-            if (obj.Depleted)
-                return node.DepletedName;
-            return Text(node.Tool == ToolKind.Hatchet ? GameTextKeys.ActionChop : GameTextKeys.ActionMine, ("target", node.Name));
-        }
-
-        return _content.Map.Collision.GetTile(tile) switch
-        {
-            TileKind.Door => Text(_openDoors.Contains(tile) ? GameTextKeys.ActionCloseDoor : GameTextKeys.ActionOpenDoor),
-            TileKind.Floor => Text(GameTextKeys.ActionWalk),
-            _ => null,
-        };
-    }
+    private void OnHoverChanged(TilePosition? tile) =>
+        _ui.SetHoverText(tile is { } t && _content is not null ? WorldDescriptions.ActionText(_content, _objects, _openDoors, t) : null);
 
     private void Examine(TilePosition tile)
     {
-        if (_content is null || !_objects.TryGet(tile, out var obj))
-            return;
-
-        string text;
-        if (obj.Kind == WorldObjectKind.Fire)
-        {
-            text = Text(GameTextKeys.FireExamine);
-        }
-        else if (_content.ResourceNodes.TryGet(obj.TypeId, out var node))
-        {
-            text = obj.Depleted ? node.DepletedExamine : node.Examine;
-        }
-        else
-        {
-            return;
-        }
-
-        _ui.AddChatLine(text, ExamineColor);
+        if (_content is not null && WorldDescriptions.ExamineText(_content, _objects, tile) is { } text)
+            _ui.AddChatLine(text, ExamineColor);
     }
 
     private void OnInventorySlotClicked(int slot, bool examine, bool drop)
@@ -262,6 +230,23 @@ public partial class Main : Node3D
             _hud.ShowLoaded(loaded);
     }
 
+    /// <summary>Light, fog and sky follow the region the player is in; its name shows on entering.</summary>
+    private void UpdateRegion(TilePosition tile)
+    {
+        if (_content is null)
+            return;
+        _atmosphere.SetAtmosphere(_content.Map.AtmosphereAt(tile));
+
+        var region = _content.Map.RegionAt(tile);
+        string regionId = region?.Id ?? string.Empty;
+        if (regionId == _currentRegionId)
+            return;
+        bool firstUpdate = _currentRegionId is null;
+        _currentRegionId = regionId;
+        if (region is not null && !firstUpdate)
+            _ui.ShowRegionName(region.Name);
+    }
+
     private void OnXpGained(XpGainedMessage xp)
     {
         string skillName = _content?.Skills.TryGet(xp.SkillId, out var skill) == true ? skill.Name : xp.SkillId;
@@ -276,7 +261,7 @@ public partial class Main : Node3D
         _openDoors = state.OpenDoors.ToHashSet();
         _world.SetOpenDoors(state.OpenDoors);
         if (_picker.Hovered is { } hovered)
-            _ui.RefreshHoverText(ActionTextFor(hovered)); // A tree may have become a stump under a still mouse.
+            _ui.RefreshHoverText(WorldDescriptions.ActionText(_content!, _objects, _openDoors, hovered)); // A tree may have become a stump under a still mouse.
         _hud.ShowTick(state.WorldTick);
 
         if (_playerEntityId is not int playerId || !_entities.TryGetView(playerId, out var player))
@@ -289,6 +274,7 @@ public partial class Main : Node3D
         }
 
         _hud.ShowPosition(player.Tile);
+        UpdateRegion(player.Tile);
         _stillTicks = player.Tile == _lastPlayerTile ? _stillTicks + 1 : 0;
         _lastPlayerTile = player.Tile;
 

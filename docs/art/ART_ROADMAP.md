@@ -59,7 +59,7 @@ Entregas:
 4. **Tochas e fogueiras** (luz pontual sem sombra + halo + oscilação).
 5. **Terreno** com mistura de camadas e caminhos.
 6. **UI skin v1** (moldura, ícones-base, tooltips, hit splats).
-7. **Ciclo de dia/noite** por interpolação de perfis.
+7. ~~Ciclo de dia/noite~~ **DECIDIDO (dono, 2026-11-28): não há ciclo de dia e noite.** A luz muda pelo lugar: clara nas vilas e campos, mais sombria na floresta e escura só em lugares obscuros (terra selvagem, cavernas, dungeons).
 8. **Tiro de herói:** uma cena montada com 3 capturas (cidade, floresta, selvagem) para o dono aprovar.
 9. Medição de desempenho dentro do orçamento, nos 3 presets.
 

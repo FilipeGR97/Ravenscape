@@ -163,7 +163,7 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 
 ## 13. Patch atual
 
-> **Patch 2.5 — Look-dev da Região 1 (portão de qualidade).** Transformar o protótipo em algo bonito e coerente e **travar o estilo** antes de produzir arte em volume: Style Lock Sheet e Prompt Base, perfis de atmosfera, vegetação e água, tochas e fogueiras, terreno com camadas, UI skin v1, dia/noite e "tiro de herói" (ver `docs/art/ART_ROADMAP.md`). **Pronto quando:** o dono aprova as 3 capturas (cidade, floresta, selvagem) e o desempenho fica dentro do orçamento nos 3 presets.
+> **Patch 2.5 — Look-dev da Região 1 (portão de qualidade).** Transformar o protótipo em algo bonito e coerente e **travar o estilo** antes de produzir arte em volume: Style Lock Sheet e Prompt Base, perfis de atmosfera, vegetação e água, tochas e fogueiras, terreno com camadas, UI skin v1 e "tiro de herói" (sem ciclo de dia e noite: a luz muda pelo lugar) (ver `docs/art/ART_ROADMAP.md`). **Pronto quando:** o dono aprova as 3 capturas (cidade, floresta, selvagem) e o desempenho fica dentro do orçamento nos 3 presets.
 
 Patches concluídos: **Patch 0 — Fundação**, **Patch 1 — Mundo e movimento**, **Patch 2 — Habilidades e coleta** (todos em 2026-11-28).
 

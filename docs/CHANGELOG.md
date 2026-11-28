@@ -8,6 +8,7 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Arte do look-dev procedural, feita em código** (ADR 0005). IA entra depois, só para peças de destaque.
 - **O mundo único cresceu para a Região 1** (256×256).
 - **Prédios em estilo medieval:** enxaimel com telhado de terracota, casas de pedra com ardósia e casas de palha.
+- **Sem ciclo de dia e noite:** a luz muda pelo lugar (clara nas vilas e campos, sombria na floresta, escura na terra selvagem e em cavernas).
 
 ### Etapa 1 — Mundo da Região 1
 - Mapa com **tipos de chão** (grama, caminho, pedra, areia, terra, chão selvagem, madeira), **água**, **regiões** com perfil de atmosfera e **prédios** (para os telhados).
@@ -16,6 +17,12 @@ Notas de cada patch, do mais recente para o mais antigo.
 - Perfis de atmosfera em `data/world/atmosphere.json` (vila, campos, floresta, selvagem, caverna, ruínas), validados.
 - Terreno desenhado como malha por chunk 64×64, com cores que se misturam nas bordas e leito do rio afundado; água translúcida.
 - Busca de caminho com orçamento maior, para desvios longos no mapa grande.
+
+### Etapa 2 — Atmosfera por região
+- O sol, a luz ambiente, a névoa e o céu seguem o **perfil da região** em que o jogador está, com transição suave de 2 a 3 segundos. Não há ciclo de dia e noite.
+- O **nome da região** aparece rapidamente ao entrar nela (Floresta do Norte, Vila Inicial, Pedreiras do Leste, Terra Selvagem).
+- Piso de luminosidade por perfil: lugares escuros continuam jogáveis.
+- Grading leve de contraste e saturação; terreno com normais corretas (o sol agora ilumina o chão).
 
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 

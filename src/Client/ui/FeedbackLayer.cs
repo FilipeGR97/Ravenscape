@@ -57,6 +57,23 @@ public partial class FeedbackLayer : Control
         tween.TweenCallback(Callable.From(label.QueueFree));
     }
 
+    /// <summary>Region name shown briefly when the player walks into a new region.</summary>
+    public void ShowRegionName(string name)
+    {
+        var label = MakeLabel(name, 26, UiStyle.Parchment);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.Size = new Vector2(Size.X, 40f);
+        label.Position = new Vector2(0f, Size.Y * 0.08f);
+        label.Modulate = new Color(1f, 1f, 1f, 0f);
+        AddChild(label);
+
+        var tween = CreateTween();
+        tween.TweenProperty(label, "modulate:a", 1f, 0.6f);
+        tween.TweenInterval(2.2f);
+        tween.TweenProperty(label, "modulate:a", 0f, 1f);
+        tween.TweenCallback(Callable.From(label.QueueFree));
+    }
+
     private static Label MakeLabel(string text, int size, Color color)
     {
         var label = new Label { Text = text, MouseFilter = MouseFilterEnum.Ignore };

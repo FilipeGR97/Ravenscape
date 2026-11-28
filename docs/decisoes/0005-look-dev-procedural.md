@@ -10,7 +10,7 @@ O pipeline de arte (`docs/art/ART_PIPELINE.md`) prevê arte feita com IA e port�
 
 ## Decisão
 
-1. **A arte do look-dev é procedural, feita em código:** terreno, vegetação, árvores, rochas, casas modulares, água, céu, névoa, luz, dia/noite e a moldura da interface. O alvo é o clima e a leitura das referências (`docs/art/references/`), nunca a cópia delas.
+1. **A arte do look-dev é procedural, feita em código:** terreno, vegetação, árvores, rochas, casas modulares, água, céu, névoa, luz por região e a moldura da interface. **Sem ciclo de dia e noite** (decisão do dono): a luz muda pelo lugar. O alvo é o clima e a leitura das referências (`docs/art/references/`), nunca a cópia delas.
 2. **O Style Lock Sheet sai de capturas da nossa própria arte procedural**, aprovadas pelo dono, mais as paletas por região.
 3. **IA entra depois**, só para peças de destaque, seguindo o pipeline (ferramenta registrada em `docs/licencas.md`, conceito aprovado antes de modelar).
 4. **O mundo único cresce para a Região 1** (256×256 tiles): cidade no centro, floresta ao norte, mineração a leste, rio ao sul e terra selvagem marcada depois do rio.

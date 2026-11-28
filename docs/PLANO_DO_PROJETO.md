@@ -249,7 +249,7 @@ Alvo: **estilizado, legível e leve.** Direção completa em [`art/ART_BIBLE.md`
 - Visual: low-poly estilizado com aparência pintada à mão, cores fortes, silhuetas claras, **atlas de paleta + gradientes**. **Sem PBR pesado e sem normal maps complexos.**
 - **Medieval com toque arcano discreto** (cerca de 95/5 nas cidades, 90/10 em ruínas e dungeons).
 - **Regra do Brilho:** nada que o jogador usa brilha em repouso; só acende ao usar poder, ataque especial ou feitiço.
-- Iluminação: uma luz direcional com sombras em cascata, luz ambiente, ciclo dia/noite, névoa para dar profundidade ao horizonte, SSAO leve, água com shader simples, partículas moderadas.
+- Iluminação: uma luz direcional com sombras em cascata, luz ambiente, **sem ciclo de dia e noite** (a luz muda pelo lugar: clara nas vilas, escura na terra selvagem e em cavernas), névoa para dar profundidade ao horizonte, SSAO leve, água com shader simples, partículas moderadas.
 - Performance: **MultiMesh/instancing** para árvores, pedras e grama; **LOD**; culling; pool de objetos; carregar/descarregar chunks.
 - **Meta:** 60 FPS em PC modesto (GPU de entrada, ex.: GTX 1650 ou integrada recente) com preset Médio. Presets Baixo / Médio / Alto.
 - **Atmosfera por região:** cada região tem um perfil de iluminação, névoa, cor e música (arquivo de dados), aplicado ao entrar. Cidades claras e quentes; terra selvagem e dungeons escuras e dessaturadas, mas **sempre legíveis** (o jogador nunca pode ficar sem enxergar o suficiente para jogar).
@@ -324,7 +324,7 @@ Sistema de habilidades e XP, tabela de níveis, inventário, interface (inventá
 **Entrega de arte:** arte funcional e provisória de coleta: 3 árvores + toco, 3 rochas de minério + esgotada, machado e picareta (com cartão de identidade), ícones de habilidades e itens básicos, UI base (inventário 28 slots, habilidades, minimapa, chat básico, orbes), efeito de subir de nível.
 
 ### Patch 2.5 — Look-dev da Região 1 (portão de qualidade)
-Transforma o protótipo em algo bonito e coerente e **trava o estilo** antes de produzir em volume: Style Lock Sheet e Prompt Base, perfis de atmosfera (cidade, floresta, selvagem, caverna, ruínas), vegetação (MultiMesh com vento) e água, tochas e fogueiras, terreno com camadas, UI skin v1, dia/noite por interpolação de perfis e um "tiro de herói" com 3 capturas.
+Transforma o protótipo em algo bonito e coerente e **trava o estilo** antes de produzir em volume: Style Lock Sheet e Prompt Base, perfis de atmosfera (cidade, floresta, selvagem, caverna, ruínas), vegetação (MultiMesh com vento) e água, tochas e fogueiras, terreno com camadas, UI skin v1, transição suave de atmosfera entre regiões e um "tiro de herói" com 3 capturas.
 **Pronto quando:** o dono do projeto **aprova as 3 capturas** (cidade, floresta, selvagem) e a **medição de desempenho fica dentro do orçamento** nos 3 presets.
 **Entrega de arte:** é o próprio patch.
 
@@ -364,7 +364,7 @@ Bots que treinam, trocam e lutam; **trade com dupla confirmação** (contra bots
 **Entrega de arte:** kit da terra selvagem (ossos, ruínas, corvos, árvores secas, névoa densa), variações visuais dos bots, aviso de entrada na zona e fronteira no minimapa.
 
 ### Patch 10 — Polimento e teste fechado
-Áudio, música, partículas, dia/noite, ajustes de UI, otimização, correção de bugs acumulados, build para amigos testarem.
+Áudio, música, partículas, ajustes de UI, otimização, correção de bugs acumulados, build para amigos testarem.
 **Pronto quando:** o dono do projeto joga por horas seguidas sem P0/P1. Se quiser, amigos testam a versão offline.
 **Entrega de arte:** céu, partículas finais, sons e música por região, UI final e passada de desempenho nos presets.
 

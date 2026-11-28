@@ -66,7 +66,6 @@ public static class TerrainBuilder
         }
 
         surface.Index();
-        surface.GenerateNormals();
         return surface.Commit();
     }
 
@@ -93,6 +92,9 @@ public static class TerrainBuilder
         // Only corners fully surrounded by water sink, so banks slope gently into the river.
         float y = water == 4 ? RiverbedDepth : 0f;
         surface.SetColor(color);
+        // The ground is flat (riverbeds barely dip), so the normal is straight up. Setting it
+        // explicitly avoids depending on triangle winding for lighting.
+        surface.SetNormal(Vector3.Up);
         surface.AddVertex(new Vector3(x, y, z));
     }
 

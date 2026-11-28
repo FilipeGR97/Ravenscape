@@ -101,7 +101,7 @@ Um único mapa contínuo, sem telas de loading entre regiões. A primeira versã
 
 - Fantasia 3D **estilizada** (low-poly com polimento moderno), nada de hiper-realismo.
 - Câmera orbital em terceira pessoa, sempre centrada no jogador. Gira com o botão direito do mouse ou o teclado; zoom com a roda ou W/S. Movimento por clique.
-- Iluminação dinâmica, ciclo de dia e noite, névoa, água, partículas e sombras.
+- Iluminação por região (sem ciclo de dia e noite): clara nas vilas, escura na terra selvagem e em cavernas. Névoa, água, partículas e sombras.
 - Meta: **60 FPS em PC modesto** (GTX 1650, 1080p, preset Médio), com presets Baixo, Médio e Alto. Medições em [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
 
 ## Direção de arte

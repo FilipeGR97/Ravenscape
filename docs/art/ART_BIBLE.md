@@ -59,7 +59,7 @@ Referências visuais: `references/REFERENCES.md` (olhar as imagens antes de prod
 ## 4. Regra do Brilho (emissão) — DECIDIDO
 
 1. **Em repouso, nada que o jogador usa emite luz.** Armas, armaduras, ferramentas, joias: nenhuma brilha.
-2. **Exceções diegéticas** (fontes de luz do mundo): tochas, fogueiras, lampiões, braseiros, janelas acesas à noite, **cristais de ambiente** em locais específicos (ruínas, dungeons).
+2. **Exceções diegéticas** (fontes de luz do mundo): tochas, fogueiras, lampiões, braseiros, janelas acesas, **cristais de ambiente** em locais específicos (ruínas, dungeons).
 3. **Runas e entalhes existem no modelo**, mas "apagados". O material tem uma **máscara emissiva** que fica em 0.
 4. **Ao usar poder, ataque especial ou feitiço:** a máscara emissiva acende por uma curta duração com a **cor de poder do item** (cada item tem a sua) e apaga ao terminar.
 5. **Implementação sugerida:** canal de máscara emissiva no atlas do item + parâmetro de shader `power_glow` (0 a 1) controlado por evento de animação/dados. Dados do item: `power_color`, `glow_on` (ex.: `special`, `spell`).
@@ -152,7 +152,7 @@ Todo item de equipamento relevante tem um cartão (em `data/items/`, campos de a
 - Skybox, limiar de bloom, partículas de ambiente (poeira, folhas, vagalumes, neve, brasas).
 - Faixa de **luminosidade mínima** (para nunca ficar ilegível).
 
-**Dia e noite** = interpolação entre perfis (keyframes), não uma segunda iluminação.
+**DECIDIDO (dono, 2026-11-28): não há ciclo de dia e noite.** A luz muda pelo lugar: clara nas vilas e campos, mais sombria na floresta e escura só em lugares obscuros (terra selvagem, cavernas, dungeons). Entre regiões, o cliente interpola os perfis suavemente.
 **Tochas e fogueiras:** luz pontual **sem sombra** + halo (sprite) + oscilação por ruído. **Limite de luzes dinâmicas visíveis** (ver orçamento). As demais são "falsas" (emissivo + halo).
 **Terra selvagem barata:** chão escuro e pouco detalhado, névoa densa, silhuetas ao longe (ref. 09).
 

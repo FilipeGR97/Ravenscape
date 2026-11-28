@@ -31,6 +31,9 @@ tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.72, 0.78, 0.84, 1)
 fog_density = 0.004
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 1.25
 
 [sub_resource type="StyleBoxFlat" id="hud_panel"]
 bg_color = Color(0.05, 0.05, 0.07, 0.65)
