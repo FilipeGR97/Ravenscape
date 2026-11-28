@@ -98,7 +98,7 @@ Isso reforça o contraste: voltar para a cidade dá sensação de alívio, e ent
 | Área | Escolha | Motivo |
 |---|---|---|
 | Engine do cliente | **Godot 4** (renderer Forward+, com preset de qualidade baixa) | Grátis, leve, ótimo para low-poly estilizado, arquivos em texto (bom para o Claude Code editar) |
-| Linguagem | **C# (.NET 8) em tudo** | Uma linguagem só para cliente, servidor e regras. Permite testes automáticos fora da engine |
+| Linguagem | **C# (.NET 10 LTS) em tudo** (ver `docs/decisoes/0001-dotnet-10.md`) | Uma linguagem só para cliente, servidor e regras. Permite testes automáticos fora da engine |
 | Servidor | **Autoritativo, .NET.** No início roda **embutido no próprio jogo** (modo offline). Vira processo separado só na fase online | Mantém a separação de responsabilidades sem exigir rede agora |
 | Código compartilhado | Biblioteca `Shared` (protocolo, fórmulas de combate, tabela de XP, modelos de dados) | Fonte única da verdade e fácil de testar |
 | Rede | **Adiada** para a fase online (depois do Patch 10). Candidatas: LiteNetLib ou WebSocket | Hoje o cliente fala com a simulação por uma interface local |

@@ -110,7 +110,7 @@ Um único mapa contínuo, sem telas de loading entre regiões. A primeira versã
 | Área | Escolha |
 |---|---|
 | Cliente | Godot 4 (C#) |
-| Servidor (simulação) | .NET 8, autoritativo. Embutido no jogo na fase offline; processo separado só na fase online |
+| Servidor (simulação) | .NET 10 (LTS), autoritativo. Embutido no jogo na fase offline; processo separado só na fase online |
 | Código compartilhado | Biblioteca `Shared` (regras, fórmulas, protocolo) |
 | Salvamento | SQLite (arquivo local) |
 | Dados do jogo | JSON em `data/` |

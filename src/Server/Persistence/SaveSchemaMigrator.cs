@@ -1,0 +1,53 @@
+using Microsoft.Data.Sqlite;
+
+namespace Ravenscape.Server.Persistence;
+
+/// <summary>
+/// Brings a save file up to the current schema using SQLite's user_version.
+/// Each migration runs in its own transaction, so a crash mid-migration leaves the old schema intact.
+/// </summary>
+internal static class SaveSchemaMigrator
+{
+    public const int CurrentVersion = 1;
+
+    private static readonly string[] Migrations =
+    {
+        // Version 1: single-row world state.
+        """
+        CREATE TABLE world_state (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            world_tick INTEGER NOT NULL CHECK (world_tick >= 0),
+            saved_at_utc TEXT NOT NULL
+        );
+        """,
+    };
+
+    public static void Migrate(SqliteConnection connection)
+    {
+        int version = ReadVersion(connection);
+        if (version > CurrentVersion)
+            throw new PersistenceException(
+                $"Save schema version {version} is newer than supported version {CurrentVersion}. Update the game.");
+
+        for (int next = version + 1; next <= CurrentVersion; next++)
+            Apply(connection, next);
+    }
+
+    private static int ReadVersion(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version;";
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
+    private static void Apply(SqliteConnection connection, int version)
+    {
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        // PRAGMA does not accept parameters; version is an int we control.
+        command.CommandText = Migrations[version - 1] + $"PRAGMA user_version = {version};";
+        command.ExecuteNonQuery();
+        transaction.Commit();
+    }
+}

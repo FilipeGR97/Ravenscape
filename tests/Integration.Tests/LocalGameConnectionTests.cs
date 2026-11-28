@@ -1,0 +1,118 @@
+using Ravenscape.Server.Core;
+using Ravenscape.Server.Persistence;
+using Ravenscape.Shared.Protocol;
+using Ravenscape.Shared.Protocol.Commands;
+using Ravenscape.Shared.Protocol.Messages;
+
+namespace Ravenscape.Integration.Tests;
+
+/// <summary>Client-side view of the whole stack: IGameConnection -> embedded simulation -> SQLite file.</summary>
+public sealed class LocalGameConnectionTests : IDisposable
+{
+    private static readonly SimulationSettings FastSettings = new(TimeSpan.FromMilliseconds(10), 1000, 50);
+    private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(5);
+
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "ravenscape-it", Guid.NewGuid().ToString("N"));
+    private readonly string _savePath;
+
+    public LocalGameConnectionTests() => _savePath = Path.Combine(_directory, "saves", "ravenscape.db");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory))
+            Directory.Delete(_directory, recursive: true);
+    }
+
+    [Fact]
+    public async Task FirstRun_StartsNewWorld()
+    {
+        using var connection = Connect();
+
+        var messages = await CollectUntilAsync(connection, m => m is WorldStateMessage);
+
+        Assert.True(connection.IsConnected);
+        Assert.Equal(new GameLoadedMessage(0, false), messages[0]);
+    }
+
+    [Fact]
+    public async Task Disconnect_SavesAndNextSessionResumesFromSameTick()
+    {
+        long lastTickSeen;
+        using (var first = Connect())
+        {
+            var messages = await CollectUntilAsync(first, m => m is WorldStateMessage { WorldTick: >= 5 });
+            lastTickSeen = messages.OfType<WorldStateMessage>().Max(m => m.WorldTick);
+        }
+
+        using var second = Connect();
+        var resumed = await CollectUntilAsync(second, m => m is GameLoadedMessage);
+
+        var loaded = Assert.IsType<GameLoadedMessage>(resumed[0]);
+        Assert.True(loaded.LoadedFromSave);
+        Assert.True(loaded.WorldTick >= lastTickSeen, $"Resumed at {loaded.WorldTick}, but tick {lastTickSeen} was already seen.");
+    }
+
+    [Fact]
+    public async Task RequestSave_WritesFileAndConfirms()
+    {
+        using var connection = Connect();
+
+        connection.Send(new RequestSaveCommand());
+        var messages = await CollectUntilAsync(connection, m => m is SaveResultMessage);
+
+        var result = messages.OfType<SaveResultMessage>().First();
+        Assert.True(result.Success, result.Error);
+        Assert.Equal(result.WorldTick, new SqliteSaveRepository(_savePath).Load()?.WorldTick);
+    }
+
+    [Fact]
+    public void CorruptSave_ConnectFailsAndFileIsNotOverwritten()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_savePath)!);
+        byte[] garbage = "save quebrado"u8.ToArray();
+        File.WriteAllBytes(_savePath, garbage);
+        using var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+
+        Assert.Throws<PersistenceException>(connection.Connect);
+        Assert.False(connection.IsConnected);
+        Assert.Equal(garbage, File.ReadAllBytes(_savePath));
+    }
+
+    [Fact]
+    public void Send_BeforeConnect_Throws()
+    {
+        using var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+
+        Assert.Throws<InvalidOperationException>(() => connection.Send(new RequestSaveCommand()));
+    }
+
+    [Fact]
+    public void Connect_Twice_Throws()
+    {
+        using var connection = Connect();
+
+        Assert.Throws<InvalidOperationException>(connection.Connect);
+    }
+
+    private IGameConnection Connect()
+    {
+        var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        connection.Connect();
+        return connection;
+    }
+
+    private static async Task<List<ServerMessage>> CollectUntilAsync(IGameConnection connection, Func<ServerMessage, bool> done)
+    {
+        var collected = new List<ServerMessage>();
+        var deadline = DateTime.UtcNow + WaitTimeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            connection.ReceiveMessages(collected);
+            if (collected.Any(done))
+                return collected;
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        throw new TimeoutException($"Expected message not received. Got: {string.Join(", ", collected)}");
+    }
+}

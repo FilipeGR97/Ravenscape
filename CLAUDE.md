@@ -16,7 +16,7 @@ Idioma: conversar e escrever textos de jogo, documentação e commits em **portu
 ## 2. Stack
 
 - Cliente: **Godot 4** com **C#**, em `src/Client/`
-- Servidor (simulação do jogo): **.NET 8**, **autoritativo**, em `src/Server/`. **Na fase offline roda embutido no jogo, sem rede.**
+- Servidor (simulação do jogo): **.NET 10 (LTS)**, **autoritativo**, em `src/Server/`. **Na fase offline roda embutido no jogo, sem rede.**
 - Regras e protocolo compartilhados: `src/Shared/`
 - Salvamento: **SQLite** (arquivo local). PostgreSQL só se/quando houver fase online.
 - Dados do jogo: **JSON** em `data/`
