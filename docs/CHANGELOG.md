@@ -2,6 +2,26 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
+## Patch 1 — Mundo e movimento (em andamento)
+
+### Adicionado
+- **Mapa de teste** `data/world/campo_de_testes.json` (64×64): duas casas, um muro com duas portas dividindo o mapa, um campo de pilares e duas paredes que se tocam só na quina. Gerado por `tools/gerar_mapa_teste.py`.
+- **Shared:**
+  - Grade de tiles (`CollisionMap`), carregador de mapa com validação e mensagens claras (`WorldMapLoader`).
+  - A\* próprio em 8 direções, sem cortar quina, que leva ao tile alcançável mais próximo quando o destino é parede.
+- **Simulação:**
+  - Clique para andar validado no servidor: distância máxima, dentro do mapa, caminho calculado pela simulação. Anda 1 tile por tick, e cada passo é reconferido.
+  - Portas: o jogador anda até o lado da porta e abre ou fecha. Não fecha com alguém na passagem.
+  - 3 bots (Bruna, Tomé e Iara) passeiam perto de onde nasceram, com o mesmo A\* e a mesma colisão do jogador.
+  - Save versão 2 guarda a posição do jogador. **Antes de migrar um save antigo, é feito um backup** (`ravenscape.db.v1.bak`).
+- **Cliente:**
+  - Mundo 3D desenhado a partir da mesma grade da colisão (ADR 0004).
+  - Câmera orbital: setas, A/D ou botão do meio giram; a roda dá zoom; a inclinação é limitada.
+  - Clique no chão para andar, com marcador de destino. Clique em porta para abrir ou fechar.
+  - Movimento suavizado entre ticks, nomes sobre a cabeça e mensagens de recusa ("Longe demais.", "Não dá para chegar lá.").
+- **Ferramentas:** validador de dados (`tools/DataValidator`, atalho `tools/validar-dados.cmd`).
+- 118 testes automáticos.
+
 ## Patch 0 — Fundação (concluído em 2026-11-28)
 
 ### Adicionado

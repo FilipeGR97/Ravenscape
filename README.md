@@ -152,6 +152,12 @@ ravenscape/
 | `tools/testar.cmd` | Roda todos os testes e diz se passou |
 | `tools/jogar.cmd` | Compila e abre o jogo |
 | `tools/abrir-editor.cmd` | Abre o projeto no editor do Godot |
+| `tools/validar-dados.cmd` | Confere os arquivos de `data/` (mapas etc.) |
+
+### Controles
+- **Clique esquerdo:** andar até o tile ou abrir/fechar uma porta
+- **Setas, A/D ou arrastar com o botão do meio:** girar a câmera (setas para cima/baixo inclinam)
+- **Roda do mouse:** zoom
 
 ### Comandos (na raiz do repositório)
 

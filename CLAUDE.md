@@ -30,8 +30,9 @@ testes:   dotnet test --solution Ravenscape.slnx
 servidor: não existe processo separado na fase offline; a simulação roda embutida no cliente
 cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
           (linha de comando: <Godot_v4.7.2-stable_mono_win64.exe> --path src/Client)
+dados:    dotnet run --project tools/DataValidator   (rodar antes de commitar mudanças em data/)
 ```
-- Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
+- Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd`, `tools/validar-dados.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
 - SDK fixado em `global.json` (.NET 10, runner de testes Microsoft.Testing.Platform).
 - `Ravenscape.slnx` (raiz) tem todos os projetos. `src/Client/Ravenscape.Client.sln` existe só para o editor do Godot.
 - Save local do jogo: `%APPDATA%\Ravenscape\saves\ravenscape.db`.
