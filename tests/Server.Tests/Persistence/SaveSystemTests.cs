@@ -1,10 +1,10 @@
 using Ravenscape.Server.Core;
 using Ravenscape.Server.Persistence;
 using Ravenscape.Server.Tests.TestDoubles;
-using Ravenscape.Server.World;
 using Ravenscape.Shared.Protocol;
 using Ravenscape.Shared.Protocol.Commands;
 using Ravenscape.Shared.Protocol.Messages;
+using Ravenscape.Shared.World;
 
 namespace Ravenscape.Server.Tests.Persistence;
 
@@ -19,7 +19,7 @@ public sealed class SaveSystemTests
         var context = Context(tick: 20);
         system.Process(context);
 
-        Assert.Equal(new SaveData(20, FixedTimeProvider.Default.GetUtcNow()), Assert.Single(repository.Saves));
+        Assert.Equal(new SaveData(20, FixedTimeProvider.Default.GetUtcNow(), new TilePosition(1, 1)), Assert.Single(repository.Saves));
         Assert.Equal(new SaveResultMessage(true, 20, null), Assert.Single(context.Outbound));
     }
 
@@ -53,7 +53,7 @@ public sealed class SaveSystemTests
         var logger = new RecordingLogger();
         var system = CreateSystem(new InMemorySaveRepository { FailSaves = true }, logger, interval: 10);
 
-        var result = system.SaveNow(new WorldState(5));
+        var result = system.SaveNow(TestWorlds.State(5));
 
         Assert.False(result.Success);
         Assert.Equal(5, result.WorldTick);
@@ -72,5 +72,5 @@ public sealed class SaveSystemTests
         new(repository, logger, FixedTimeProvider.Default, interval);
 
     private static TickContext Context(long tick, params ClientCommand[] commands) =>
-        new(new WorldState(tick), commands);
+        new(TestWorlds.State(tick), commands);
 }

@@ -1,5 +1,5 @@
 using Ravenscape.Server.Core;
-using Ravenscape.Server.World;
+using Ravenscape.Server.Tests.TestDoubles;
 using Ravenscape.Shared.Protocol;
 
 namespace Ravenscape.Server.Tests.Core;
@@ -49,7 +49,7 @@ public sealed class TickPipelineTests
         Assert.Equal(new[] { "movement", "first", "second" }, log);
     }
 
-    private static TickContext NewContext() => new(new WorldState(), Array.Empty<ClientCommand>());
+    private static TickContext NewContext() => new(TestWorlds.State(), Array.Empty<ClientCommand>());
 
     private sealed class RecordingSystem : ITickSystem
     {

@@ -8,7 +8,7 @@ namespace Ravenscape.Server.Persistence;
 /// </summary>
 internal static class SaveSchemaMigrator
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private static readonly string[] Migrations =
     {
@@ -20,14 +20,29 @@ internal static class SaveSchemaMigrator
             saved_at_utc TEXT NOT NULL
         );
         """,
+
+        // Version 2 (Patch 1): player position. Null means "use the map spawn".
+        """
+        ALTER TABLE world_state ADD COLUMN player_x INTEGER NULL;
+        ALTER TABLE world_state ADD COLUMN player_z INTEGER NULL;
+        """,
     };
 
-    public static void Migrate(SqliteConnection connection)
+    /// <param name="beforeUpgradingExistingSave">
+    /// Called with the old version before touching a save that already holds data, so the
+    /// caller can back it up. A migration with a logic bug must never be the end of a save.
+    /// </param>
+    public static void Migrate(SqliteConnection connection, Action<int> beforeUpgradingExistingSave)
     {
         int version = ReadVersion(connection);
         if (version > CurrentVersion)
             throw new PersistenceException(
                 $"Save schema version {version} is newer than supported version {CurrentVersion}. Update the game.");
+        if (version == CurrentVersion)
+            return;
+
+        if (version > 0)
+            beforeUpgradingExistingSave(version);
 
         for (int next = version + 1; next <= CurrentVersion; next++)
             Apply(connection, next);

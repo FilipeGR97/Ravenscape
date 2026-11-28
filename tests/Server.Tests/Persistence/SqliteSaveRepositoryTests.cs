@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Ravenscape.Server.Persistence;
 using Ravenscape.Server.Tests.TestDoubles;
+using Ravenscape.Shared.World;
 
 namespace Ravenscape.Server.Tests.Persistence;
 
@@ -55,7 +56,53 @@ public sealed class SqliteSaveRepositoryTests : IDisposable
     {
         new SqliteSaveRepository(_file.Path).Save(new SaveData(1, SavedAt));
 
-        Assert.Equal(1L, Scalar("PRAGMA user_version;"));
+        Assert.Equal(2L, Scalar("PRAGMA user_version;"));
+    }
+
+    [Fact]
+    public void SaveThenLoad_RoundTripsPlayerPosition()
+    {
+        var repository = new SqliteSaveRepository(_file.Path);
+
+        repository.Save(new SaveData(9, SavedAt, new TilePosition(31, 17)));
+
+        Assert.Equal(new TilePosition(31, 17), repository.Load()?.PlayerPosition);
+    }
+
+    [Fact]
+    public void Load_VersionOneSave_MigratesKeepsTickAndBacksUpOriginal()
+    {
+        // A real save from Patch 0: schema v1, no position columns.
+        Execute("""
+            CREATE TABLE world_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                world_tick INTEGER NOT NULL CHECK (world_tick >= 0),
+                saved_at_utc TEXT NOT NULL);
+            INSERT INTO world_state VALUES (1, 321, '2026-11-28T15:30:00.0000000+00:00');
+            PRAGMA user_version = 1;
+            """);
+        var repository = new SqliteSaveRepository(_file.Path);
+
+        var loaded = repository.Load();
+
+        Assert.Equal(321, loaded?.WorldTick);
+        Assert.Null(loaded?.PlayerPosition);
+        Assert.Equal(2L, Scalar("PRAGMA user_version;"));
+        string backup = repository.BackupPathFor(1);
+        Assert.True(File.Exists(backup), "Backup of the v1 save was not created.");
+        Assert.Equal(1L, ScalarOn(backup, "PRAGMA user_version;"));
+        Assert.Equal(321L, ScalarOn(backup, "SELECT world_tick FROM world_state;"));
+    }
+
+    [Fact]
+    public void Save_NewFile_DoesNotCreateBackup()
+    {
+        var repository = new SqliteSaveRepository(_file.Path);
+
+        repository.Save(new SaveData(1, SavedAt));
+
+        Assert.False(File.Exists(repository.BackupPathFor(0)));
+        Assert.False(File.Exists(repository.BackupPathFor(1)));
     }
 
     [Fact]
@@ -134,8 +181,18 @@ public sealed class SqliteSaveRepositoryTests : IDisposable
         command.ExecuteNonQuery();
     }
 
+    private static object? ScalarOn(string path, string sql)
+    {
+        using var connection = new SqliteConnection($"Data Source={path};Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        return command.ExecuteScalar();
+    }
+
     private SqliteConnection Open()
     {
+        Directory.CreateDirectory(Path.GetDirectoryName(_file.Path)!);
         var connection = new SqliteConnection($"Data Source={_file.Path};Pooling=False");
         connection.Open();
         return connection;

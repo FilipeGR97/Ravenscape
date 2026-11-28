@@ -1,7 +1,11 @@
+using Ravenscape.Server.Npcs;
 using Ravenscape.Server.Persistence;
+using Ravenscape.Server.Players;
 using Ravenscape.Server.World;
 using Ravenscape.Shared.Protocol;
 using Ravenscape.Shared.Protocol.Messages;
+using Ravenscape.Shared.Rules;
+using Ravenscape.Shared.World;
 
 namespace Ravenscape.Server.Core;
 
@@ -18,19 +22,22 @@ public sealed class GameSimulation
     private readonly int _maxCommandsPerTick;
     private readonly List<ClientCommand> _pendingCommands = new();
 
-    private GameSimulation(WorldState world, SaveSystem saveSystem, IGameLogger logger, int maxCommandsPerTick, bool loadedFromSave)
+    private GameSimulation(WorldState world, TickPipeline pipeline, SaveSystem saveSystem, IGameLogger logger, int maxCommandsPerTick, bool loadedFromSave)
     {
         _world = world;
+        _pipeline = pipeline;
         _saveSystem = saveSystem;
         _logger = logger;
         _maxCommandsPerTick = maxCommandsPerTick;
         LoadedFromSave = loadedFromSave;
-        _pipeline = new TickPipeline(new ITickSystem[] { saveSystem, new StateBroadcastSystem() });
     }
 
     public long CurrentTick => _world.CurrentTick;
 
     public bool LoadedFromSave { get; }
+
+    /// <summary>Read-only view for tests and diagnostics; mutate only through commands.</summary>
+    public WorldState World => _world;
 
     /// <exception cref="PersistenceException">
     /// The save exists but is unreadable. Deliberately not handled here: starting a fresh
@@ -40,26 +47,42 @@ public sealed class GameSimulation
         ISaveRepository repository,
         IGameLogger logger,
         TimeProvider timeProvider,
-        SimulationSettings settings)
+        SimulationSettings settings,
+        WorldMap map,
+        Random random)
     {
         ArgumentNullException.ThrowIfNull(repository);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(random);
         if (settings.MaxCommandsPerTick < 1)
             throw new ArgumentOutOfRangeException(nameof(settings), "MaxCommandsPerTick must be at least 1.");
 
         SaveData? save = repository.Load();
-        var world = save is null ? new WorldState() : new WorldState(save.WorldTick);
         logger.Info(save is null
             ? "No save found. Starting a new world."
             : $"Save loaded at tick {save.WorldTick} (saved {save.SavedAtUtc:O}).");
 
+        var start = ChoosePlayerStart(save, map, logger);
+        var world = new WorldState(map, start, WorldRules.DefaultPlayerName, save?.WorldTick ?? 0);
         var saveSystem = new SaveSystem(repository, logger, timeProvider, settings.AutosaveIntervalTicks);
-        return new GameSimulation(world, saveSystem, logger, settings.MaxCommandsPerTick, save is not null);
+        var pipeline = new TickPipeline(new ITickSystem[]
+        {
+            new PlayerCommandSystem(),
+            new MovementSystem(),
+            new DoorSystem(),
+            new BotSystem(world, random),
+            saveSystem,
+            new StateBroadcastSystem(),
+        });
+
+        return new GameSimulation(world, pipeline, saveSystem, logger, settings.MaxCommandsPerTick, save is not null);
     }
 
-    public GameLoadedMessage CreateLoadedMessage() => new(_world.CurrentTick, LoadedFromSave);
+    public GameLoadedMessage CreateLoadedMessage() =>
+        new(_world.CurrentTick, LoadedFromSave, _world.Map.Id, _world.Player.Id);
 
     public void Enqueue(ClientCommand command)
     {
@@ -77,6 +100,21 @@ public sealed class GameSimulation
     }
 
     public SaveResultMessage SaveNow() => _saveSystem.SaveNow(_world);
+
+    /// <summary>
+    /// Saved position if it is still a floor tile; otherwise the map spawn. The map can change
+    /// between versions, and doors always load closed, so a saved tile may no longer be valid.
+    /// </summary>
+    private static TilePosition ChoosePlayerStart(SaveData? save, WorldMap map, IGameLogger logger)
+    {
+        if (save?.PlayerPosition is not { } saved)
+            return map.PlayerSpawn;
+        if (map.Collision.IsWalkable(saved))
+            return saved;
+
+        logger.Warning($"Saved position {saved} is not walkable on map '{map.Id}'. Moving the player to spawn {map.PlayerSpawn}.");
+        return map.PlayerSpawn;
+    }
 
     private ClientCommand[] TakeAcceptedCommands()
     {

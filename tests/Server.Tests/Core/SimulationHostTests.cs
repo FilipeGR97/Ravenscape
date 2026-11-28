@@ -20,7 +20,8 @@ public sealed class SimulationHostTests
 
         var messages = await CollectUntilAsync(host, m => m is WorldStateMessage { WorldTick: >= 3 });
 
-        Assert.Equal(new GameLoadedMessage(0, false), messages[0]);
+        Assert.IsType<GameLoadedMessage>(messages[0]);
+        Assert.False(((GameLoadedMessage)messages[0]).LoadedFromSave);
         Assert.True(host.IsRunning);
     }
 
@@ -137,7 +138,8 @@ public sealed class SimulationHostTests
     private static SimulationHost CreateHost(InMemorySaveRepository repository, out RecordingLogger logger)
     {
         logger = new RecordingLogger();
-        var simulation = GameSimulation.LoadOrCreate(repository, logger, FixedTimeProvider.Default, FastSettings);
+        var simulation = GameSimulation.LoadOrCreate(
+            repository, logger, FixedTimeProvider.Default, FastSettings, TestWorlds.OpenField(), new Random(1));
         return new SimulationHost(simulation, logger, FastSettings.TickDuration);
     }
 
