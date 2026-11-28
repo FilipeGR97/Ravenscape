@@ -1,7 +1,9 @@
 using Ravenscape.Server.Core;
 using Ravenscape.Server.Inventory;
 using Ravenscape.Server.Skills;
+using Ravenscape.Shared.Protocol;
 using Ravenscape.Shared.Protocol.Commands;
+using Ravenscape.Shared.Protocol.Messages;
 
 namespace Ravenscape.Server.Players;
 
@@ -20,6 +22,11 @@ public sealed class PlayerCommandSystem : ITickSystem
         // Dropping does not interrupt what the player is doing, so every drop counts.
         foreach (var drop in context.Commands.OfType<DropItemCommand>())
             InventoryCommands.Drop(context, drop.InventorySlot);
+
+        // The run toggle does not interrupt anything either; the latest wish wins.
+        if (context.Commands.OfType<SetRunCommand>().LastOrDefault() is { } setRun
+            && !context.World.Character.Run.TrySetRunning(setRun.Running))
+            context.Emit(new ActionRejectedMessage(ActionRejection.NotEnoughRunEnergy));
 
         var last = context.Commands.LastOrDefault(c => c is MoveToCommand or InteractDoorCommand or GatherCommand or LightFireCommand);
         if (last is null)

@@ -34,6 +34,8 @@ public sealed class GameContent
 
     public required Catalog<AtmosphereProfile> Atmospheres { get; init; }
 
+    public required RunEnergySettings RunEnergy { get; init; }
+
     /// <summary>Tools every new character starts with in the tool bag.</summary>
     public required IReadOnlyList<string> StartingTools { get; init; }
 
@@ -50,6 +52,7 @@ public sealed class GameContent
             Texts = GameTextCatalog.Load(dataDirectory),
             Combat = CombatRulesLoader.Load(CombatRulesLoader.FilePath(dataDirectory)),
             Atmospheres = AtmosphereLoader.Load(dataDirectory),
+            RunEnergy = RunEnergyLoader.Load(dataDirectory),
             StartingTools = StartingKitLoader.LoadTools(dataDirectory),
         };
 
@@ -73,6 +76,7 @@ public sealed class GameContent
             Texts = Texts,
             Combat = Combat,
             Atmospheres = Atmospheres,
+            RunEnergy = RunEnergy,
             StartingTools = StartingTools,
         };
         var problems = copy.FindBrokenReferences().ToList();

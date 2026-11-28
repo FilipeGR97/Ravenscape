@@ -1,7 +1,9 @@
 namespace Ravenscape.Server.Persistence;
 
-/// <summary>Skills, inventory and tool bag as stored in the save.</summary>
+/// <summary>Skills, inventory, tool bag and run energy as stored in the save.</summary>
+/// <param name="Run">Null in saves made before run energy existed: the character starts rested.</param>
 public sealed record CharacterSaveData(
     IReadOnlyDictionary<string, long> SkillXp,
     IReadOnlyList<SavedInventorySlot> Inventory,
-    IReadOnlyList<string> Tools);
+    IReadOnlyList<string> Tools,
+    SavedRunState? Run = null);

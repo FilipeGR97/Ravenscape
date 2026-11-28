@@ -1,0 +1,13 @@
+{
+  // Energia de corrida (docs/decisoes/0006-energia-de-corrida-classica.md).
+  // Unidade: centésimos de ponto percentual. 10000 = 100% da barra.
+  "maxEnergy": 10000,
+  // Gasto por tile corrido. Correr anda 2 tiles por tick: 10000 / (2 × 40) = 125 ticks (75 s) de barra cheia.
+  "drainPerTile": 40,
+  // Recuperação por tick sem correr. Parado: 0% a 100% em 250 ticks (2,5 min).
+  "regenPerTickResting": 40,
+  // Andando ou coletando: 0% a 100% em 400 ticks (4 min).
+  "regenPerTickMoving": 25,
+  // Mínimo para ligar a corrida (1%).
+  "minEnergyToStart": 100
+}

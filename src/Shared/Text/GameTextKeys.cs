@@ -11,6 +11,7 @@ public static class GameTextKeys
     public const string FireLit = "fire_lit";
     public const string FireStart = "fire_start";
     public const string ItemDropped = "item_dropped";
+    public const string RunEnergyDepleted = "run_energy_depleted";
 
     /// <summary>Per-skill gathering texts: "{skillId}_start", "{skillId}_success", "{skillId}_depleted".</summary>
     public static string GatherStart(string skillId) => $"{skillId}_start";
@@ -36,6 +37,10 @@ public static class GameTextKeys
     public const string SaveFailedOnExit = "ui_save_failed_on_exit";
     public const string FireName = "fire_name";
     public const string FireExamine = "fire_examine";
+    public const string RunOrbTooltip = "ui_run_orb";
+    public const string RunOn = "ui_run_on";
+    public const string RunOff = "ui_run_off";
+    public const string CompassTooltip = "ui_compass";
 
     /// <summary>"rejected_too_far" for TooFar, and so on for every <see cref="Protocol.ActionRejection"/>.</summary>
     public static string Rejected(Protocol.ActionRejection reason) =>
@@ -44,9 +49,10 @@ public static class GameTextKeys
     public static IReadOnlyList<string> Fixed { get; } =
         new[]
         {
-            LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart, ItemDropped,
+            LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart, ItemDropped, RunEnergyDepleted,
             ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, FireName, FireExamine,
             TabInventory, TabSkills, ToolBag, SkillProgress, SkillMax, LevelsFooter, LevelBanner, SaveFailedTitle, SaveFailedOnExit,
+            RunOrbTooltip, RunOn, RunOff, CompassTooltip,
         }
         .Concat(Enum.GetValues<Protocol.ActionRejection>().Select(Rejected))
         .ToArray();

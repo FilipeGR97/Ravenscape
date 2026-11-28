@@ -1,12 +1,14 @@
 using Ravenscape.Server.Core;
+using Ravenscape.Shared.Protocol.Messages;
 using Ravenscape.Shared.Rules;
+using Ravenscape.Shared.Text;
 using Ravenscape.Shared.World;
 
 namespace Ravenscape.Server.World;
 
 /// <summary>
-/// Movement phase: every entity takes up to <see cref="MovementRules.WalkTilesPerTick"/> steps.
-/// Each step is re-checked, because the world may have changed since the path was planned
+/// Movement phase: every entity walks one tile per tick; the player runs two when running is on,
+/// paying run energy per tile run (decision 0006). Each step is re-checked, because the world may have changed since the path was planned
 /// (a door closed, for example). A blocked step ends the walk instead of passing through.
 /// </summary>
 public sealed class MovementSystem : ITickSystem
@@ -15,13 +17,17 @@ public sealed class MovementSystem : ITickSystem
 
     public void Process(TickContext context)
     {
-        foreach (var entity in context.World.Entities)
+        var world = context.World;
+        foreach (var entity in world.Entities)
         {
-            for (int step = 0; step < MovementRules.WalkTilesPerTick; step++)
-            {
-                if (!TryStep(context.World.Collision, entity))
-                    break;
-            }
+            bool isPlayer = entity == world.Player;
+            int maxSteps = isPlayer ? world.Character.Run.TilesPerTick : MovementRules.WalkTilesPerTick;
+            int steps = 0;
+            while (steps < maxSteps && TryStep(world.Collision, entity))
+                steps++;
+
+            if (isPlayer && world.Character.Run.ApplyTick(steps))
+                context.Emit(GameTextMessage.Of(GameTextKeys.RunEnergyDepleted));
         }
     }
 

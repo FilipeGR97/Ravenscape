@@ -31,6 +31,42 @@ public sealed class CharacterPersistenceTests : IDisposable
     }
 
     [Fact]
+    public void RunState_RoundTripsThroughSqliteAndTheCharacter()
+    {
+        var repository = new SqliteSaveRepository(_file.Path);
+        var original = CharacterSnapshots.FromSave(null, TestWorlds.RealContent, new RecordingLogger());
+        original.Run.Restore(4321, running: true);
+
+        repository.Save(new SaveData(5, SavedAt, null, CharacterSnapshots.ToSave(original)));
+        var loaded = CharacterSnapshots.FromSave(repository.Load()!.Character, TestWorlds.RealContent, new RecordingLogger());
+
+        Assert.Equal(4321, loaded.Run.Energy);
+        Assert.True(loaded.Run.IsRunning);
+    }
+
+    [Fact]
+    public void SaveWithoutRunState_LoadsRested_AndWalking()
+    {
+        var saved = new CharacterSaveData(new Dictionary<string, long>(), Array.Empty<SavedInventorySlot>(), new[] { "tool_flint" });
+
+        var character = CharacterSnapshots.FromSave(saved, TestWorlds.RealContent, new RecordingLogger());
+
+        Assert.Equal(TestWorlds.RealContent.RunEnergy.MaxEnergy, character.Run.Energy);
+        Assert.False(character.Run.IsRunning);
+    }
+
+    [Fact]
+    public void SavedRunEnergyAboveTheMaximum_IsCapped()
+    {
+        var saved = new CharacterSaveData(
+            new Dictionary<string, long>(), Array.Empty<SavedInventorySlot>(), new[] { "tool_flint" }, new SavedRunState(999_999, true));
+
+        var character = CharacterSnapshots.FromSave(saved, TestWorlds.RealContent, new RecordingLogger());
+
+        Assert.Equal(TestWorlds.RealContent.RunEnergy.MaxEnergy, character.Run.Energy);
+    }
+
+    [Fact]
     public void SavingAgain_ReplacesTheWholeCharacter()
     {
         var repository = new SqliteSaveRepository(_file.Path);

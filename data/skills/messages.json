@@ -15,6 +15,7 @@
     "fire_start": "Você bate a pederneira perto da tora.",
     "fire_lit": "O fogo pega.",
     "item_dropped": "Você larga: {item}.",
+    "run_energy_depleted": "Você está sem fôlego e passa a andar.",
 
     // Ações recusadas
     "rejected_too_far": "Longe demais.",
@@ -23,6 +24,7 @@
     "rejected_doorway_occupied": "Tem alguém na passagem.",
     "rejected_nothing_to_gather": "Não há nada para coletar aí.",
     "rejected_invalid_item": "Não dá para usar isso assim.",
+    "rejected_not_enough_run_energy": "Você está cansado demais para correr.",
 
     // Ação sob o mouse
     "action_walk": "Andar aqui",
@@ -39,6 +41,10 @@
     "ui_skill_max": "{skill}: {xp} XP (nível máximo)",
     "ui_levels_footer": "Nível total: {total}    Nível de combate: {combat}",
     "ui_level_banner": "Nível {level} em {skill}!",
+    "ui_run_orb": "Correr: {state}\nEnergia: {percent}%\nClique para ligar ou desligar.",
+    "ui_run_on": "ligado",
+    "ui_run_off": "desligado",
+    "ui_compass": "Clique para olhar para o norte.",
     "ui_save_failed_title": "Falha ao salvar",
     "ui_save_failed_on_exit": "Não foi possível salvar o jogo ({error}). Se fechar agora, o progresso desde o último save será perdido. Fechar mesmo assim? (Cancelar volta ao jogo para tentar de novo.)",
 

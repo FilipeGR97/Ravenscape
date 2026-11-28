@@ -22,6 +22,12 @@ public sealed class StateBroadcastSystem : ITickSystem
         context.Emit(new WorldStateMessage(context.Tick, entities, world.Doors.OpenDoors, objects));
 
         var character = world.Character;
+        if (character.Run.HasUnsentChanges)
+        {
+            context.Emit(new RunEnergyMessage(character.Run.Percent, character.Run.IsRunning));
+            character.Run.MarkSent();
+        }
+
         if (!character.HasUnsentChanges)
             return;
         context.Emit(new PlayerStateMessage(

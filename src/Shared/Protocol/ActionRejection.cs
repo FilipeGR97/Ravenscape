@@ -15,4 +15,7 @@ public enum ActionRejection
 
     /// <summary>The inventory slot does not hold an item that can be used that way.</summary>
     InvalidItem = 5,
+
+    /// <summary>Run energy is too low to start running.</summary>
+    NotEnoughRunEnergy = 6,
 }

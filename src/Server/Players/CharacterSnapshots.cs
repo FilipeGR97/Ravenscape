@@ -18,7 +18,8 @@ public static class CharacterSnapshots
         return new CharacterSaveData(
             new Dictionary<string, long>(character.Skills.Xp, StringComparer.Ordinal),
             inventory,
-            character.Tools.Tools.ToList());
+            character.Tools.Tools.ToList(),
+            new SavedRunState(character.Run.Energy, character.Run.IsRunning));
     }
 
     /// <summary>
@@ -34,7 +35,7 @@ public static class CharacterSnapshots
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(logger);
-        var character = new PlayerCharacter(content.Skills);
+        var character = new PlayerCharacter(content.Skills, content.RunEnergy);
         if (saved is null)
         {
             foreach (string tool in content.StartingTools)
@@ -58,6 +59,13 @@ public static class CharacterSnapshots
             character.Inventory.Restore(slot.Slot, new ItemStack(slot.ItemId, slot.Quantity));
         foreach (string tool in saved.Tools)
             character.Tools.Add(tool);
+        if (saved.Run is { } run)
+        {
+            if (run.Energy > content.RunEnergy.MaxEnergy)
+                logger.Warning($"Saved run energy {run.Energy} is above the maximum {content.RunEnergy.MaxEnergy}; capped.");
+            character.Run.Restore(run.Energy, run.Running);
+        }
+
         return character;
     }
 
@@ -79,6 +87,9 @@ public static class CharacterSnapshots
             if (slot.Slot is < 0 or >= InventoryRules.SlotCount || !usedSlots.Add(slot.Slot))
                 yield return $"invalid or repeated inventory slot {slot.Slot}";
         }
+
+        if (saved.Run is { Energy: < 0 } badRun)
+            yield return $"negative run energy {badRun.Energy}";
 
         foreach (string tool in saved.Tools)
         {

@@ -8,7 +8,7 @@ namespace Ravenscape.Server.Persistence;
 /// </summary>
 internal static class SaveSchemaMigrator
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     private static readonly string[] Migrations =
     {
@@ -41,6 +41,15 @@ internal static class SaveSchemaMigrator
         );
         CREATE TABLE player_tools (
             tool_id TEXT PRIMARY KEY
+        );
+        """,
+
+        // Version 4 (Patch 2.5): run energy. No row means a rested character.
+        """
+        CREATE TABLE player_run (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            energy INTEGER NOT NULL CHECK (energy >= 0),
+            running INTEGER NOT NULL CHECK (running IN (0, 1))
         );
         """,
     };

@@ -22,13 +22,17 @@ internal static class CharacterRows
         foreach (var row in Query(connection, "SELECT tool_id FROM player_tools ORDER BY tool_id;"))
             tools.Add(row.GetString(0));
 
-        return new CharacterSaveData(skills, inventory, tools);
+        SavedRunState? run = null;
+        foreach (var row in Query(connection, "SELECT energy, running FROM player_run WHERE id = 1;"))
+            run = new SavedRunState(row.GetInt32(0), row.GetInt32(1) == 1);
+
+        return new CharacterSaveData(skills, inventory, tools, run);
     }
 
     /// <summary>Replaces every character row. Part of the save transaction: all or nothing.</summary>
     public static void Write(SqliteConnection connection, SqliteTransaction transaction, CharacterSaveData character)
     {
-        Execute(connection, transaction, "DELETE FROM player_skills; DELETE FROM player_inventory; DELETE FROM player_tools;");
+        Execute(connection, transaction, "DELETE FROM player_skills; DELETE FROM player_inventory; DELETE FROM player_tools; DELETE FROM player_run;");
 
         foreach (var (skillId, xp) in character.SkillXp)
             Execute(connection, transaction, "INSERT INTO player_skills (skill_id, xp) VALUES ($id, $xp);", ("$id", skillId), ("$xp", xp));
@@ -40,6 +44,12 @@ internal static class CharacterRows
 
         foreach (string tool in character.Tools)
             Execute(connection, transaction, "INSERT INTO player_tools (tool_id) VALUES ($id);", ("$id", tool));
+
+        if (character.Run is { } run)
+        {
+            Execute(connection, transaction, "INSERT INTO player_run (id, energy, running) VALUES (1, $energy, $running);",
+                ("$energy", run.Energy), ("$running", run.Running ? 1 : 0));
+        }
     }
 
     private static IEnumerable<SqliteDataReader> Query(SqliteConnection connection, string sql)
