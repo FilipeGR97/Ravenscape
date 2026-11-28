@@ -19,7 +19,12 @@ public sealed class SaveSystemTests
         var context = Context(tick: 20);
         system.Process(context);
 
-        Assert.Equal(new SaveData(20, FixedTimeProvider.Default.GetUtcNow(), new TilePosition(1, 1)), Assert.Single(repository.Saves));
+        var saved = Assert.Single(repository.Saves);
+        Assert.Equal(20, saved.WorldTick);
+        Assert.Equal(FixedTimeProvider.Default.GetUtcNow(), saved.SavedAtUtc);
+        Assert.Equal(new TilePosition(1, 1), saved.PlayerPosition);
+        Assert.NotNull(saved.Character);
+        Assert.Contains("tool_hatchet_field", saved.Character!.Tools);
         Assert.Equal(new SaveResultMessage(true, 20, null), Assert.Single(context.Outbound));
     }
 

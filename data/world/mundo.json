@@ -1,6 +1,6 @@
 {
-  "id": "campo_de_testes",
-  "name": "Campo de Testes",
+  "id": "mundo",
+  "name": "Ravenscape",
   "legend": {
     ".": "floor",
     "#": "wall",
@@ -104,5 +104,177 @@
     "#..............................................................#",
     "#..............................................................#",
     "################################################################"
+  ],
+  "objects": [
+    {
+      "type": "tree_pine",
+      "x": 24,
+      "z": 2
+    },
+    {
+      "type": "tree_pine",
+      "x": 25,
+      "z": 5
+    },
+    {
+      "type": "tree_pine",
+      "x": 27,
+      "z": 2
+    },
+    {
+      "type": "tree_pine",
+      "x": 28,
+      "z": 5
+    },
+    {
+      "type": "tree_pine",
+      "x": 30,
+      "z": 2
+    },
+    {
+      "type": "tree_pine",
+      "x": 31,
+      "z": 5
+    },
+    {
+      "type": "tree_pine",
+      "x": 33,
+      "z": 2
+    },
+    {
+      "type": "tree_pine",
+      "x": 34,
+      "z": 5
+    },
+    {
+      "type": "tree_pine",
+      "x": 36,
+      "z": 2
+    },
+    {
+      "type": "tree_pine",
+      "x": 37,
+      "z": 5
+    },
+    {
+      "type": "tree_ash",
+      "x": 55,
+      "z": 2
+    },
+    {
+      "type": "tree_ash",
+      "x": 58,
+      "z": 3
+    },
+    {
+      "type": "tree_ash",
+      "x": 61,
+      "z": 2
+    },
+    {
+      "type": "tree_ash",
+      "x": 56,
+      "z": 6
+    },
+    {
+      "type": "tree_ash",
+      "x": 60,
+      "z": 6
+    },
+    {
+      "type": "tree_ash",
+      "x": 57,
+      "z": 9
+    },
+    {
+      "type": "tree_red_cedar",
+      "x": 2,
+      "z": 2
+    },
+    {
+      "type": "tree_red_cedar",
+      "x": 5,
+      "z": 3
+    },
+    {
+      "type": "tree_red_cedar",
+      "x": 3,
+      "z": 6
+    },
+    {
+      "type": "tree_red_cedar",
+      "x": 7,
+      "z": 6
+    },
+    {
+      "type": "tree_pine",
+      "x": 10,
+      "z": 50
+    },
+    {
+      "type": "tree_pine",
+      "x": 14,
+      "z": 53
+    },
+    {
+      "type": "tree_pine",
+      "x": 18,
+      "z": 49
+    },
+    {
+      "type": "tree_pine",
+      "x": 30,
+      "z": 56
+    },
+    {
+      "type": "tree_pine",
+      "x": 36,
+      "z": 52
+    },
+    {
+      "type": "rock_copper",
+      "x": 56,
+      "z": 22
+    },
+    {
+      "type": "rock_copper",
+      "x": 58,
+      "z": 22
+    },
+    {
+      "type": "rock_copper",
+      "x": 57,
+      "z": 24
+    },
+    {
+      "type": "rock_tin",
+      "x": 56,
+      "z": 27
+    },
+    {
+      "type": "rock_tin",
+      "x": 58,
+      "z": 27
+    },
+    {
+      "type": "rock_tin",
+      "x": 57,
+      "z": 29
+    },
+    {
+      "type": "rock_iron",
+      "x": 60,
+      "z": 32
+    },
+    {
+      "type": "rock_iron",
+      "x": 61,
+      "z": 34
+    },
+    {
+      "type": "rock_iron",
+      "x": 59,
+      "z": 35
+    }
   ]
 }

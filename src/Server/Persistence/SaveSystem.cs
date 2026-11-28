@@ -1,4 +1,5 @@
 using Ravenscape.Server.Core;
+using Ravenscape.Server.Players;
 using Ravenscape.Server.World;
 using Ravenscape.Shared.Protocol.Commands;
 using Ravenscape.Shared.Protocol.Messages;
@@ -39,7 +40,11 @@ public sealed class SaveSystem : ITickSystem
         ArgumentNullException.ThrowIfNull(world);
         try
         {
-            _repository.Save(new SaveData(world.CurrentTick, _timeProvider.GetUtcNow(), world.Player.Position));
+            _repository.Save(new SaveData(
+                world.CurrentTick,
+                _timeProvider.GetUtcNow(),
+                world.Player.Position,
+                CharacterSnapshots.ToSave(world.Character)));
             _logger.Info($"Game saved at tick {world.CurrentTick}.");
             return new SaveResultMessage(true, world.CurrentTick, null);
         }

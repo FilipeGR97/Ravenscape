@@ -1,0 +1,49 @@
+{
+  // Textos do jogo (docs/catalogo/patch-2.md). Marcadores entre chaves são preenchidos pelo jogo.
+  "messages": {
+    // Coleta e fogueira (enviados pela simulação)
+    "woodcutting_start": "Você começa a cortar a árvore.",
+    "woodcutting_success": "Você consegue uma tora.",
+    "woodcutting_depleted": "A árvore não aguenta mais cortes.",
+    "mining_start": "Você começa a minerar a rocha.",
+    "mining_success": "Você extrai um pouco de minério.",
+    "level_too_low": "Você precisa de nível {level} em {skill} para isso.",
+    "inventory_full": "Seu inventário está cheio.",
+    "missing_tool": "Você precisa de {tool} na bolsa de ferramentas.",
+    "level_up": "Parabéns! Você alcançou o nível {level} em {skill}.",
+    "cannot_light_here": "Não dá para acender uma fogueira aqui.",
+    "fire_start": "Você bate a pederneira perto da tora.",
+    "fire_lit": "O fogo pega.",
+    "item_dropped": "Você larga: {item}.",
+
+    // Ações recusadas
+    "rejected_too_far": "Longe demais.",
+    "rejected_unreachable": "Não dá para chegar lá.",
+    "rejected_not_a_door": "Isso não é uma porta.",
+    "rejected_doorway_occupied": "Tem alguém na passagem.",
+    "rejected_nothing_to_gather": "Não há nada para coletar aí.",
+    "rejected_invalid_item": "Não dá para usar isso assim.",
+
+    // Ação sob o mouse
+    "action_walk": "Andar aqui",
+    "action_chop": "Cortar {target}",
+    "action_mine": "Minerar {target}",
+    "action_open_door": "Abrir porta",
+    "action_close_door": "Fechar porta",
+
+    // Interface
+    "ui_tab_inventory": "Inventário",
+    "ui_tab_skills": "Habilidades",
+    "ui_tool_bag": "Bolsa de ferramentas (não ocupa o inventário)",
+    "ui_skill_progress": "{skill}: {xp} XP\nFaltam {remaining} XP para o nível {next}",
+    "ui_skill_max": "{skill}: {xp} XP (nível máximo)",
+    "ui_levels_footer": "Nível total: {total}    Nível de combate: {combat}",
+    "ui_level_banner": "Nível {level} em {skill}!",
+    "ui_save_failed_title": "Falha ao salvar",
+    "ui_save_failed_on_exit": "Não foi possível salvar o jogo ({error}). Se fechar agora, o progresso desde o último save será perdido. Fechar mesmo assim? (Cancelar volta ao jogo para tentar de novo.)",
+
+    // Fogueira (nome e Examinar)
+    "fire_name": "Fogueira",
+    "fire_examine": "Quente e acolhedora."
+  }
+}

@@ -66,11 +66,42 @@ public static partial class WorldMapLoader
         var legend = ParseLegend(model.Legend, source);
         var collision = ParseRows(model.Rows, legend, source);
 
+        var objects = ParseObjects(model.Objects, collision, source);
+        var occupied = objects.Select(o => o.Position).ToHashSet();
+
         var spawn = ParseTile(model.PlayerSpawn, source, "playerSpawn");
         RequireWalkable(collision, spawn, source, "playerSpawn");
+        RequireFree(occupied, spawn, source, "playerSpawn");
         var bots = ParseBots(model.Bots, collision, source);
+        for (int i = 0; i < bots.Count; i++)
+            RequireFree(occupied, bots[i].Position, source, $"bots[{i}]");
 
-        return new WorldMap(id, name, collision, spawn, bots);
+        return new WorldMap(id, name, collision, spawn, bots, objects);
+    }
+
+    /// <summary>Objects stand on floor tiles, one per tile. Whether the type exists is checked by the data validator.</summary>
+    private static List<MapObjectPlacement> ParseObjects(List<ObjectFileModel>? objects, CollisionMap collision, string source)
+    {
+        var result = new List<MapObjectPlacement>();
+        var used = new HashSet<TilePosition>();
+        foreach (var (entry, index) in (objects ?? new List<ObjectFileModel>()).Select((o, i) => (o, i)))
+        {
+            string field = $"objects[{index}]";
+            string type = RequireId(entry.Type, source, $"{field}.type");
+            var position = ParseTile(new TileFileModel { X = entry.X, Z = entry.Z }, source, field);
+            RequireWalkable(collision, position, source, field);
+            if (!used.Add(position))
+                throw new GameDataException($"{source}: '{field}' at {position} shares its tile with another object.");
+            result.Add(new MapObjectPlacement(type, position));
+        }
+
+        return result;
+    }
+
+    private static void RequireFree(HashSet<TilePosition> occupied, TilePosition tile, string source, string field)
+    {
+        if (occupied.Contains(tile))
+            throw new GameDataException($"{source}: '{field}' at {tile} is on top of an object.");
     }
 
     private static Dictionary<char, TileKind> ParseLegend(Dictionary<string, string>? legend, string source)

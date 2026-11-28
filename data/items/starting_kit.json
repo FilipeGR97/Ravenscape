@@ -1,0 +1,4 @@
+{
+  // O que todo personagem novo recebe. As ferramentas vão para a bolsa de ferramentas.
+  "tools": [ "tool_hatchet_field", "tool_pickaxe_field", "tool_flint" ]
+}

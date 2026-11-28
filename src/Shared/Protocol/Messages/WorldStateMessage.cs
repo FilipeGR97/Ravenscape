@@ -9,4 +9,5 @@ namespace Ravenscape.Shared.Protocol.Messages;
 public sealed record WorldStateMessage(
     long WorldTick,
     IReadOnlyList<EntitySnapshot> Entities,
-    IReadOnlyList<TilePosition> OpenDoors) : ServerMessage;
+    IReadOnlyList<TilePosition> OpenDoors,
+    IReadOnlyList<ObjectSnapshot> Objects) : ServerMessage;

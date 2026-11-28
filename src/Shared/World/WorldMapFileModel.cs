@@ -16,6 +16,17 @@ internal sealed class WorldMapFileModel
     public List<BotFileModel>? Bots { get; set; }
 
     public List<string>? Rows { get; set; }
+
+    public List<ObjectFileModel>? Objects { get; set; }
+}
+
+internal sealed class ObjectFileModel
+{
+    public string? Type { get; set; }
+
+    public int? X { get; set; }
+
+    public int? Z { get; set; }
 }
 
 internal sealed class TileFileModel

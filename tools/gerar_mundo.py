@@ -1,7 +1,10 @@
-"""Generates data/world/campo_de_testes.json, the Patch 1 test map.
+"""Generates data/world/mundo.json: the single, growing world map of Ravenscape.
 
-Run: python tools/gerar_mapa_teste.py
-The output is plain data; edit the JSON by hand afterwards if that is easier.
+There is only ONE map. It grows region by region as the game is polished
+(docs/PLANO_DO_PROJETO.md, section 5). Until a map editor exists, this script is the
+source of the layout: change it, run it, then run tools/validar-dados.cmd.
+
+Run: python tools/gerar_mundo.py
 """
 import json
 import pathlib
@@ -27,6 +30,17 @@ def house(x0, z0, x1, z1, door_at):
         wall(x1, z)
     door(*door_at)
 
+
+def place(type_id, x, z):
+    assert grid[z][x] == ".", f"{type_id} at ({x}, {z}) is not on floor"
+    key = (x, z)
+    assert key not in taken, f"two objects at {key}"
+    taken.add(key)
+    objects.append({"type": type_id, "x": x, "z": z})
+
+
+objects = []
+taken = set()
 
 # Map border.
 for i in range(SIZE):
@@ -56,9 +70,30 @@ for z in range(24, 31):
 for z in range(31, 38):
     wall(9, z)
 
+# --- Patch 2: forest to the north, mining to the east (plan, section 5) ---
+# Pines in the open north strip, a grove of ash to the north-east, red cedars north-west.
+for x in range(24, 39, 3):
+    for z in (2, 5):
+        place("tree_pine", x + (z % 2), z)
+for x, z in [(55, 2), (58, 3), (61, 2), (56, 6), (60, 6), (57, 9)]:
+    place("tree_ash", x, z)
+for x, z in [(2, 2), (5, 3), (3, 6), (7, 6)]:
+    place("tree_red_cedar", x, z)
+# A few pines south of the long wall, so that side has something to do too.
+for x, z in [(10, 50), (14, 53), (18, 49), (30, 56), (36, 52)]:
+    place("tree_pine", x, z)
+
+# Mining area on the east side: copper and tin side by side, iron a bit further.
+for x, z in [(56, 22), (58, 22), (57, 24)]:
+    place("rock_copper", x, z)
+for x, z in [(56, 27), (58, 27), (57, 29)]:
+    place("rock_tin", x, z)
+for x, z in [(60, 32), (61, 34), (59, 35)]:
+    place("rock_iron", x, z)
+
 data = {
-    "id": "campo_de_testes",
-    "name": "Campo de Testes",
+    "id": "mundo",
+    "name": "Ravenscape",
     "legend": {".": "floor", "#": "wall", "D": "door"},
     "playerSpawn": {"x": 32, "z": 36},
     "bots": [
@@ -70,8 +105,9 @@ data = {
          "wanderRadius": 6, "minIdleTicks": 4, "maxIdleTicks": 15},
     ],
     "rows": ["".join(row) for row in grid],
+    "objects": objects,
 }
 
-out = pathlib.Path(__file__).resolve().parent.parent / "data" / "world" / "campo_de_testes.json"
+out = pathlib.Path(__file__).resolve().parent.parent / "data" / "world" / "mundo.json"
 out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Wrote {out}")

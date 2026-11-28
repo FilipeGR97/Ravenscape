@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1_main"]
 [ext_resource type="Script" path="res://scripts/Networking/GameConnectionNode.cs" id="2_connection"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/Camera/OrbitCamera.cs" id="7_camera"]
 [ext_resource type="Script" path="res://scripts/Interaction/TileClickPicker.cs" id="8_picker"]
 [ext_resource type="Script" path="res://scripts/Diagnostics/PerformanceOverlay.cs" id="9_perf"]
+[ext_resource type="Script" path="res://scripts/Rendering/ObjectLayer.cs" id="10_objects"]
+[ext_resource type="Script" path="res://scripts/Audio/SoundPlayer.cs" id="11_sounds"]
+[ext_resource type="Script" path="res://ui/GameUi.cs" id="12_ui"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.55, 0.82, 1)
@@ -56,6 +59,9 @@ directional_shadow_max_distance = 70.0
 [node name="World" type="Node3D" parent="."]
 script = ExtResource("4_world")
 
+[node name="Objects" type="Node3D" parent="."]
+script = ExtResource("10_objects")
+
 [node name="Entities" type="Node3D" parent="."]
 script = ExtResource("5_entities")
 
@@ -70,6 +76,19 @@ script = ExtResource("8_picker")
 
 [node name="GameConnection" type="Node" parent="."]
 script = ExtResource("2_connection")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("11_sounds")
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="GameUi" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12_ui")
 
 [node name="PerformanceOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("9_perf")
@@ -127,4 +146,4 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "Clique: andar / abrir porta    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"
+text = "Clique: andar, cortar, minerar, abrir porta    Shift+clique: examinar    Ctrl+clique no item: largar    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"

@@ -8,7 +8,7 @@ namespace Ravenscape.Server.Persistence;
 /// </summary>
 internal static class SaveSchemaMigrator
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     private static readonly string[] Migrations =
     {
@@ -25,6 +25,23 @@ internal static class SaveSchemaMigrator
         """
         ALTER TABLE world_state ADD COLUMN player_x INTEGER NULL;
         ALTER TABLE world_state ADD COLUMN player_z INTEGER NULL;
+        """,
+
+        // Version 3 (Patch 2): skills, 28-slot inventory and tool bag.
+        // Migrations are frozen history: the 28 below stays even if the slot count ever changes.
+        """
+        CREATE TABLE player_skills (
+            skill_id TEXT PRIMARY KEY,
+            xp INTEGER NOT NULL CHECK (xp >= 0)
+        );
+        CREATE TABLE player_inventory (
+            slot INTEGER PRIMARY KEY CHECK (slot >= 0 AND slot < 28),
+            item_id TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0)
+        );
+        CREATE TABLE player_tools (
+            tool_id TEXT PRIMARY KEY
+        );
         """,
     };
 

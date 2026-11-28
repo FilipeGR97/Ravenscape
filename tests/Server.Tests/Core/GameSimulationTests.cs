@@ -89,7 +89,7 @@ public sealed class GameSimulationTests
         var messages = simulation.ProcessTick();
 
         Assert.Equal(1, simulation.CurrentTick);
-        var state = Assert.IsType<WorldStateMessage>(messages[^1]);
+        var state = messages.OfType<WorldStateMessage>().Single();
         Assert.Equal(1, state.WorldTick);
         Assert.Contains(state.Entities, e => e.EntityId == simulation.World.Player.Id);
     }

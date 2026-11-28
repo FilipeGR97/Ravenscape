@@ -4,6 +4,8 @@ using Ravenscape.Client.Logging;
 using Ravenscape.Server.Core;
 using Ravenscape.Server.Persistence;
 using Ravenscape.Shared.Protocol;
+using Ravenscape.Shared.Protocol.Commands;
+using Ravenscape.Shared.Protocol.Messages;
 
 namespace Ravenscape.Client.Networking;
 
@@ -18,6 +20,7 @@ public partial class GameConnectionNode : Node
 
     private readonly List<ServerMessage> _received = new();
     private IGameConnection? _connection;
+    private bool _closing;
 
     public event Action<ServerMessage>? MessageReceived;
 
@@ -70,17 +73,62 @@ public partial class GameConnectionNode : Node
         _received.Clear();
         _connection.ReceiveMessages(_received);
         foreach (var message in _received)
+        {
             MessageReceived?.Invoke(message);
+            if (_closing && message is SaveResultMessage result)
+                OnSaveResultWhileClosing(result);
+        }
+    }
+
+    /// <summary>
+    /// The save before closing failed. The game keeps running until the player decides;
+    /// call <see cref="Quit"/> to close anyway.
+    /// </summary>
+    public event Action<string>? SaveFailedOnExit;
+
+    public override void _Ready()
+    {
+        // Closing is handled here, so a failed final save can be shown before the window goes away.
+        GetTree().AutoAcceptQuit = false;
     }
 
     public override void _Notification(int what)
     {
-        // Save before the window closes, not only when the node is freed.
-        if (what == NotificationWMCloseRequest)
-            Close();
+        if (what != NotificationWMCloseRequest)
+            return;
+
+        if (_connection is not { IsConnected: true })
+        {
+            Quit();
+            return;
+        }
+
+        // Save while the simulation is still running, so a failure can be retried without losing anything.
+        _closing = true;
+        _connection.Send(new RequestSaveCommand());
+    }
+
+    /// <summary>Disconnects (one more save) and closes the game.</summary>
+    public void Quit()
+    {
+        Close();
+        GetTree().Quit();
     }
 
     public override void _ExitTree() => Close();
+
+    private void OnSaveResultWhileClosing(SaveResultMessage result)
+    {
+        _closing = false;
+        if (result.Success)
+        {
+            Quit();
+            return;
+        }
+
+        GD.PushError($"Save before closing failed: {result.Error}");
+        SaveFailedOnExit?.Invoke(result.Error ?? string.Empty);
+    }
 
     private void Close()
     {

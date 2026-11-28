@@ -44,3 +44,8 @@ Orçamentos e medições. Os orçamentos vêm de [`art/ART_BIBLE.md`](art/ART_BI
 - Folga enorme em tudo: **~6× acima da meta de FPS**, draw calls em **8% do alvo**, triângulos em **~25% do alvo mínimo** e VRAM em **~10%**.
 - Chão (4096 blocos) e paredes são **MultiMesh**: 1 draw call cada, independente do tamanho do mapa.
 - **Nenhum orçamento parece irrealista** para a engine nesta máquina, então não há proposta de ajuste. A próxima medição que importa é no **Patch 2.5**, com vegetação, água e atmosfera, nos 3 presets.
+
+### Pontos de atenção registrados (Patch 2)
+
+- O estado do mundo manda **todos** os objetos (árvores, rochas, fogueiras) a cada tick. Com o mapa crescendo, passar a mandar só o que mudou ou só o que está perto do jogador.
+- Cada fogueira tem uma `OmniLight3D` sem sombra. Orçamento: 4–6 luzes dinâmicas visíveis. Se muitas fogueiras ficarem acesas juntas, limitar a luz às mais próximas.

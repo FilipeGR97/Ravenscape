@@ -9,4 +9,10 @@ public enum ActionRejection
 
     /// <summary>Someone is standing in the doorway, so the door cannot close.</summary>
     DoorwayOccupied = 3,
+
+    /// <summary>The clicked tile has no tree, rock or other resource.</summary>
+    NothingToGather = 4,
+
+    /// <summary>The inventory slot does not hold an item that can be used that way.</summary>
+    InvalidItem = 5,
 }

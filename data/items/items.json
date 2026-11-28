@@ -1,0 +1,20 @@
+{
+  // Itens do jogo (docs/catalogo/patch-2.md). ids estáveis: nunca renomear sem migrar o save.
+  "items": [
+    { "id": "log_pine", "name": "Tora de pinheiro", "examine": "Leve e cheia de resina. Pega fogo fácil.", "category": "log" },
+    { "id": "log_ash", "name": "Tora de freixo", "examine": "Firme e lisa.", "category": "log" },
+    { "id": "log_red_cedar", "name": "Tora de cedro-rubro", "examine": "Pesada, com cheiro forte e veios avermelhados.", "category": "log" },
+
+    { "id": "ore_copper", "name": "Cobre", "examine": "Mole e alaranjado. Junto com estanho, vira bronze.", "category": "ore" },
+    { "id": "ore_tin", "name": "Estanho", "examine": "Cinzento e fácil de dobrar.", "category": "ore" },
+    { "id": "ore_iron", "name": "Ferro", "examine": "Pesado e escuro. A base de muita coisa boa.", "category": "ore" },
+
+    // Ferramentas ficam na bolsa de ferramentas, fora dos 28 slots.
+    { "id": "tool_hatchet_field", "name": "Machadinha de campo", "examine": "Simples, mas o fio está bom.", "category": "tool",
+      "tool": { "kind": "hatchet", "level": 1, "attemptTicks": 4 } },
+    { "id": "tool_pickaxe_field", "name": "Picareta de campo", "examine": "Pesa mais do que parece.", "category": "tool",
+      "tool": { "kind": "pickaxe", "level": 1, "attemptTicks": 4 } },
+    { "id": "tool_flint", "name": "Pederneira", "examine": "Duas batidas e sai faísca.", "category": "tool",
+      "tool": { "kind": "firestarter", "level": 1, "attemptTicks": 2 } }
+  ]
+}

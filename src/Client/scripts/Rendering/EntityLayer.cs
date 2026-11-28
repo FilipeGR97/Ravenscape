@@ -8,6 +8,9 @@ public partial class EntityLayer : Node3D
 {
     private readonly Dictionary<int, EntityView> _views = new();
 
+    /// <summary>An entity's tool hit its target (entity id, activity), for sound.</summary>
+    public event Action<int, EntityActivity>? ToolStrike;
+
     public bool TryGetView(int entityId, out EntityView view) => _views.TryGetValue(entityId, out view!);
 
     public void Apply(IReadOnlyList<EntitySnapshot> entities)
@@ -21,10 +24,12 @@ public partial class EntityLayer : Node3D
                 view = new EntityView();
                 AddChild(view);
                 view.Setup(snapshot);
+                view.ToolStrike += activity => ToolStrike?.Invoke(snapshot.EntityId, activity);
                 _views[snapshot.EntityId] = view;
             }
 
             view.MoveTo(snapshot.Position);
+            view.SetActivity(snapshot.Activity, snapshot.FacingTile);
         }
 
         foreach (int gone in _views.Keys.Where(id => !seen.Contains(id)).ToArray())
