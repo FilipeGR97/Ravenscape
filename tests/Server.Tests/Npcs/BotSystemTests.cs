@@ -103,10 +103,10 @@ public sealed class BotSystemTests
     }
 
     [Fact]
-    public void RealTestMap_BotsStayOnWalkableTiles()
+    public void RealWorldMap_BotsStayOnWalkableTiles()
     {
         // Smoke test on the shipped map: only invariants, nothing tied to its layout.
-        var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "campo_de_testes"));
+        var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "mundo"));
         var simulation = TestWorlds.Simulation(map, seed: 5);
 
         for (int tick = 0; tick < 1000; tick++)

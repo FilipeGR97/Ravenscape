@@ -407,5 +407,5 @@ Decidir no patch indicado, antes de implementar:
 | 8 | **Nível de Combate de monstro:** `HABILIDADES.md` 4.3 diz "mesma fórmula dos jogadores"; B1 propõe `0,7 × (defesa + maior ofensiva)`. | 4 |
 | 9 | **Energia/estamina:** o plano (seção 6) fala em "correr com gasto de energia"; B3 propõe andar/correr **grátis** e estamina só para Esquiva e Corrida Rápida. | 5 |
 | 10 | **XP de Esquiva e bônus de Tora Reta** usam Exploração, Agilidade e Artesanato, que só existem depois da 1.0 (Fase B). Até lá, essa XP vai para onde, ou fica de fora? | 5 e 6 |
-| 11 | **Modo Ativo de coleta (C1)** é inovação: pela regra do CLAUDE.md (seção 4) precisa de proposta em `docs/propostas/` e chave. Entra no Patch 2 ou depois que o Modo Clássico estiver estável? | 2 |
+| 11 | ~~Modo Ativo de coleta (C1)~~ **Decidido (2026-11-28): não existe Modo Ativo.** Coleta e produção são **point-and-click puro**: um clique, o personagem trabalha sozinho e **continua sozinho** no próximo recurso igual por perto quando o atual esgota. **Botões e poderes só no combate.** Proposta 0001 recusada. | 2 |
 | 12 | **Botão direito:** hoje gira a câmera (pedido do dono). B4 e o estilo clássico usam o clique direito para o menu de ações. Proposta: clicar e soltar abre o menu; segurar e arrastar gira. | 7 |

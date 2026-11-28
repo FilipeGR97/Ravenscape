@@ -1,0 +1,17 @@
+{
+  // Mensagens do jogo (docs/catalogo/patch-2.md). Marcadores entre chaves são preenchidos pela simulação.
+  "messages": {
+    "woodcutting_start": "Você começa a cortar a árvore.",
+    "woodcutting_success": "Você consegue uma tora.",
+    "woodcutting_depleted": "A árvore não aguenta mais cortes.",
+    "mining_start": "Você começa a minerar a rocha.",
+    "mining_success": "Você extrai um pouco de minério.",
+    "level_too_low": "Você precisa de nível {level} em {skill} para isso.",
+    "inventory_full": "Seu inventário está cheio.",
+    "missing_tool": "Você precisa de {tool} na bolsa de ferramentas.",
+    "level_up": "Parabéns! Você alcançou o nível {level} em {skill}.",
+    "cannot_light_here": "Não dá para acender uma fogueira aqui.",
+    "fire_start": "Você bate a pederneira perto da tora.",
+    "fire_lit": "O fogo pega."
+  }
+}

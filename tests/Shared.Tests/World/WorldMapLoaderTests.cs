@@ -76,9 +76,9 @@ public sealed class WorldMapLoaderTests
     }
 
     [Fact]
-    public void RealTestMap_LoadsAndIsConsistent()
+    public void RealWorldMap_LoadsAndIsConsistent()
     {
-        var map = WorldMapLoader.Load(Path.Combine(RepositoryPaths.Data, "world", "campo_de_testes.json"));
+        var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "mundo"));
 
         Assert.Equal(64, map.Collision.Width);
         Assert.Equal(64, map.Collision.Height);
@@ -87,9 +87,9 @@ public sealed class WorldMapLoaderTests
     }
 
     [Fact]
-    public void RealTestMap_EveryDoorCanBeReachedFromSpawn()
+    public void RealWorldMap_EveryDoorCanBeReachedFromSpawn()
     {
-        var map = WorldMapLoader.Load(Path.Combine(RepositoryPaths.Data, "world", "campo_de_testes.json"));
+        var map = WorldMapLoader.Load(WorldPaths.MapFile(RepositoryPaths.Data, "mundo"));
         var doorsOpen = new AllDoorsOpen(map.Collision);
 
         foreach (var door in map.Collision.FindTiles(TileKind.Door))

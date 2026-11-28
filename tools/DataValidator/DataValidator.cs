@@ -1,6 +1,10 @@
 using Ravenscape.Shared.Combat;
 using Ravenscape.Shared.Data;
+using Ravenscape.Shared.Gathering;
+using Ravenscape.Shared.Items;
+using Ravenscape.Shared.Rules;
 using Ravenscape.Shared.Skills;
+using Ravenscape.Shared.Text;
 using Ravenscape.Shared.World;
 
 namespace Ravenscape.DataValidator;
@@ -20,9 +24,20 @@ public static class DataValidator
             return errors;
         }
 
-        ValidateMaps(Path.Combine(dataDirectory, "world"), errors);
+        // There is a single world map that grows over time (owner's decision).
+        Collect(errors, () => WorldMapLoader.Load(WorldPaths.MapFile(dataDirectory, WorldRules.StartingMapId)));
         Collect(errors, () => CombatRulesLoader.Load(CombatRulesLoader.FilePath(dataDirectory)));
         Collect(errors, () => SkillCatalogLoader.Load(dataDirectory));
+        Collect(errors, () => ItemCatalogLoader.Load(dataDirectory));
+        Collect(errors, () => GatheringDataLoader.LoadResourceNodes(dataDirectory));
+        Collect(errors, () => GatheringDataLoader.LoadFires(dataDirectory));
+        Collect(errors, () => GameTextCatalog.Load(dataDirectory));
+        Collect(errors, () => StartingKitLoader.LoadTools(dataDirectory));
+
+        // Cross-references only make sense once every file loads on its own.
+        if (errors.Count == 0)
+            Collect(errors, () => GameContent.Load(dataDirectory, WorldRules.StartingMapId));
+
         return errors;
     }
 
@@ -35,37 +50,6 @@ public static class DataValidator
         catch (GameDataException ex)
         {
             errors.Add(ex.Message);
-        }
-    }
-
-    private static void ValidateMaps(string worldDirectory, List<string> errors)
-    {
-        if (!Directory.Exists(worldDirectory))
-            return;
-
-        var ids = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (string file in Directory.EnumerateFiles(worldDirectory, "*.json").Order(StringComparer.Ordinal))
-        {
-            WorldMap map;
-            try
-            {
-                map = WorldMapLoader.Load(file);
-            }
-            catch (GameDataException ex)
-            {
-                errors.Add(ex.Message);
-                continue;
-            }
-
-            // The game finds a map by id (WorldPaths.MapFile), so the file name must match it.
-            string expectedName = map.Id + ".json";
-            if (!string.Equals(Path.GetFileName(file), expectedName, StringComparison.Ordinal))
-                errors.Add($"{file}: map id '{map.Id}' requires the file to be named '{expectedName}'.");
-
-            if (ids.TryGetValue(map.Id, out string? other))
-                errors.Add($"{file}: map id '{map.Id}' is already used by {other}.");
-            else
-                ids[map.Id] = file;
         }
     }
 }

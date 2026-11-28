@@ -1,0 +1,38 @@
+{
+  // Árvores e rochas (docs/catalogo/patch-2.md). Valores iniciais; o balanceador ajusta ao ritmo de ~200 h até o 99.
+  // success: chance por tentativa = atRequiredLevel + perLevel × (nível − nível exigido), até max.
+  // depleteChance: chance de o recurso esgotar a cada sucesso (1 = sempre).
+  "resourceNodes": [
+    { "id": "tree_pine", "name": "Pinheiro", "examine": "Alto e reto. Cheira a resina.",
+      "depletedName": "Toco", "depletedExamine": "Alguém chegou antes de você.",
+      "skill": "woodcutting", "level": 1, "xp": 20, "product": "log_pine", "tool": "hatchet",
+      "success": { "atRequiredLevel": 0.35, "perLevel": 0.01, "max": 0.9 },
+      "depleteChance": 0.15, "respawnTicks": 15 },
+    { "id": "tree_ash", "name": "Freixo", "examine": "Madeira clara e firme, boa para cabos.",
+      "depletedName": "Toco", "depletedExamine": "Alguém chegou antes de você.",
+      "skill": "woodcutting", "level": 15, "xp": 45, "product": "log_ash", "tool": "hatchet",
+      "success": { "atRequiredLevel": 0.25, "perLevel": 0.008, "max": 0.85 },
+      "depleteChance": 0.12, "respawnTicks": 30 },
+    { "id": "tree_red_cedar", "name": "Cedro-rubro", "examine": "A casca solta lascas vermelhas como brasa.",
+      "depletedName": "Toco", "depletedExamine": "Alguém chegou antes de você.",
+      "skill": "woodcutting", "level": 30, "xp": 90, "product": "log_red_cedar", "tool": "hatchet",
+      "success": { "atRequiredLevel": 0.2, "perLevel": 0.007, "max": 0.8 },
+      "depleteChance": 0.1, "respawnTicks": 50 },
+
+    { "id": "rock_copper", "name": "Rocha de cobre", "examine": "Veios alaranjados correm pela pedra.",
+      "depletedName": "Rocha esgotada", "depletedExamine": "Não sobrou nada de útil aqui.",
+      "skill": "mining", "level": 1, "xp": 18, "product": "ore_copper", "tool": "pickaxe",
+      "success": { "atRequiredLevel": 0.4, "perLevel": 0.01, "max": 0.95 },
+      "depleteChance": 1, "respawnTicks": 5 },
+    { "id": "rock_tin", "name": "Rocha de estanho", "examine": "Manchas cinzentas e opacas na rocha.",
+      "depletedName": "Rocha esgotada", "depletedExamine": "Não sobrou nada de útil aqui.",
+      "skill": "mining", "level": 1, "xp": 18, "product": "ore_tin", "tool": "pickaxe",
+      "success": { "atRequiredLevel": 0.4, "perLevel": 0.01, "max": 0.95 },
+      "depleteChance": 1, "respawnTicks": 5 },
+    { "id": "rock_iron", "name": "Rocha de ferro", "examine": "Escura e pesada. Vai dar trabalho.",
+      "depletedName": "Rocha esgotada", "depletedExamine": "Não sobrou nada de útil aqui.",
+      "skill": "mining", "level": 12, "xp": 40, "product": "ore_iron", "tool": "pickaxe",
+      "success": { "atRequiredLevel": 0.25, "perLevel": 0.008, "max": 0.9 },
+      "depleteChance": 1, "respawnTicks": 9 }
+  ]
+}

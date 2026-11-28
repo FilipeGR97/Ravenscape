@@ -33,7 +33,7 @@ public sealed class LocalGameConnectionTests : IDisposable
         Assert.True(connection.IsConnected);
         var loaded = Assert.IsType<GameLoadedMessage>(messages[0]);
         Assert.False(loaded.LoadedFromSave);
-        Assert.Equal("campo_de_testes", loaded.MapId);
+        Assert.Equal("mundo", loaded.MapId);
     }
 
     [Fact]

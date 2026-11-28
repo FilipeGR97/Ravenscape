@@ -1,8 +1,15 @@
 # Catálogo de conteúdo — Patch 2 (Habilidades e coleta)
 
-- **Status:** aguardando aprovação do dono do projeto
+- **Status:** ✅ aprovado pelo dono do projeto em 2026-11-28.
 - Nomes **originais**. Os minérios seguem a `REFERENCIA_COMBATE.md` (D1). Depois de aprovado, vira dados em `data/`.
 - Os números de XP, níveis e tempos são **valores iniciais**. O subagente balanceador ajusta para o ritmo aprovado (~200 h até o 99).
+
+## Como a coleta funciona (decisão do dono)
+
+- **Um clique** na árvore ou rocha: o personagem anda até ela e trabalha sozinho, tentando a cada poucos ticks.
+- Quando o recurso esgota, ele **procura sozinho o próximo recurso igual** num raio curto e continua. Se não houver nenhum livre, espera o mais próximo renascer e continua.
+- Para quando: o inventário enche, o jogador clica em outro lugar ou não tem nível para aquele recurso.
+- **Sem botões, sem minijogo.** Botões e poderes existem só no combate.
 
 ## Habilidades do patch
 

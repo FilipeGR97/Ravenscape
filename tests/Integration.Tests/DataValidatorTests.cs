@@ -1,8 +1,11 @@
 namespace Ravenscape.Integration.Tests;
 
+/// <summary>Runs the validator on a private copy of the real data folder, breaking one thing at a time.</summary>
 public sealed class DataValidatorTests : IDisposable
 {
     private readonly string _dataDirectory = Path.Combine(Path.GetTempPath(), "ravenscape-data", Guid.NewGuid().ToString("N"));
+
+    public DataValidatorTests() => CopyDirectory(RepositoryPaths.Data, _dataDirectory);
 
     public void Dispose()
     {
@@ -19,9 +22,9 @@ public sealed class DataValidatorTests : IDisposable
     }
 
     [Fact]
-    public void BrokenMap_IsReported()
+    public void BrokenWorldMap_IsReported()
     {
-        WriteMap("mapa_quebrado.json", """{ "id": "mapa_quebrado", "name": "X", "legend": { ".": "floor" }, "playerSpawn": { "x": 0, "z": 0 }, "rows": [ "..", "." ] }""");
+        Replace("world/mundo.json", "\"rows\": [", "\"rows\": [ \"...\",");
 
         var errors = DataValidator.DataValidator.Validate(_dataDirectory);
 
@@ -29,19 +32,49 @@ public sealed class DataValidatorTests : IDisposable
     }
 
     [Fact]
-    public void FileNameDifferentFromId_IsReported()
+    public void ObjectOfUnknownType_IsReported()
     {
-        WriteMap("outro_nome.json", """{ "id": "mapa_a", "name": "A", "legend": { ".": "floor" }, "playerSpawn": { "x": 0, "z": 0 }, "rows": [ ".." ] }""");
+        Replace("world/mundo.json", "\"type\": \"rock_iron\"", "\"type\": \"rock_mithril\"");
 
         var errors = DataValidator.DataValidator.Validate(_dataDirectory);
 
-        Assert.Contains(errors, e => e.Contains("mapa_a.json"));
+        Assert.Contains(errors, e => e.Contains("unknown type 'rock_mithril'"));
     }
 
-    private void WriteMap(string fileName, string json)
+    [Fact]
+    public void ResourceWithUnknownProduct_IsReported()
     {
-        string world = Path.Combine(_dataDirectory, "world");
-        Directory.CreateDirectory(world);
-        File.WriteAllText(Path.Combine(world, fileName), json);
+        Replace("world/resource_nodes.json", "\"product\": \"ore_tin\"", "\"product\": \"ore_tinn\"");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("unknown product 'ore_tinn'"));
+    }
+
+    [Fact]
+    public void MissingMessage_IsReported()
+    {
+        Replace("skills/messages.json", "\"inventory_full\":", "\"inventory_full_old\":");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("missing message 'inventory_full'"));
+    }
+
+    private void Replace(string relativePath, string find, string replace)
+    {
+        string path = Path.Combine(_dataDirectory, relativePath);
+        string text = File.ReadAllText(path);
+        Assert.Contains(find, text);
+        File.WriteAllText(path, text.Replace(find, replace));
+    }
+
+    private static void CopyDirectory(string source, string target)
+    {
+        Directory.CreateDirectory(target);
+        foreach (string dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, dir)));
+        foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(target, Path.GetRelativePath(source, file)));
     }
 }
