@@ -1,3 +1,4 @@
+using Ravenscape.Shared.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Ravenscape.Shared.Rules;
@@ -5,7 +6,7 @@ using Ravenscape.Shared.Rules;
 namespace Ravenscape.Shared.World;
 
 /// <summary>
-/// Reads and validates a map file. Every problem becomes a <see cref="WorldDataException"/>
+/// Reads and validates a map file. Every problem becomes a <see cref="GameDataException"/>
 /// naming the file and the exact spot, so broken data fails at load time, not mid-game.
 /// </summary>
 public static partial class WorldMapLoader
@@ -34,7 +35,7 @@ public static partial class WorldMapLoader
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new WorldDataException($"Cannot read map file '{filePath}': {ex.Message}", ex);
+            throw new GameDataException($"Cannot read map file '{filePath}': {ex.Message}", ex);
         }
 
         return Parse(json, filePath);
@@ -49,11 +50,11 @@ public static partial class WorldMapLoader
         }
         catch (JsonException ex)
         {
-            throw new WorldDataException($"{sourceName}: invalid JSON: {ex.Message}", ex);
+            throw new GameDataException($"{sourceName}: invalid JSON: {ex.Message}", ex);
         }
 
         if (model is null)
-            throw new WorldDataException($"{sourceName}: file is empty.");
+            throw new GameDataException($"{sourceName}: file is empty.");
 
         return Build(model, sourceName);
     }
@@ -75,15 +76,15 @@ public static partial class WorldMapLoader
     private static Dictionary<char, TileKind> ParseLegend(Dictionary<string, string>? legend, string source)
     {
         if (legend is null || legend.Count == 0)
-            throw new WorldDataException($"{source}: 'legend' is required.");
+            throw new GameDataException($"{source}: 'legend' is required.");
 
         var result = new Dictionary<char, TileKind>();
         foreach (var (symbol, kindName) in legend)
         {
             if (symbol.Length != 1)
-                throw new WorldDataException($"{source}: legend key '{symbol}' must be a single character.");
+                throw new GameDataException($"{source}: legend key '{symbol}' must be a single character.");
             if (!TileKindsByName.TryGetValue(kindName, out var kind))
-                throw new WorldDataException(
+                throw new GameDataException(
                     $"{source}: legend '{symbol}' uses unknown tile '{kindName}'. Known: {string.Join(", ", TileKindsByName.Keys)}.");
             result[symbol[0]] = kind;
         }
@@ -94,22 +95,22 @@ public static partial class WorldMapLoader
     private static CollisionMap ParseRows(List<string>? rows, Dictionary<char, TileKind> legend, string source)
     {
         if (rows is null || rows.Count == 0)
-            throw new WorldDataException($"{source}: 'rows' is required.");
+            throw new GameDataException($"{source}: 'rows' is required.");
 
         int width = rows[0].Length;
         if (width == 0)
-            throw new WorldDataException($"{source}: rows cannot be empty.");
+            throw new GameDataException($"{source}: rows cannot be empty.");
 
         var tiles = new TileKind[width * rows.Count];
         for (int z = 0; z < rows.Count; z++)
         {
             if (rows[z].Length != width)
-                throw new WorldDataException($"{source}: row {z} has {rows[z].Length} tiles; expected {width}.");
+                throw new GameDataException($"{source}: row {z} has {rows[z].Length} tiles; expected {width}.");
 
             for (int x = 0; x < width; x++)
             {
                 if (!legend.TryGetValue(rows[z][x], out var kind))
-                    throw new WorldDataException($"{source}: unknown symbol '{rows[z][x]}' at ({x}, {z}).");
+                    throw new GameDataException($"{source}: unknown symbol '{rows[z][x]}' at ({x}, {z}).");
                 tiles[(z * width) + x] = kind;
             }
         }
@@ -126,7 +127,7 @@ public static partial class WorldMapLoader
             string field = $"bots[{index}]";
             string id = RequireId(bot.Id, source, $"{field}.id");
             if (!seenIds.Add(id))
-                throw new WorldDataException($"{source}: duplicate bot id '{id}'.");
+                throw new GameDataException($"{source}: duplicate bot id '{id}'.");
 
             var position = ParseTile(new TileFileModel { X = bot.X, Z = bot.Z }, source, field);
             RequireWalkable(collision, position, source, field);
@@ -144,27 +145,27 @@ public static partial class WorldMapLoader
     private static TilePosition ParseTile(TileFileModel? tile, string source, string field)
     {
         if (tile?.X is not int x || tile.Z is not int z)
-            throw new WorldDataException($"{source}: '{field}' needs integer 'x' and 'z'.");
+            throw new GameDataException($"{source}: '{field}' needs integer 'x' and 'z'.");
         return new TilePosition(x, z);
     }
 
     private static void RequireWalkable(CollisionMap collision, TilePosition tile, string source, string field)
     {
         if (!collision.IsWalkable(tile))
-            throw new WorldDataException($"{source}: '{field}' at {tile} is not a walkable floor tile.");
+            throw new GameDataException($"{source}: '{field}' at {tile} is not a walkable floor tile.");
     }
 
     private static int RequireRange(int? value, int min, int max, string source, string field)
     {
         if (value is not int number || number < min || number > max)
-            throw new WorldDataException($"{source}: '{field}' must be an integer from {min} to {max}.");
+            throw new GameDataException($"{source}: '{field}' must be an integer from {min} to {max}.");
         return number;
     }
 
     private static string Require(string? value, string source, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new WorldDataException($"{source}: '{field}' is required.");
+            throw new GameDataException($"{source}: '{field}' is required.");
         return value;
     }
 
@@ -172,7 +173,7 @@ public static partial class WorldMapLoader
     {
         string id = Require(value, source, field);
         if (!IdPattern().IsMatch(id))
-            throw new WorldDataException($"{source}: '{field}' = '{id}' must be lowercase letters, digits and underscores.");
+            throw new GameDataException($"{source}: '{field}' = '{id}' must be lowercase letters, digits and underscores.");
         return id;
     }
 

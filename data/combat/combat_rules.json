@@ -1,0 +1,9 @@
+{
+  // Coeficientes do Nível de Combate (docs/HABILIDADES.md, seção 4.1). Ajustáveis no balanceamento.
+  // Nível de Combate = floor(defensiveWeight × (Defesa + Vida) + offensiveWeight × floor(offensiveLevelMultiplier × melhor ofensiva))
+  "combatLevel": {
+    "defensiveWeight": 0.25,
+    "offensiveWeight": 0.34,
+    "offensiveLevelMultiplier": 1.5
+  }
+}

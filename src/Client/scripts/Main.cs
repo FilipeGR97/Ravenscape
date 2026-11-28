@@ -1,3 +1,4 @@
+using Ravenscape.Shared.Data;
 using Godot;
 using Ravenscape.Client.CameraControl;
 using Ravenscape.Client.Data;
@@ -71,7 +72,7 @@ public partial class Main : Node3D
             // The client draws from its own copy of the map; the simulation loads and enforces its own.
             _map = WorldMapLoader.Load(WorldPaths.MapFile(DataPaths.DataDirectory, WorldRules.StartingMapId));
         }
-        catch (WorldDataException ex)
+        catch (GameDataException ex)
         {
             GD.PushError(ex.ToString());
             _hud.ShowError(ex.Message);

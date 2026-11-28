@@ -178,7 +178,7 @@ ravenscape/
 
 ```bash
 dotnet build Ravenscape.slnx                # compila tudo
-dotnet test --solution Ravenscape.slnx      # roda todos os testes
+dotnet test --solution Ravenscape.slnx --results-directory tests/TestResults      # roda todos os testes
 ```
 
 ### Jogar

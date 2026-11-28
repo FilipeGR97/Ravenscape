@@ -10,6 +10,7 @@ Leia antes de qualquer tarefa:
 - `docs/PLANO_DO_PROJETO.md` (decisões, arquitetura, roadmap por patch)
 - `README.md` (visão geral)
 - `docs/HABILIDADES.md` (catálogo aprovado de habilidades e combate; **fonte de verdade** para habilidades, fórmulas e Nível de Combate)
+- `docs/REFERENCIA_COMBATE.md` (estudo + proposta de combate, morte, PvP, hub, coleta Clássica/Ativa e minérios; números são valores iniciais para `data/`; a camada dinâmica e o Modo Ativo entram **atrás de chave**)
 - `docs/art/ART_BIBLE.md`, `ART_PIPELINE.md` e `ART_ROADMAP.md` (direção de arte, produção de arte e arte por patch)
 - `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez). *Ainda não está no repositório.*
 
@@ -28,7 +29,7 @@ Idioma: conversar e escrever textos de jogo, documentação e commits em **portu
 Comandos oficiais (rodar na raiz do repositório):
 ```
 build:    dotnet build Ravenscape.slnx
-testes:   dotnet test --solution Ravenscape.slnx
+testes:   dotnet test --solution Ravenscape.slnx --results-directory tests/TestResults
 servidor: não existe processo separado na fase offline; a simulação roda embutida no cliente
 cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
           (linha de comando: <Godot_v4.7.2-stable_mono_win64.exe> --path src/Client)

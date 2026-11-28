@@ -395,4 +395,17 @@ Multiplayer online, contas e login, casas, clãs, leilão, conquistas, títulos,
 3. Biblioteca de rede (adiada para a fase online).
 4. ~~Plugin de terreno~~ **decidido**: terreno próprio gerado a partir da grade de tiles (`decisoes/0004-terreno-proprio-por-tiles.md`).
 5. ~~Fonte dos assets 3D~~ **decidido**: arte feita com IA, em pipeline com portões de aprovação do dono (`art/ART_PIPELINE.md`). Falta escolher as ferramentas e registrar os termos de uso comercial em `licencas.md`.
-6. Regras exatas de perda de itens na morte e no PvP (Patch 4 e 9).
+6. Regras exatas de perda de itens na morte e no PvP (Patch 4 e 9). **Proposta pronta** em `REFERENCIA_COMBATE.md` (B6 e B7): 3 itens guardados, túmulo, depósito do guardião. Confirmar no Patch 4.
+
+### Pontos a resolver entre `HABILIDADES.md` e `REFERENCIA_COMBATE.md`
+
+Decidir no patch indicado, antes de implementar:
+
+| # | Conflito | Patch |
+|---|---|---|
+| 7 | **Dano máximo:** `HABILIDADES.md` 3.2 diz "nível ofensivo + bônus + estilo"; `REFERENCIA_COMBATE.md` B2 propõe `floor(1 + ef_dano × (1 + bônus/80) / 10)`. Os pontos de checagem de B2 só valem para a segunda. | 4 |
+| 8 | **Nível de Combate de monstro:** `HABILIDADES.md` 4.3 diz "mesma fórmula dos jogadores"; B1 propõe `0,7 × (defesa + maior ofensiva)`. | 4 |
+| 9 | **Energia/estamina:** o plano (seção 6) fala em "correr com gasto de energia"; B3 propõe andar/correr **grátis** e estamina só para Esquiva e Corrida Rápida. | 5 |
+| 10 | **XP de Esquiva e bônus de Tora Reta** usam Exploração, Agilidade e Artesanato, que só existem depois da 1.0 (Fase B). Até lá, essa XP vai para onde, ou fica de fora? | 5 e 6 |
+| 11 | **Modo Ativo de coleta (C1)** é inovação: pela regra do CLAUDE.md (seção 4) precisa de proposta em `docs/propostas/` e chave. Entra no Patch 2 ou depois que o Modo Clássico estiver estável? | 2 |
+| 12 | **Botão direito:** hoje gira a câmera (pedido do dono). B4 e o estilo clássico usam o clique direito para o menu de ações. Proposta: clicar e soltar abre o menu; segurar e arrastar gira. | 7 |

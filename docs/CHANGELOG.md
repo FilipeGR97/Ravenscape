@@ -24,8 +24,11 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Catálogo de habilidades** (`docs/HABILIDADES.md`), fonte de verdade das habilidades: **Ataque removido**, "Corte de árvores" virou **Lenharia** e entrou **Sobrevivência** (fogueira no Patch 2).
 - **Overlay de desempenho (F3)** e modo de relatório (`-- --perf-report=N`). Baseline registrado em `docs/PERFORMANCE.md`: 357 FPS, 49 draw calls e 184k triângulos numa GTX 1650 a 1080p.
 - **Greybox em escala real:** personagem com 1,8 m, portas com 2,1 m e paredes com 2,5 m. Sombra em 2 cascatas com alcance de 70 m.
+- **Referência de combate** (`docs/REFERENCIA_COMBATE.md`): estudo + proposta para combate, morte, PvP, hub, coleta e minérios. Conflitos com o catálogo de habilidades registrados no plano (seção 17).
+- **Nível de Combate** em `src/Shared/Combat/` (fórmula do `HABILIDADES.md`, coeficientes em `data/combat/combat_rules.json`), com os 6 exemplos do catálogo como testes. Validado também pelo `validar-dados`.
+- Os resultados dos testes agora vão para `tests/TestResults/`, sem criar pasta na raiz.
 - **Câmera:** W/S dão zoom, e segurar o botão direito e arrastar gira a câmera em qualquer direção, sempre centrada no jogador. A inclinação vai de quase rente ao chão (10°) até quase vista de cima (85°).
-- 130 testes automáticos.
+- 146 testes automáticos.
 
 ### Corrigido (revisão do Patch 1)
 - Clicar logo depois de uma porta aberta fechava a porta em vez de passar por ela.

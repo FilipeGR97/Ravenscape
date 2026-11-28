@@ -1,3 +1,4 @@
+using Ravenscape.Shared.Data;
 using Ravenscape.Server.Persistence;
 using Ravenscape.Shared.Protocol;
 using Ravenscape.Shared.Rules;
@@ -43,7 +44,7 @@ public sealed class LocalGameConnection : IGameConnection
         new(new SqliteSaveRepository(saveFilePath), logger, dataDirectory);
 
     /// <exception cref="PersistenceException">The save is in use by another session or could not be read.</exception>
-    /// <exception cref="WorldDataException">The map file is missing or invalid.</exception>
+    /// <exception cref="GameDataException">The map file is missing or invalid.</exception>
     public void Connect()
     {
         if (_host is not null)

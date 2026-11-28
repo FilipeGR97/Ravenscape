@@ -1,3 +1,5 @@
+using Ravenscape.Shared.Combat;
+using Ravenscape.Shared.Data;
 using Ravenscape.Shared.World;
 
 namespace Ravenscape.DataValidator;
@@ -18,7 +20,20 @@ public static class DataValidator
         }
 
         ValidateMaps(Path.Combine(dataDirectory, "world"), errors);
+        ValidateCombatRules(dataDirectory, errors);
         return errors;
+    }
+
+    private static void ValidateCombatRules(string dataDirectory, List<string> errors)
+    {
+        try
+        {
+            CombatRulesLoader.Load(CombatRulesLoader.FilePath(dataDirectory));
+        }
+        catch (GameDataException ex)
+        {
+            errors.Add(ex.Message);
+        }
     }
 
     private static void ValidateMaps(string worldDirectory, List<string> errors)
@@ -34,7 +49,7 @@ public static class DataValidator
             {
                 map = WorldMapLoader.Load(file);
             }
-            catch (WorldDataException ex)
+            catch (GameDataException ex)
             {
                 errors.Add(ex.Message);
                 continue;

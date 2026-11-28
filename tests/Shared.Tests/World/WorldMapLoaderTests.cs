@@ -1,3 +1,4 @@
+using Ravenscape.Shared.Data;
 using Ravenscape.Shared.Tests.TestSupport;
 using Ravenscape.Shared.World;
 
@@ -45,7 +46,7 @@ public sealed class WorldMapLoaderTests
         string json = ValidMap.Replace(find, replace);
         Assert.NotEqual(ValidMap, json);
 
-        var error = Assert.Throws<WorldDataException>(() => WorldMapLoader.Parse(json, "broken.json"));
+        var error = Assert.Throws<GameDataException>(() => WorldMapLoader.Parse(json, "broken.json"));
 
         Assert.Contains("broken.json", error.Message);
         Assert.Contains(expectedMessage, error.Message);
@@ -58,20 +59,20 @@ public sealed class WorldMapLoaderTests
             "\"bots\": [ {",
             "\"bots\": [ { \"id\": \"bot_a\", \"name\": \"B\", \"x\": 3, \"z\": 1, \"wanderRadius\": 1, \"minIdleTicks\": 1, \"maxIdleTicks\": 1 }, {");
 
-        var error = Assert.Throws<WorldDataException>(() => WorldMapLoader.Parse(json, "dup.json"));
+        var error = Assert.Throws<GameDataException>(() => WorldMapLoader.Parse(json, "dup.json"));
         Assert.Contains("duplicate bot id 'bot_a'", error.Message);
     }
 
     [Fact]
     public void Parse_InvalidJson_Throws()
     {
-        Assert.Throws<WorldDataException>(() => WorldMapLoader.Parse("{ nope", "bad.json"));
+        Assert.Throws<GameDataException>(() => WorldMapLoader.Parse("{ nope", "bad.json"));
     }
 
     [Fact]
     public void Load_MissingFile_Throws()
     {
-        Assert.Throws<WorldDataException>(() => WorldMapLoader.Load(Path.Combine(Path.GetTempPath(), "nao_existe_ravenscape.json")));
+        Assert.Throws<GameDataException>(() => WorldMapLoader.Load(Path.Combine(Path.GetTempPath(), "nao_existe_ravenscape.json")));
     }
 
     [Fact]
