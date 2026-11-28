@@ -1,0 +1,109 @@
+using Godot;
+
+namespace Ravenscape.Client.CameraControl;
+
+/// <summary>
+/// Third-person orbit that always keeps the player at the centre.
+/// Rotate: hold the right (or middle) mouse button and drag, or use arrow keys / A-D.
+/// Zoom: mouse wheel, or hold W (closer) / S (farther).
+/// Pitch stays above ground level so the camera can never dip under the floor.
+/// </summary>
+public partial class OrbitCamera : Node3D
+{
+    [Export] public float MinDistance { get; set; } = 4f;
+    [Export] public float MaxDistance { get; set; } = 30f;
+    [Export] public float WheelZoomStep { get; set; } = 1.5f;
+    [Export] public float KeyZoomPerSecond { get; set; } = 14f;
+    [Export] public float MinPitchDegrees { get; set; } = 10f;
+    [Export] public float MaxPitchDegrees { get; set; } = 85f;
+    [Export] public float KeyYawDegreesPerSecond { get; set; } = 110f;
+    [Export] public float KeyPitchDegreesPerSecond { get; set; } = 60f;
+    [Export] public float MouseDegreesPerPixel { get; set; } = 0.3f;
+    [Export] public float FollowSharpness { get; set; } = 10f;
+
+    private const float LookHeight = 1.1f;
+
+    private Camera3D _camera = null!;
+    private Node3D? _target;
+    private Vector3 _focus;
+    private float _yaw = 45f;
+    private float _pitch = 50f;
+    private float _distance = 14f;
+
+    public Camera3D Camera => _camera;
+
+    public override void _Ready()
+    {
+        _camera = new Camera3D { Current = true, Fov = 50f, Far = 300f };
+        AddChild(_camera);
+        UpdateCamera();
+    }
+
+    public void Follow(Node3D target)
+    {
+        _target = target;
+        _focus = target.GlobalPosition;
+    }
+
+    public void FocusOn(Vector3 point) => _focus = point;
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        _yaw += KeyAxis(Key.Left, Key.A, Key.Right, Key.D) * KeyYawDegreesPerSecond * dt;
+        _pitch = ClampPitch(_pitch + (KeyAxis(Key.Up, Key.Up, Key.Down, Key.Down) * KeyPitchDegreesPerSecond * dt));
+        Zoom(-KeyAxis(Key.W, Key.W, Key.S, Key.S) * KeyZoomPerSecond * dt);
+
+        if (_target is not null && IsInstanceValid(_target))
+            _focus = _focus.Lerp(_target.GlobalPosition, 1f - Mathf.Exp(-FollowSharpness * dt));
+
+        UpdateCamera();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        switch (@event)
+        {
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }:
+                Zoom(-WheelZoomStep);
+                break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }:
+                Zoom(WheelZoomStep);
+                break;
+            case InputEventMouseMotion motion when IsRotateDrag(motion):
+                _yaw -= motion.Relative.X * MouseDegreesPerPixel;
+                _pitch = ClampPitch(_pitch + (motion.Relative.Y * MouseDegreesPerPixel));
+                break;
+        }
+    }
+
+    private static bool IsRotateDrag(InputEventMouseMotion motion) =>
+        (motion.ButtonMask & (MouseButtonMask.Right | MouseButtonMask.Middle)) != 0;
+
+    private static float KeyAxis(Key positiveA, Key positiveB, Key negativeA, Key negativeB)
+    {
+        float value = 0f;
+        if (Input.IsKeyPressed(positiveA) || Input.IsKeyPressed(positiveB))
+            value += 1f;
+        if (Input.IsKeyPressed(negativeA) || Input.IsKeyPressed(negativeB))
+            value -= 1f;
+        return value;
+    }
+
+    private void Zoom(float amount) => _distance = Mathf.Clamp(_distance + amount, MinDistance, MaxDistance);
+
+    private float ClampPitch(float pitch) => Mathf.Clamp(pitch, MinPitchDegrees, MaxPitchDegrees);
+
+    private void UpdateCamera()
+    {
+        float yaw = Mathf.DegToRad(_yaw);
+        float pitch = Mathf.DegToRad(_pitch);
+        var offset = new Vector3(
+            _distance * Mathf.Cos(pitch) * Mathf.Sin(yaw),
+            _distance * Mathf.Sin(pitch),
+            _distance * Mathf.Cos(pitch) * Mathf.Cos(yaw));
+        var lookAt = _focus + new Vector3(0f, LookHeight, 0f);
+        _camera.GlobalPosition = lookAt + offset;
+        _camera.LookAt(lookAt, Vector3.Up);
+    }
+}

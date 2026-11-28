@@ -31,7 +31,9 @@ public sealed class LocalGameConnectionTests : IDisposable
         var messages = await CollectUntilAsync(connection, m => m is WorldStateMessage);
 
         Assert.True(connection.IsConnected);
-        Assert.Equal(new GameLoadedMessage(0, false), messages[0]);
+        var loaded = Assert.IsType<GameLoadedMessage>(messages[0]);
+        Assert.False(loaded.LoadedFromSave);
+        Assert.Equal("campo_de_testes", loaded.MapId);
     }
 
     [Fact]
@@ -71,7 +73,7 @@ public sealed class LocalGameConnectionTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(_savePath)!);
         byte[] garbage = "save quebrado"u8.ToArray();
         File.WriteAllBytes(_savePath, garbage);
-        using var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        using var connection = NewConnection();
 
         Assert.Throws<PersistenceException>(connection.Connect);
         Assert.False(connection.IsConnected);
@@ -83,7 +85,7 @@ public sealed class LocalGameConnectionTests : IDisposable
     {
         // Two open games would each save over the other's progress (item loss once inventory exists).
         using var first = Connect();
-        using var second = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        using var second = NewConnection();
 
         Assert.Throws<PersistenceException>(second.Connect);
         Assert.True(first.IsConnected);
@@ -106,7 +108,7 @@ public sealed class LocalGameConnectionTests : IDisposable
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_savePath)!);
         File.WriteAllBytes(_savePath, "save quebrado"u8.ToArray());
-        using var broken = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        using var broken = NewConnection();
         Assert.Throws<PersistenceException>(broken.Connect);
 
         // The lock must not stay held after a failed attempt, or the player could never retry.
@@ -116,7 +118,7 @@ public sealed class LocalGameConnectionTests : IDisposable
     [Fact]
     public void Send_BeforeConnect_Throws()
     {
-        using var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        using var connection = NewConnection();
 
         Assert.Throws<InvalidOperationException>(() => connection.Send(new RequestSaveCommand()));
     }
@@ -129,9 +131,12 @@ public sealed class LocalGameConnectionTests : IDisposable
         Assert.Throws<InvalidOperationException>(connection.Connect);
     }
 
+    private LocalGameConnection NewConnection() =>
+        new(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), RepositoryPaths.Data, FastSettings, random: new Random(1));
+
     private IGameConnection Connect()
     {
-        var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        var connection = NewConnection();
         connection.Connect();
         return connection;
     }

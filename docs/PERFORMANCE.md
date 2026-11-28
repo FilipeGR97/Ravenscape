@@ -1,0 +1,46 @@
+# Desempenho — Ravenscape
+
+Orçamentos e medições. Os orçamentos vêm de [`art/ART_BIBLE.md`](art/ART_BIBLE.md), seção 12. São hipóteses iniciais e só mudam por proposta aprovada (`docs/propostas/`).
+
+**Meta:** 60 FPS numa GPU de entrada (GTX 1650 ou integrada recente), 1080p, preset Médio.
+
+## Como medir
+
+1. No jogo, **F3** mostra FPS, tempo de frame, draw calls, triângulos e VRAM.
+2. Para um relatório automático (3 s de aquecimento + N segundos de amostra, depois fecha sozinho):
+   ```
+   tools\jogar.cmd --resolution 1920x1080 --disable-vsync -- --perf-report=10
+   ```
+   As linhas `[Perf]` saem no terminal. Copie o resultado para a tabela de medições abaixo.
+
+## Orçamentos
+
+| Item | Alvo | Teto |
+|---|---|---|
+| FPS (preset Médio, 1080p, GTX 1650) | ≥ 60 | — |
+| Triângulos visíveis por frame | 500k–800k | 1,5M |
+| Draw calls por frame | ≤ 600 | ≈ 1000 |
+| Personagem jogador (corpo + equipamento) | 6k–10k tris | — |
+| NPC | 3k–6k tris | — |
+| Monstro comum / boss | 3k–8k / 15k–25k tris | — |
+| Prop pequeno / médio | 100–800 / 800–3k tris | — |
+| Árvore (LOD0 / LOD1 / LOD2) | 400–1500 / ~40% / impostor | — |
+| Casa / peça de kit modular | 2k–6k / 200–1k tris | — |
+| Textura de prop / personagem | 256–512 / 512–1024 px | — |
+| Terreno | até 4 camadas, 1024 px cada | — |
+| Sombras | 1 luz direcional, 2–3 cascatas, alcance ~60–80 m | — |
+| Luzes dinâmicas visíveis (sem sombra) | 4–6 | — |
+| Partículas por efeito de poder | ≤ ~100 | — |
+| VRAM | ≤ ~2 GB | — |
+
+## Medições
+
+| Data | Patch | Cena | Máquina | Resolução | FPS médio | 1% baixo | Draw calls (méd/máx) | Triângulos (méd/máx) | VRAM | Observações |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 | 1 | Campo de testes 64×64, câmera padrão no spawn, jogador + 3 bots | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 357 | 330 | 49 / 54 | 184k / 192k | 193 MB | **Baseline.** VSync desligado. Greybox em escala real, sol com sombra (PSSM 2 cascatas, 70 m), névoa e céu procedural. |
+
+### Leitura do baseline (Patch 1)
+
+- Folga enorme em tudo: **~6× acima da meta de FPS**, draw calls em **8% do alvo**, triângulos em **~25% do alvo mínimo** e VRAM em **~10%**.
+- Chão (4096 blocos) e paredes são **MultiMesh**: 1 draw call cada, independente do tamanho do mapa.
+- **Nenhum orçamento parece irrealista** para a engine nesta máquina, então não há proposta de ajuste. A próxima medição que importa é no **Patch 2.5**, com vegetação, água e atmosfera, nos 3 presets.

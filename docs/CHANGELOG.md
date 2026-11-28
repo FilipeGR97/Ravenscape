@@ -2,6 +2,43 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
+## Patch 1 — Mundo e movimento (concluído em 2026-11-28)
+
+### Adicionado
+- **Mapa de teste** `data/world/campo_de_testes.json` (64×64): duas casas, um muro com duas portas dividindo o mapa, um campo de pilares e duas paredes que se tocam só na quina. Gerado por `tools/gerar_mapa_teste.py`.
+- **Shared:**
+  - Grade de tiles (`CollisionMap`), carregador de mapa com validação e mensagens claras (`WorldMapLoader`).
+  - A\* próprio em 8 direções, sem cortar quina, que leva ao tile alcançável mais próximo quando o destino é parede.
+- **Simulação:**
+  - Clique para andar validado no servidor: distância máxima, dentro do mapa, caminho calculado pela simulação. Anda 1 tile por tick, e cada passo é reconferido.
+  - Portas: o jogador anda até o lado da porta e abre ou fecha. Não fecha com alguém na passagem.
+  - 3 bots (Bruna, Tomé e Iara) passeiam perto de onde nasceram, com o mesmo A\* e a mesma colisão do jogador.
+  - Save versão 2 guarda a posição do jogador. **Antes de migrar um save antigo, é feito um backup** (`ravenscape.db.v1.bak`).
+- **Cliente:**
+  - Mundo 3D desenhado a partir da mesma grade da colisão (ADR 0004).
+  - Câmera orbital: setas, A/D ou botão do meio giram; a roda dá zoom; a inclinação é limitada.
+  - Clique no chão para andar, com marcador de destino. Clique em porta para abrir ou fechar.
+  - Movimento suavizado entre ticks, nomes sobre a cabeça e mensagens de recusa ("Longe demais.", "Não dá para chegar lá.").
+- **Ferramentas:** validador de dados (`tools/DataValidator`, atalho `tools/validar-dados.cmd`).
+- **Direção de arte:** bíblia de arte, pipeline de arte com IA e roadmap de arte em `docs/art/`. O roadmap ganhou o **Patch 2.5 (Look-dev)** e uma linha "Entrega de arte" em cada patch. As imagens de referência ficam só na máquina, fora do git.
+- **Catálogo de habilidades** (`docs/HABILIDADES.md`), fonte de verdade das habilidades: **Ataque removido**, "Corte de árvores" virou **Lenharia** e entrou **Sobrevivência** (fogueira no Patch 2).
+- **Overlay de desempenho (F3)** e modo de relatório (`-- --perf-report=N`). Baseline registrado em `docs/PERFORMANCE.md`: 357 FPS, 49 draw calls e 184k triângulos numa GTX 1650 a 1080p.
+- **Greybox em escala real:** personagem com 1,8 m, portas com 2,1 m e paredes com 2,5 m. Sombra em 2 cascatas com alcance de 70 m.
+- **Referência de combate** (`docs/REFERENCIA_COMBATE.md`): estudo + proposta para combate, morte, PvP, hub, coleta e minérios. Conflitos com o catálogo de habilidades registrados no plano (seção 17).
+- **Nível de Combate** em `src/Shared/Combat/` (fórmula do `HABILIDADES.md`, coeficientes em `data/combat/combat_rules.json`), com os 6 exemplos do catálogo como testes. Validado também pelo `validar-dados`.
+- Os resultados dos testes agora vão para `tests/TestResults/`, sem criar pasta na raiz.
+- **Câmera:** W/S dão zoom, e segurar o botão direito e arrastar gira a câmera em qualquer direção, sempre centrada no jogador. A inclinação vai de quase rente ao chão (10°) até quase vista de cima (85°).
+- 146 testes automáticos.
+
+### Corrigido (revisão do Patch 1)
+- Clicar logo depois de uma porta aberta fechava a porta em vez de passar por ela.
+- Valores enormes em `wanderRadius` ou `maxIdleTicks` nos dados derrubavam a simulação. Agora o validador recusa.
+- Salvar parado no vão de uma porta mandava o jogador para o spawn. Agora ele volta ao lado da porta.
+- Depois de um engasgo, personagens deslizavam em linha reta cortando paredes na tela.
+- O marcador de destino às vezes sumia logo depois do clique.
+- Num flood de cliques, os mais novos eram descartados. Agora vale sempre o último, e só ele calcula caminho.
+- Coordenadas extremas (`int.MinValue`) não estouram mais o cálculo de distância do A\*.
+
 ## Patch 0 — Fundação (concluído em 2026-11-28)
 
 ### Adicionado

@@ -24,7 +24,7 @@ Detalhes completos na seção 0 de [`docs/PLANO_DO_PROJETO.md`](docs/PLANO_DO_PR
 
 Ravenscape é um MMORPG de fantasia medieval com a alma dos MMORPGs clássicos: um mundo grande e contínuo, onde o jogador faz o que quiser e cada ação alimenta a evolução do personagem.
 
-Não existe escolha de classe. Quem quer ser guerreiro treina Ataque, Força e Defesa e equipa armadura. Cansou? Compra um arco, treina Distância e vira arqueiro, sem criar outro personagem. **A identidade do personagem vem das habilidades que ele desenvolve.**
+Não existe escolha de classe. Quem quer ser guerreiro treina Força e Defesa e equipa armadura. Cansou? Compra um arco, treina Distância e vira arqueiro, sem criar outro personagem. **A identidade do personagem vem das habilidades que ele desenvolve.**
 
 O jogo tem identidade própria: nome, lore, mapa, personagens, itens, arte e música originais. A inspiração é a **filosofia de design** dos MMORPGs clássicos, não o conteúdo de nenhum deles.
 
@@ -56,12 +56,13 @@ O **corvo** (*raven*) é o símbolo do mundo e aparece na lore, na heráldica e 
 ## Como o jogo funciona
 
 ### Habilidades (sem classes)
-Cada habilidade vai do nível 1 ao 99, com XP próprio.
+Cada habilidade vai do nível 1 ao 99, com XP próprio. Catálogo completo em [`docs/HABILIDADES.md`](docs/HABILIDADES.md).
 
-- **Combate:** Ataque, Força, Defesa, Vida, Distância, Magia.
-- **Coleta:** Corte de árvores, Mineração, Pesca.
+- **Combate:** Força, Defesa, Vida, Distância, Magia. Juntas definem o **Nível de Combate**.
+- **Coleta:** Lenharia, Mineração, Pesca.
 - **Produção:** Cozinha, Forja.
-- **Depois da 1.0:** Agricultura, Alquimia, Agilidade, Roubo, Construção.
+- **Vida no mundo:** Sobrevivência (fogueiras, acampamentos, rastros e armadilhas).
+- **Depois da 1.0, uma por vez:** Artesanato, Herbalismo, Exploração, Agilidade, Runaria, Roubo. Mais tarde, a habilidade-assinatura **Corvaria** (corvos companheiros).
 
 ### Combate
 - Clique em um inimigo e o personagem passa a atacar por **ticks** (a cada 600 ms).
@@ -99,9 +100,21 @@ Um único mapa contínuo, sem telas de loading entre regiões. A primeira versã
 ## Visual e performance
 
 - Fantasia 3D **estilizada** (low-poly com polimento moderno), nada de hiper-realismo.
-- Câmera orbital em terceira pessoa, elevada. Girar com o teclado, zoom com a roda do mouse. Movimento por clique, com WASD opcional.
+- Câmera orbital em terceira pessoa, sempre centrada no jogador. Gira com o botão direito do mouse ou o teclado; zoom com a roda ou W/S. Movimento por clique.
 - Iluminação dinâmica, ciclo de dia e noite, névoa, água, partículas e sombras.
-- Meta: **60 FPS em PC modesto**, com presets de qualidade Baixo, Médio e Alto.
+- Meta: **60 FPS em PC modesto** (GTX 1650, 1080p, preset Médio), com presets Baixo, Médio e Alto. Medições em [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
+
+## Direção de arte
+
+Detalhes em [`docs/art/`](docs/art/) (bíblia de arte, pipeline e roadmap de arte).
+
+- **Medieval com toque futurista discreto** (arcano, nunca sci-fi), sem perder a essência clássica.
+- **Regra do Brilho:** nada que o jogador usa brilha em repouso. Só acende ao usar poder, ataque especial ou feitiço.
+- **Cada item, tier e região tem identidade e cores próprias** (cartão de identidade).
+- **Desempenho vale mais do que gráfico de ponta.**
+- Arte **feita com IA**, em pipeline com portões de aprovação do dono do projeto.
+- Imagens de referência são **base, não réplica**: nunca viram asset nem entrada de IA, e ficam fora do repositório.
+- Tom por região: acolhedor nas cidades, sombrio na terra selvagem, cavernas e dungeons.
 
 ---
 
@@ -152,12 +165,20 @@ ravenscape/
 | `tools/testar.cmd` | Roda todos os testes e diz se passou |
 | `tools/jogar.cmd` | Compila e abre o jogo |
 | `tools/abrir-editor.cmd` | Abre o projeto no editor do Godot |
+| `tools/validar-dados.cmd` | Confere os arquivos de `data/` (mapas etc.) |
+
+### Controles
+- **Clique esquerdo:** andar até o tile ou abrir/fechar uma porta
+- **Botão direito segurado + mover o mouse:** girar a câmera em qualquer direção (o botão do meio também serve)
+- **Setas ou A/D:** girar a câmera (setas para cima/baixo inclinam)
+- **Roda do mouse ou W/S:** zoom
+- **F3:** mostrar/esconder o painel de desempenho
 
 ### Comandos (na raiz do repositório)
 
 ```bash
 dotnet build Ravenscape.slnx                # compila tudo
-dotnet test --solution Ravenscape.slnx      # roda todos os testes
+dotnet test --solution Ravenscape.slnx --results-directory tests/TestResults      # roda todos os testes
 ```
 
 ### Jogar
@@ -173,7 +194,8 @@ O save fica em `%APPDATA%\Ravenscape\saves\ravenscape.db`.
 |---|---|
 | 0 | Fundação: estrutura, testes, cliente ligado à simulação embutida, save mínimo |
 | 1 | Mundo e movimento: câmera, clique para andar, colisão |
-| 2 | Habilidades, XP, inventário, corte de árvores e mineração |
+| 2 | Habilidades, XP, inventário, Lenharia, Mineração e fogueira |
+| 2.5 | Look-dev da Região 1: portão de qualidade da arte |
 | 3 | Itens, banco, loja e persistência |
 | 4 | Combate base, loot e morte |
 | 5 | Distância, magia e combate dinâmico |

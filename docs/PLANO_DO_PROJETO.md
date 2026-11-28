@@ -214,7 +214,7 @@ Cálculos:
 - Comida cura vida. Comer tem custo em tempo (ticks).
 - Morte: respawn, e perda parcial de itens conforme a zona (regra clara por zona, ver Fase 4).
 
-Habilidades de combate: Ataque, Força, Defesa, Vida, Distância, Magia.
+Habilidades de combate: Força, Defesa, Vida, Distância, Magia. **Ataque foi removido:** cada estilo tem uma única habilidade ofensiva (Força, Distância, Magia). Detalhes, fórmula de acerto e Nível de Combate em [`HABILIDADES.md`](HABILIDADES.md).
 
 ---
 
@@ -222,7 +222,9 @@ Habilidades de combate: Ataque, Força, Defesa, Vida, Distância, Magia.
 
 - **Sem classe.** Nível 1–99 por habilidade, curva de XP exponencial (definida em `Shared`, uma tabela só).
 - A identidade do personagem vem do que ele treina. Trocar de estilo é só trocar equipamento e treinar outra habilidade.
-- **Habilidades da primeira versão (mínimo 5, ideal 8):** Corte de árvores, Mineração, Pesca, Cozinha, Forja (fundição + forja), Ataque/Força/Defesa/Vida, Distância. Magia entra na Fase 5.
+- **Fonte de verdade das habilidades:** [`HABILIDADES.md`](HABILIDADES.md) (catálogo aprovado, v1.0).
+- **Habilidades até o Patch 10 (11):** Força, Defesa, Vida (Patch 4); Distância, Magia (Patch 5); Lenharia, Mineração (Patch 2); Pesca, Cozinha, Forja (Patch 6); Sobrevivência (fogueira no Patch 2, o resto no Patch 6).
+- **Nível de Combate:** um número calculado só pelas habilidades de combate (fórmula e casos de teste em `HABILIDADES.md`, seção 4).
 - Mostrar sempre: nível, XP atual, XP para o próximo, progresso.
 - Progressão lenta e com significado. Nada de subir 20 níveis em minutos.
 
@@ -242,15 +244,18 @@ Habilidades de combate: Ataque, Força, Defesa, Vida, Distância, Magia.
 
 ## 11. Gráficos e performance
 
-Alvo: **estilizado, legível e leve.**
+Alvo: **estilizado, legível e leve.** Direção completa em [`art/ART_BIBLE.md`](art/ART_BIBLE.md); medições em [`PERFORMANCE.md`](PERFORMANCE.md).
 
-- Visual: low-poly estilizado com cores fortes, silhuetas claras, materiais simples, texturas pintadas à mão ou gradientes.
+- Visual: low-poly estilizado com aparência pintada à mão, cores fortes, silhuetas claras, **atlas de paleta + gradientes**. **Sem PBR pesado e sem normal maps complexos.**
+- **Medieval com toque arcano discreto** (cerca de 95/5 nas cidades, 90/10 em ruínas e dungeons).
+- **Regra do Brilho:** nada que o jogador usa brilha em repouso; só acende ao usar poder, ataque especial ou feitiço.
 - Iluminação: uma luz direcional com sombras em cascata, luz ambiente, ciclo dia/noite, névoa para dar profundidade ao horizonte, SSAO leve, água com shader simples, partículas moderadas.
 - Performance: **MultiMesh/instancing** para árvores, pedras e grama; **LOD**; culling; pool de objetos; carregar/descarregar chunks.
 - **Meta:** 60 FPS em PC modesto (GPU de entrada, ex.: GTX 1650 ou integrada recente) com preset Médio. Presets Baixo / Médio / Alto.
 - **Atmosfera por região:** cada região tem um perfil de iluminação, névoa, cor e música (arquivo de dados), aplicado ao entrar. Cidades claras e quentes; terra selvagem e dungeons escuras e dessaturadas, mas **sempre legíveis** (o jogador nunca pode ficar sem enxergar o suficiente para jogar).
 - Qualquer objeto interativo precisa ser reconhecido de longe (árvore, minério, banco, NPC, porta, fogueira).
-- Assets: começar com pacotes **de licença livre ou comprados com licença comercial** (registrar a licença de cada um em `docs/licencas.md`). Nada de ripar assets de outros jogos.
+- Assets: **arte feita com IA** em pipeline com portões de aprovação do dono ([`art/ART_PIPELINE.md`](art/ART_PIPELINE.md)), ou pacotes com licença comercial. Toda ferramenta e asset registrado em `docs/licencas.md`. Nada de ripar assets de outros jogos; as imagens de referência **nunca** são asset nem entrada de IA.
+- **Orçamentos de desempenho:** `art/ART_BIBLE.md`, seção 12. Baseline do Patch 1 em `PERFORMANCE.md`.
 
 ---
 
@@ -301,49 +306,67 @@ Conteúdo mínimo:
 
 Cada patch termina com algo **jogável e testável**. Não pular etapas.
 
+A **arte é uma trilha que anda junto com os patches** (detalhes em [`art/ART_ROADMAP.md`](art/ART_ROADMAP.md)): cada patch entrega a arte do que introduz, e **nenhuma arte em volume entra antes do portão de qualidade do Patch 2.5**.
+
 ### Patch 0 — Fundação
 Repositório, estrutura de pastas, `CLAUDE.md`, testes automáticos, projeto Godot vazio ligado à simulação do jogo **embutida** (interface `IGameConnection` com implementação local), loop de ticks de 600 ms, save mínimo em SQLite. **Sem rede.**
 **Pronto quando:** o cliente abre, a simulação roda os ticks, salva e carrega um arquivo, e os testes rodam com um comando.
+**Entrega de arte:** nenhuma.
 
 ### Patch 1 — Mundo e movimento
 Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa.
 **Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação do servidor.
+**Entrega de arte:** sem produção de arte. Greybox em escala real (1 tile = 1 m, personagem 1,8 m), luz com sombra em cascata e névoa, overlay de desempenho e **baseline** registrado em `PERFORMANCE.md`.
 
 ### Patch 2 — Habilidades e coleta
-Sistema de habilidades e XP, tabela de níveis, inventário, interface (inventário, habilidades), **Corte de árvores e Mineração** com respawn. Feedback completo (animação, som, XP, item).
-**Pronto quando:** cortar e minerar funciona de ponta a ponta com XP e níveis corretos.
+Sistema de habilidades e XP, tabela de níveis, inventário, interface (inventário, habilidades), **Lenharia e Mineração** com respawn, e **fogueira** (primeira parte de Sobrevivência). Feedback completo (animação, som, XP, item).
+**Pronto quando:** cortar, minerar e acender fogueira funcionam de ponta a ponta com XP e níveis corretos.
+**Entrega de arte:** arte funcional e provisória de coleta: 3 árvores + toco, 3 rochas de minério + esgotada, machado e picareta (com cartão de identidade), ícones de habilidades e itens básicos, UI base (inventário 28 slots, habilidades, minimapa, chat básico, orbes), efeito de subir de nível.
+
+### Patch 2.5 — Look-dev da Região 1 (portão de qualidade)
+Transforma o protótipo em algo bonito e coerente e **trava o estilo** antes de produzir em volume: Style Lock Sheet e Prompt Base, perfis de atmosfera (cidade, floresta, selvagem, caverna, ruínas), vegetação (MultiMesh com vento) e água, tochas e fogueiras, terreno com camadas, UI skin v1, dia/noite por interpolação de perfis e um "tiro de herói" com 3 capturas.
+**Pronto quando:** o dono do projeto **aprova as 3 capturas** (cidade, floresta, selvagem) e a **medição de desempenho fica dentro do orçamento** nos 3 presets.
+**Entrega de arte:** é o próprio patch.
 
 ### Patch 3 — Itens, banco, loja, persistência
 Itens em dados, equipamento, banco, loja de NPC, **save em SQLite**, logs de economia.
 **Pronto quando:** sair do jogo e voltar mantém tudo, sem duplicação.
+**Entrega de arte:** kit modular de cidade (casas, banco, loja, taverna, ferreiro, poço, cercas), NPC base com 4–6 roupas, ~40–60 ícones de itens com moldura de raridade, UI de banco, loja, equipamento e tooltips.
 
 ### Patch 4 — Combate base
 Monstro simples, ataque por tick, vida, hit splats, comida, loot com tabela de drop, **morte e respawn**.
 **Pronto quando:** dá para lutar, morrer, voltar e pegar o loot, tudo validado no servidor.
+**Entrega de arte:** corpo modular do jogador com os primeiros tiers de armadura, 3 monstros com silhuetas diferentes e animações básicas, armas corpo a corpo com cartão de identidade (máscara emissiva apagada), hit splats e barras de vida.
 
 ### Patch 5 — Distância, magia e combate dinâmico
 Arco/munição, feitiços básicos, triângulo de estilos, ataque especial, troca de equipamento em luta.
 **Pronto quando:** os três estilos funcionam e o balanceamento básico está testado.
+**Entrega de arte:** arco, flechas e cajado; 3–4 efeitos de poder que **acendem só no uso** (Regra do Brilho); ícones de feitiços.
 
 ### Patch 6 — Produção
-Pesca, cozinha, fundição e forja, cadeia completa minério → barra → equipamento e peixe → comida.
+Pesca, cozinha, fundição e forja, resto de Sobrevivência, cadeia completa minério → barra → equipamento e peixe → comida.
 **Pronto quando:** dá para progredir só produzindo e vendendo.
+**Entrega de arte:** peixes, ingredientes e comidas (cru/cozido/queimado), fogueira, forno, forja, bigorna, barras e ícones de produção.
 
 ### Patch 7 — NPCs, diálogos e primeira quest
 NPCs com rotina, diálogo ramificado, "Examinar", registro de quests, uma quest com história e recompensa real.
 **Pronto quando:** a quest pode ser concluída e desbloqueia algo no mundo.
+**Entrega de arte:** 8–10 NPCs com 1 detalhe memorável cada, adereços e itens de quest, janela de diálogo.
 
 ### Patch 8 — Dungeon e boss
 Pequena dungeon com chaves, atalhos e um boss com mecânicas de tiles.
 **Pronto quando:** o boss é vencível com preparo e não é só uma barra de vida.
+**Entrega de arte:** kit de dungeon, perfil de atmosfera de dungeon (escuro mas legível), boss com silhueta marcante e marcações de ataque no chão.
 
 ### Patch 9 — Bots, trade e PvP (offline)
 Bots que treinam, trocam e lutam; **trade com dupla confirmação** (contra bots), zona selvagem de PvP contra bots com regras de perda de itens, chat local.
 **Pronto quando:** o trade com um bot é seguro e sem duplicação, e o PvP só ocorre na zona marcada.
+**Entrega de arte:** kit da terra selvagem (ossos, ruínas, corvos, árvores secas, névoa densa), variações visuais dos bots, aviso de entrada na zona e fronteira no minimapa.
 
 ### Patch 10 — Polimento e teste fechado
 Áudio, música, partículas, dia/noite, ajustes de UI, otimização, correção de bugs acumulados, build para amigos testarem.
 **Pronto quando:** o dono do projeto joga por horas seguidas sem P0/P1. Se quiser, amigos testam a versão offline.
+**Entrega de arte:** céu, partículas finais, sons e música por região, UI final e passada de desempenho nos presets.
 
 ### Fase Online (muito depois, só após o Patch 10)
 Servidor dedicado, rede, contas e login, PostgreSQL, anti-cheat, chat e trade entre jogadores reais, PvP real. O trabalho aqui é trocar a implementação local de `IGameConnection` por uma de rede, sem reescrever a simulação.
@@ -370,6 +393,19 @@ Multiplayer online, contas e login, casas, clãs, leilão, conquistas, títulos,
 1. ~~Nome do jogo~~ **Ravenscape** (falta só verificar disponibilidade).
 2. ~~Tom do mundo~~ **decidido**: varia por região (seção 2). Falta definir a lore básica (origem do corvo, história do reino).
 3. Biblioteca de rede (adiada para a fase online).
-4. Plugin de terreno (decidido no Patch 1).
-5. Fonte dos assets 3D (pacotes prontos, criação própria ou mistura).
-6. Regras exatas de perda de itens na morte e no PvP (Patch 4 e 9).
+4. ~~Plugin de terreno~~ **decidido**: terreno próprio gerado a partir da grade de tiles (`decisoes/0004-terreno-proprio-por-tiles.md`).
+5. ~~Fonte dos assets 3D~~ **decidido**: arte feita com IA, em pipeline com portões de aprovação do dono (`art/ART_PIPELINE.md`). Falta escolher as ferramentas e registrar os termos de uso comercial em `licencas.md`.
+6. Regras exatas de perda de itens na morte e no PvP (Patch 4 e 9). **Proposta pronta** em `REFERENCIA_COMBATE.md` (B6 e B7): 3 itens guardados, túmulo, depósito do guardião. Confirmar no Patch 4.
+
+### Pontos a resolver entre `HABILIDADES.md` e `REFERENCIA_COMBATE.md`
+
+Decidir no patch indicado, antes de implementar:
+
+| # | Conflito | Patch |
+|---|---|---|
+| 7 | **Dano máximo:** `HABILIDADES.md` 3.2 diz "nível ofensivo + bônus + estilo"; `REFERENCIA_COMBATE.md` B2 propõe `floor(1 + ef_dano × (1 + bônus/80) / 10)`. Os pontos de checagem de B2 só valem para a segunda. | 4 |
+| 8 | **Nível de Combate de monstro:** `HABILIDADES.md` 4.3 diz "mesma fórmula dos jogadores"; B1 propõe `0,7 × (defesa + maior ofensiva)`. | 4 |
+| 9 | **Energia/estamina:** o plano (seção 6) fala em "correr com gasto de energia"; B3 propõe andar/correr **grátis** e estamina só para Esquiva e Corrida Rápida. | 5 |
+| 10 | **XP de Esquiva e bônus de Tora Reta** usam Exploração, Agilidade e Artesanato, que só existem depois da 1.0 (Fase B). Até lá, essa XP vai para onde, ou fica de fora? | 5 e 6 |
+| 11 | **Modo Ativo de coleta (C1)** é inovação: pela regra do CLAUDE.md (seção 4) precisa de proposta em `docs/propostas/` e chave. Entra no Patch 2 ou depois que o Modo Clássico estiver estável? | 2 |
+| 12 | **Botão direito:** hoje gira a câmera (pedido do dono). B4 e o estilo clássico usam o clique direito para o menu de ações. Proposta: clicar e soltar abre o menu; segurar e arrastar gira. | 7 |

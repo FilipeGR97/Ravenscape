@@ -9,7 +9,10 @@ Este arquivo é lido automaticamente pelo Claude Code. Siga estas regras em todo
 Leia antes de qualquer tarefa:
 - `docs/PLANO_DO_PROJETO.md` (decisões, arquitetura, roadmap por patch)
 - `README.md` (visão geral)
-- `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez)
+- `docs/HABILIDADES.md` (catálogo aprovado de habilidades e combate; **fonte de verdade** para habilidades, fórmulas e Nível de Combate)
+- `docs/REFERENCIA_COMBATE.md` (estudo + proposta de combate, morte, PvP, hub, coleta Clássica/Ativa e minérios; números são valores iniciais para `data/`; a camada dinâmica e o Modo Ativo entram **atrás de chave**)
+- `docs/art/ART_BIBLE.md`, `ART_PIPELINE.md` e `ART_ROADMAP.md` (direção de arte, produção de arte e arte por patch)
+- `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez). *Ainda não está no repositório.*
 
 Idioma: conversar e escrever textos de jogo, documentação e commits em **português do Brasil**. Código, nomes de classes, variáveis e comentários técnicos em **inglês**.
 
@@ -26,12 +29,13 @@ Idioma: conversar e escrever textos de jogo, documentação e commits em **portu
 Comandos oficiais (rodar na raiz do repositório):
 ```
 build:    dotnet build Ravenscape.slnx
-testes:   dotnet test --solution Ravenscape.slnx
+testes:   dotnet test --solution Ravenscape.slnx --results-directory tests/TestResults
 servidor: não existe processo separado na fase offline; a simulação roda embutida no cliente
 cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
           (linha de comando: <Godot_v4.7.2-stable_mono_win64.exe> --path src/Client)
+dados:    dotnet run --project tools/DataValidator   (rodar antes de commitar mudanças em data/)
 ```
-- Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
+- Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd`, `tools/validar-dados.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
 - SDK fixado em `global.json` (.NET 10, runner de testes Microsoft.Testing.Platform).
 - `Ravenscape.slnx` (raiz) tem todos os projetos. `src/Client/Ravenscape.Client.sln` existe só para o editor do Godot.
 - Save local do jogo: `%APPDATA%\Ravenscape\saves\ravenscape.db`.
@@ -159,8 +163,23 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 
 ## 13. Patch atual
 
-> **Patch 1 — Mundo e movimento.** Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa. **Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação.
+> **Patch 2 — Habilidades e coleta.** Sistema de habilidades e XP (tabela de níveis em `Shared`), inventário, interface de inventário e habilidades, **Lenharia** e **Mineração** com respawn e **fogueira** (primeira parte de Sobrevivência). Feedback completo (animação, som, XP, item). Arte funcional e provisória de coleta (ver `docs/art/ART_ROADMAP.md`). **Pronto quando:** cortar, minerar e acender fogueira funcionam de ponta a ponta com XP e níveis corretos.
 
-Patches concluídos: **Patch 0 — Fundação** (2026-11-28).
+Patches concluídos: **Patch 0 — Fundação** (2026-11-28), **Patch 1 — Mundo e movimento** (2026-11-28).
 
 Atualize esta seção a cada patch concluído.
+
+## 14. Arte e desempenho
+
+Fonte: `docs/art/`. Decisões do dono do projeto, **não mudar sem pedir**:
+
+- **Estilo:** low-poly estilizado com aparência pintada à mão, medieval com **toque arcano discreto** (nunca sci-fi). Atlas de paleta + gradientes, **sem PBR pesado nem normal maps complexos**.
+- **Regra do Brilho:** nada que o jogador usa (armas, armaduras, ferramentas, joias) emite luz em repouso. Runas existem "apagadas" (máscara emissiva em 0) e acendem só ao usar poder, ataque especial ou feitiço, na `power_color` do item. Exceções: só fontes de luz do mundo (tochas, fogueiras, cristais de ambiente).
+- **Cartão de identidade:** todo item relevante tem, em `data/items/`, família/silhueta, material, 3 cores, detalhe assinatura, cor de poder e região. Item sem cartão não entra. Tiers se distinguem por silhueta + material, não só por cor.
+- **Orçamentos:** `docs/art/ART_BIBLE.md`, seção 12 (meta: 60 FPS numa GTX 1650, 1080p, preset Médio). Medições em `docs/PERFORMANCE.md`. Se um orçamento parecer irrealista, **não ajustar sozinho**: criar proposta em `docs/propostas/`.
+- **Técnicas obrigatórias:** MultiMesh/instancing para o que se repete, LOD, atlas de material, culling, pool de objetos, shaders simples, presets Baixo/Médio/Alto.
+- **Pipeline de arte com IA** (`docs/art/ART_PIPELINE.md`): cartão → conceito aprovado pelo dono → 3D → limpeza por script em `tools/art/` → validação automática (`tools/art/validate_assets`) → registro em `assets/manifest.json` e `docs/licencas.md`. **Asset que falha na validação não entra.**
+- **Nenhuma arte em volume antes do portão de qualidade do Patch 2.5.**
+- **Imagens de referência** (`docs/art/references/`): capturas de outros jogos, **só uso interno**. **Proibido** usá-las como textura, modelo, ícone, fundo de UI ou **entrada de ferramenta de IA**. Ficam fora do git (o repositório é público).
+- Antes de usar qualquer ferramenta de IA, registrar em `docs/licencas.md` os termos de uso comercial, a propriedade dos resultados e a data da verificação.
+- Escala: 1 unidade = 1 m; personagem ≈ 1,8 m. Nomes de asset `tipo_nome_variante_lodN` em `src/Client/assets/{props,items,characters,monsters,ui,vfx}/`.

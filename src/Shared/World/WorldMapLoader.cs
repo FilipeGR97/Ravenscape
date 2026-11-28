@@ -1,0 +1,182 @@
+using Ravenscape.Shared.Data;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Ravenscape.Shared.Rules;
+
+namespace Ravenscape.Shared.World;
+
+/// <summary>
+/// Reads and validates a map file. Every problem becomes a <see cref="GameDataException"/>
+/// naming the file and the exact spot, so broken data fails at load time, not mid-game.
+/// </summary>
+public static partial class WorldMapLoader
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    private static readonly Dictionary<string, TileKind> TileKindsByName = new(StringComparer.Ordinal)
+    {
+        ["floor"] = TileKind.Floor,
+        ["wall"] = TileKind.Wall,
+        ["door"] = TileKind.Door,
+    };
+
+    public static WorldMap Load(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        string json;
+        try
+        {
+            json = File.ReadAllText(filePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new GameDataException($"Cannot read map file '{filePath}': {ex.Message}", ex);
+        }
+
+        return Parse(json, filePath);
+    }
+
+    public static WorldMap Parse(string json, string sourceName)
+    {
+        WorldMapFileModel? model;
+        try
+        {
+            model = JsonSerializer.Deserialize<WorldMapFileModel>(json, JsonOptions);
+        }
+        catch (JsonException ex)
+        {
+            throw new GameDataException($"{sourceName}: invalid JSON: {ex.Message}", ex);
+        }
+
+        if (model is null)
+            throw new GameDataException($"{sourceName}: file is empty.");
+
+        return Build(model, sourceName);
+    }
+
+    private static WorldMap Build(WorldMapFileModel model, string source)
+    {
+        string id = RequireId(model.Id, source, "id");
+        string name = Require(model.Name, source, "name");
+        var legend = ParseLegend(model.Legend, source);
+        var collision = ParseRows(model.Rows, legend, source);
+
+        var spawn = ParseTile(model.PlayerSpawn, source, "playerSpawn");
+        RequireWalkable(collision, spawn, source, "playerSpawn");
+        var bots = ParseBots(model.Bots, collision, source);
+
+        return new WorldMap(id, name, collision, spawn, bots);
+    }
+
+    private static Dictionary<char, TileKind> ParseLegend(Dictionary<string, string>? legend, string source)
+    {
+        if (legend is null || legend.Count == 0)
+            throw new GameDataException($"{source}: 'legend' is required.");
+
+        var result = new Dictionary<char, TileKind>();
+        foreach (var (symbol, kindName) in legend)
+        {
+            if (symbol.Length != 1)
+                throw new GameDataException($"{source}: legend key '{symbol}' must be a single character.");
+            if (!TileKindsByName.TryGetValue(kindName, out var kind))
+                throw new GameDataException(
+                    $"{source}: legend '{symbol}' uses unknown tile '{kindName}'. Known: {string.Join(", ", TileKindsByName.Keys)}.");
+            result[symbol[0]] = kind;
+        }
+
+        return result;
+    }
+
+    private static CollisionMap ParseRows(List<string>? rows, Dictionary<char, TileKind> legend, string source)
+    {
+        if (rows is null || rows.Count == 0)
+            throw new GameDataException($"{source}: 'rows' is required.");
+
+        int width = rows[0].Length;
+        if (width == 0)
+            throw new GameDataException($"{source}: rows cannot be empty.");
+
+        var tiles = new TileKind[width * rows.Count];
+        for (int z = 0; z < rows.Count; z++)
+        {
+            if (rows[z].Length != width)
+                throw new GameDataException($"{source}: row {z} has {rows[z].Length} tiles; expected {width}.");
+
+            for (int x = 0; x < width; x++)
+            {
+                if (!legend.TryGetValue(rows[z][x], out var kind))
+                    throw new GameDataException($"{source}: unknown symbol '{rows[z][x]}' at ({x}, {z}).");
+                tiles[(z * width) + x] = kind;
+            }
+        }
+
+        return new CollisionMap(width, rows.Count, tiles);
+    }
+
+    private static List<BotSpawn> ParseBots(List<BotFileModel>? bots, CollisionMap collision, string source)
+    {
+        var result = new List<BotSpawn>();
+        var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (bot, index) in (bots ?? new List<BotFileModel>()).Select((b, i) => (b, i)))
+        {
+            string field = $"bots[{index}]";
+            string id = RequireId(bot.Id, source, $"{field}.id");
+            if (!seenIds.Add(id))
+                throw new GameDataException($"{source}: duplicate bot id '{id}'.");
+
+            var position = ParseTile(new TileFileModel { X = bot.X, Z = bot.Z }, source, field);
+            RequireWalkable(collision, position, source, field);
+            int maxRadius = Math.Max(collision.Width, collision.Height);
+            int radius = RequireRange(bot.WanderRadius, 0, maxRadius, source, $"{field}.wanderRadius");
+            int minIdle = RequireRange(bot.MinIdleTicks, 1, BotRules.MaxIdleTicks, source, $"{field}.minIdleTicks");
+            int maxIdle = RequireRange(bot.MaxIdleTicks, minIdle, BotRules.MaxIdleTicks, source, $"{field}.maxIdleTicks");
+
+            result.Add(new BotSpawn(id, Require(bot.Name, source, $"{field}.name"), position, radius, minIdle, maxIdle));
+        }
+
+        return result;
+    }
+
+    private static TilePosition ParseTile(TileFileModel? tile, string source, string field)
+    {
+        if (tile?.X is not int x || tile.Z is not int z)
+            throw new GameDataException($"{source}: '{field}' needs integer 'x' and 'z'.");
+        return new TilePosition(x, z);
+    }
+
+    private static void RequireWalkable(CollisionMap collision, TilePosition tile, string source, string field)
+    {
+        if (!collision.IsWalkable(tile))
+            throw new GameDataException($"{source}: '{field}' at {tile} is not a walkable floor tile.");
+    }
+
+    private static int RequireRange(int? value, int min, int max, string source, string field)
+    {
+        if (value is not int number || number < min || number > max)
+            throw new GameDataException($"{source}: '{field}' must be an integer from {min} to {max}.");
+        return number;
+    }
+
+    private static string Require(string? value, string source, string field)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new GameDataException($"{source}: '{field}' is required.");
+        return value;
+    }
+
+    private static string RequireId(string? value, string source, string field)
+    {
+        string id = Require(value, source, field);
+        if (!IdPattern().IsMatch(id))
+            throw new GameDataException($"{source}: '{field}' = '{id}' must be lowercase letters, digits and underscores.");
+        return id;
+    }
+
+    [GeneratedRegex("^[a-z][a-z0-9_]*$")]
+    private static partial Regex IdPattern();
+}
