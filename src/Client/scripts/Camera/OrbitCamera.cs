@@ -50,7 +50,8 @@ public partial class OrbitCamera : Node3D
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        _yaw += KeyAxis(Key.Left, Key.A, Key.Right, Key.D) * KeyYawDegreesPerSecond * dt;
+        // A / Left turns the view to the left (camera orbits clockwise seen from above).
+        _yaw += KeyAxis(Key.Right, Key.D, Key.Left, Key.A) * KeyYawDegreesPerSecond * dt;
         _pitch = ClampPitch(_pitch + (KeyAxis(Key.Up, Key.Up, Key.Down, Key.Down) * KeyPitchDegreesPerSecond * dt));
         Zoom(-KeyAxis(Key.W, Key.W, Key.S, Key.S) * KeyZoomPerSecond * dt);
 
