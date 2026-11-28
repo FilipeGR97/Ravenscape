@@ -163,9 +163,9 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 
 ## 13. Patch atual
 
-> **Patch 1 — Mundo e movimento.** Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa. **Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação.
+> **Patch 2 — Habilidades e coleta.** Sistema de habilidades e XP (tabela de níveis em `Shared`), inventário, interface de inventário e habilidades, **Lenharia** e **Mineração** com respawn e **fogueira** (primeira parte de Sobrevivência). Feedback completo (animação, som, XP, item). Arte funcional e provisória de coleta (ver `docs/art/ART_ROADMAP.md`). **Pronto quando:** cortar, minerar e acender fogueira funcionam de ponta a ponta com XP e níveis corretos.
 
-Patches concluídos: **Patch 0 — Fundação** (2026-11-28).
+Patches concluídos: **Patch 0 — Fundação** (2026-11-28), **Patch 1 — Mundo e movimento** (2026-11-28).
 
 Atualize esta seção a cada patch concluído.
 

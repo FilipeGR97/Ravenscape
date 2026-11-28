@@ -2,7 +2,7 @@
 
 Notas de cada patch, do mais recente para o mais antigo.
 
-## Patch 1 — Mundo e movimento (em andamento)
+## Patch 1 — Mundo e movimento (concluído em 2026-11-28)
 
 ### Adicionado
 - **Mapa de teste** `data/world/campo_de_testes.json` (64×64): duas casas, um muro com duas portas dividindo o mapa, um campo de pilares e duas paredes que se tocam só na quina. Gerado por `tools/gerar_mapa_teste.py`.
