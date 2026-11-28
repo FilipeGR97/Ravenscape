@@ -1,54 +1,124 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1_main"]
 [ext_resource type="Script" path="res://scripts/Networking/GameConnectionNode.cs" id="2_connection"]
 [ext_resource type="Script" path="res://ui/DebugHud.cs" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/Rendering/WorldRenderer.cs" id="4_world"]
+[ext_resource type="Script" path="res://scripts/Rendering/EntityLayer.cs" id="5_entities"]
+[ext_resource type="Script" path="res://scripts/Rendering/DestinationMarker.cs" id="6_marker"]
+[ext_resource type="Script" path="res://scripts/Camera/OrbitCamera.cs" id="7_camera"]
+[ext_resource type="Script" path="res://scripts/Interaction/TileClickPicker.cs" id="8_picker"]
 
-[node name="Main" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.36, 0.55, 0.82, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.84, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.72, 0.78, 0.84, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.78, 0.84, 1)
+fog_density = 0.004
+
+[sub_resource type="StyleBoxFlat" id="hud_panel"]
+bg_color = Color(0.05, 0.05, 0.07, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.09, 0.09, 0.11, 1)
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 20, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("4_world")
+
+[node name="Entities" type="Node3D" parent="."]
+script = ExtResource("5_entities")
+
+[node name="DestinationMarker" type="MeshInstance3D" parent="."]
+script = ExtResource("6_marker")
+
+[node name="OrbitCamera" type="Node3D" parent="."]
+script = ExtResource("7_camera")
+
+[node name="TileClickPicker" type="Node" parent="."]
+script = ExtResource("8_picker")
 
 [node name="GameConnection" type="Node" parent="."]
 script = ExtResource("2_connection")
 
-[node name="DebugHud" type="VBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 32.0
-offset_top = 32.0
-offset_right = 532.0
-offset_bottom = 232.0
-theme_override_constants/separation = 12
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Hud"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 376.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hud_panel")
+
+[node name="DebugHud" type="VBoxContainer" parent="Hud"]
+offset_left = 30.0
+offset_top = 26.0
+offset_right = 362.0
+offset_bottom = 210.0
+theme_override_constants/separation = 6
 script = ExtResource("3_hud")
 
-[node name="TitleLabel" type="Label" parent="DebugHud"]
+[node name="TitleLabel" type="Label" parent="Hud/DebugHud"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 26
 
-[node name="TickLabel" type="Label" parent="DebugHud"]
+[node name="TickLabel" type="Label" parent="Hud/DebugHud"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "Tick: -"
 
-[node name="StatusLabel" type="Label" parent="DebugHud"]
+[node name="PositionLabel" type="Label" parent="Hud/DebugHud"]
+layout_mode = 2
+text = "Posição: -"
+
+[node name="StatusLabel" type="Label" parent="Hud/DebugHud"]
 layout_mode = 2
 text = "Iniciando simulação..."
 autowrap_mode = 3
 
-[node name="SaveButton" type="Button" parent="DebugHud"]
+[node name="SaveButton" type="Button" parent="Hud/DebugHud"]
 layout_mode = 2
 size_flags_horizontal = 0
+focus_mode = 0
 text = "Salvar agora"
+
+[node name="HelpLabel" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 900.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "Clique: andar / abrir porta    Setas, A/D ou botão do meio: girar    Roda: zoom"

@@ -21,4 +21,8 @@
   <Folder Name="/tests/Shared.Tests/">
     <Project Path="tests/Shared.Tests/Ravenscape.Shared.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/" />
+  <Folder Name="/tools/DataValidator/">
+    <Project Path="tools/DataValidator/Ravenscape.DataValidator.csproj" />
+  </Folder>
 </Solution>

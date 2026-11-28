@@ -1,4 +1,5 @@
 using Godot;
+using Ravenscape.Client.Data;
 using Ravenscape.Client.Logging;
 using Ravenscape.Server.Core;
 using Ravenscape.Server.Persistence;
@@ -28,7 +29,7 @@ public partial class GameConnectionNode : Node
             return;
 
         string savePath = ProjectSettings.GlobalizePath(SaveFilePath);
-        var connection = LocalGameConnection.CreateWithSaveFile(savePath, new GodotGameLogger());
+        var connection = LocalGameConnection.CreateWithSaveFile(savePath, DataPaths.DataDirectory, new GodotGameLogger());
         try
         {
             connection.Connect();

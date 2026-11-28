@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shared\Ravenscape.Shared.csproj" />
     <ProjectReference Include="..\..\src\Server\Ravenscape.Server.csproj" />
+    <ProjectReference Include="..\..\tools\DataValidator\Ravenscape.DataValidator.csproj" />
   </ItemGroup>
 
 </Project>
