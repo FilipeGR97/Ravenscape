@@ -26,3 +26,5 @@ desktop.ini
 
 # Referencias visuais: capturas de outros jogos, so uso interno (ver docs/art/references/REFERENCES.md)
 docs/art/references/*.png
+docs/art/references/video/*.mp4
+docs/art/references/video/frames/

@@ -5,7 +5,7 @@
 > **É proibido:** usar qualquer uma delas (ou recorte) como textura, modelo, ícone, sprite, fundo de interface, **ou como imagem de entrada em ferramenta de IA** (img2img, ControlNet, "style reference", treino/fine-tune). O estilo do Ravenscape é descrito em palavras e em arte **original** (ver `ART_BIBLE.md` e `ART_PIPELINE.md`).
 > **Se o repositório for tornado público**, remover esta pasta ou movê-la para fora do versionamento.
 
-Abra e **olhe** cada imagem antes de produzir qualquer arte ou interface. Para cada uma: o que aproveitar, o que evitar e em que patch ela importa.
+Abra e **olhe** cada imagem antes de produzir qualquer arte ou interface. Há também um **vídeo de gameplay** do dono, organizado por assunto em [`VIDEO_REFERENCIA.md`](VIDEO_REFERENCIA.md). Para cada uma: o que aproveitar, o que evitar e em que patch ela importa.
 
 ---
 

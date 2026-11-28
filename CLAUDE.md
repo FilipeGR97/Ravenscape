@@ -180,6 +180,6 @@ Fonte: `docs/art/`. Decisões do dono do projeto, **não mudar sem pedir**:
 - **Técnicas obrigatórias:** MultiMesh/instancing para o que se repete, LOD, atlas de material, culling, pool de objetos, shaders simples, presets Baixo/Médio/Alto.
 - **Pipeline de arte com IA** (`docs/art/ART_PIPELINE.md`): cartão → conceito aprovado pelo dono → 3D → limpeza por script em `tools/art/` → validação automática (`tools/art/validate_assets`) → registro em `assets/manifest.json` e `docs/licencas.md`. **Asset que falha na validação não entra.**
 - **Nenhuma arte em volume antes do portão de qualidade do Patch 2.5.**
-- **Imagens de referência** (`docs/art/references/`): capturas de outros jogos, **só uso interno**. **Proibido** usá-las como textura, modelo, ícone, fundo de UI ou **entrada de ferramenta de IA**. Ficam fora do git (o repositório é público).
+- **Imagens e vídeo de referência** (`docs/art/references/`, ver `REFERENCES.md` e `VIDEO_REFERENCIA.md`): capturas de outros jogos, **só uso interno**. **Proibido** usá-las como textura, modelo, ícone, fundo de UI ou **entrada de ferramenta de IA**. Ficam fora do git (o repositório é público).
 - Antes de usar qualquer ferramenta de IA, registrar em `docs/licencas.md` os termos de uso comercial, a propriedade dos resultados e a data da verificação.
 - Escala: 1 unidade = 1 m; personagem ≈ 1,8 m. Nomes de asset `tipo_nome_variante_lodN` em `src/Client/assets/{props,items,characters,monsters,ui,vfx}/`.
