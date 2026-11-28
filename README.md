@@ -110,7 +110,7 @@ Um único mapa contínuo, sem telas de loading entre regiões. A primeira versã
 | Área | Escolha |
 |---|---|
 | Cliente | Godot 4 (C#) |
-| Servidor (simulação) | .NET 8, autoritativo. Embutido no jogo na fase offline; processo separado só na fase online |
+| Servidor (simulação) | .NET 10 (LTS), autoritativo. Embutido no jogo na fase offline; processo separado só na fase online |
 | Código compartilhado | Biblioteca `Shared` (regras, fórmulas, protocolo) |
 | Salvamento | SQLite (arquivo local) |
 | Dados do jogo | JSON em `data/` |
@@ -141,7 +141,29 @@ ravenscape/
 
 ## Como rodar
 
-> Será preenchido no **Patch 0 — Fundação**, com os comandos oficiais de build, teste e execução do servidor e do cliente.
+### Pré-requisitos
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (versão fixada em `global.json`)
+- [Godot 4.7.2 **.NET**](https://godotengine.org/download) (a versão com C#, não a padrão)
+
+### Jeito fácil (clique duplo na pasta `tools/`)
+
+| Arquivo | O que faz |
+|---|---|
+| `tools/testar.cmd` | Roda todos os testes e diz se passou |
+| `tools/jogar.cmd` | Compila e abre o jogo |
+| `tools/abrir-editor.cmd` | Abre o projeto no editor do Godot |
+
+### Comandos (na raiz do repositório)
+
+```bash
+dotnet build Ravenscape.slnx                # compila tudo
+dotnet test --solution Ravenscape.slnx      # roda todos os testes
+```
+
+### Jogar
+Abra `src/Client/project.godot` no Godot .NET e aperte **F5**. Na fase offline a simulação do jogo roda dentro do próprio cliente; não há servidor para iniciar.
+
+O save fica em `%APPDATA%\Ravenscape\saves\ravenscape.db`.
 
 ---
 

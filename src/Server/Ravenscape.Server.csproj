@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Ravenscape.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\Ravenscape.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local save file. See docs/decisoes/0003-dependencias-patch-0.md -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+</Project>

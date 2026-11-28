@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Client/">
+    <Project Path="src/Client/Ravenscape.Client.csproj">
+      <BuildType Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/src/Server/">
+    <Project Path="src/Server/Ravenscape.Server.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Ravenscape.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Integration.Tests/">
+    <Project Path="tests/Integration.Tests/Ravenscape.Integration.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Server.Tests/">
+    <Project Path="tests/Server.Tests/Ravenscape.Server.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Shared.Tests/">
+    <Project Path="tests/Shared.Tests/Ravenscape.Shared.Tests.csproj" />
+  </Folder>
+</Solution>

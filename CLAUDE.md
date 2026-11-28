@@ -16,20 +16,25 @@ Idioma: conversar e escrever textos de jogo, documentação e commits em **portu
 ## 2. Stack
 
 - Cliente: **Godot 4** com **C#**, em `src/Client/`
-- Servidor (simulação do jogo): **.NET 8**, **autoritativo**, em `src/Server/`. **Na fase offline roda embutido no jogo, sem rede.**
+- Servidor (simulação do jogo): **.NET 10 (LTS)**, **autoritativo**, em `src/Server/`. **Na fase offline roda embutido no jogo, sem rede.**
 - Regras e protocolo compartilhados: `src/Shared/`
 - Salvamento: **SQLite** (arquivo local). PostgreSQL só se/quando houver fase online.
 - Dados do jogo: **JSON** em `data/`
 - Pathfinding: **A\* próprio em grade de tiles**, o mesmo no cliente e no servidor (não usar NavMesh para validação)
 - Tick do servidor: **600 ms**
 
-> Comandos oficiais de build, teste e execução: **preencher aqui no Patch 0.**
-> ```
-> build:   (a definir)
-> testes:  (a definir)
-> servidor:(a definir)
-> cliente: (a definir)
-> ```
+Comandos oficiais (rodar na raiz do repositório):
+```
+build:    dotnet build Ravenscape.slnx
+testes:   dotnet test --solution Ravenscape.slnx
+servidor: não existe processo separado na fase offline; a simulação roda embutida no cliente
+cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
+          (linha de comando: <Godot_v4.7.2-stable_mono_win64.exe> --path src/Client)
+```
+- Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
+- SDK fixado em `global.json` (.NET 10, runner de testes Microsoft.Testing.Platform).
+- `Ravenscape.slnx` (raiz) tem todos os projetos. `src/Client/Ravenscape.Client.sln` existe só para o editor do Godot.
+- Save local do jogo: `%APPDATA%\Ravenscape\saves\ravenscape.db`.
 
 ## 3. Regras de ouro
 
@@ -154,6 +159,8 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 
 ## 13. Patch atual
 
-> **Patch 0 — Fundação.** Estrutura de pastas, solution .NET (`Shared`, `Server`, testes), projeto Godot ligado à simulação **embutida** pela interface `IGameConnection`, loop de ticks de 600 ms, save mínimo em SQLite, e preenchimento da seção 2 deste arquivo com os comandos oficiais. **Sem rede.**
+> **Patch 1 — Mundo e movimento.** Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa. **Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação.
+
+Patches concluídos: **Patch 0 — Fundação** (2026-11-28).
 
 Atualize esta seção a cada patch concluído.
