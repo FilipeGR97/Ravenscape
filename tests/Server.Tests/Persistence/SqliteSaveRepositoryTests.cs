@@ -85,8 +85,31 @@ public sealed class SqliteSaveRepositoryTests : IDisposable
         new SqliteSaveRepository(_file.Path).Save(new SaveData(1, SavedAt));
         Execute("PRAGMA user_version = 999;");
 
+        byte[] before = File.ReadAllBytes(_file.Path);
+
         var error = Assert.Throws<PersistenceException>(() => new SqliteSaveRepository(_file.Path).Load());
         Assert.Contains("newer", error.Message);
+        Assert.Equal(before, File.ReadAllBytes(_file.Path));
+    }
+
+    [Fact]
+    public void AcquireSessionLock_WhileHeld_SecondAttemptFails()
+    {
+        var repository = new SqliteSaveRepository(_file.Path);
+        using var first = repository.AcquireSessionLock();
+
+        var error = Assert.Throws<PersistenceException>(() => new SqliteSaveRepository(_file.Path).AcquireSessionLock());
+        Assert.Contains("already in use", error.Message);
+    }
+
+    [Fact]
+    public void AcquireSessionLock_AfterRelease_SucceedsAgainAndRemovesLockFile()
+    {
+        var repository = new SqliteSaveRepository(_file.Path);
+        repository.AcquireSessionLock().Dispose();
+
+        Assert.False(File.Exists(repository.LockFilePath));
+        using var second = repository.AcquireSessionLock();
     }
 
     [Fact]

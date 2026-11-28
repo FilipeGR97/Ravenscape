@@ -22,8 +22,6 @@ public partial class GameConnectionNode : Node
 
     public event Action<string>? ConnectionFailed;
 
-    public bool IsSimulationRunning => _connection?.IsConnected ?? false;
-
     public void Open()
     {
         if (_connection is not null)
@@ -40,8 +38,15 @@ public partial class GameConnectionNode : Node
         catch (PersistenceException ex)
         {
             connection.Dispose();
-            GD.PushError($"Could not load the save. The file was left untouched. {ex}");
+            GD.PushError($"Could not open the save. The file was left untouched. {ex}");
             ConnectionFailed?.Invoke(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            // E.g. the native SQLite library failing to load. Shown to the player instead of a frozen screen.
+            connection.Dispose();
+            GD.PushError($"Simulation failed to start. {ex}");
+            ConnectionFailed?.Invoke($"Falha inesperada ao iniciar: {ex.Message}");
         }
     }
 

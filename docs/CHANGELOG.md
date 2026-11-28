@@ -17,12 +17,21 @@ Notas de cada patch, do mais recente para o mais antigo.
   - Save em SQLite com transação, versão de schema (`PRAGMA user_version`) e migrações.
   - Autosave a cada minuto, save sob pedido e save ao fechar o jogo.
 - **Cliente Godot:** cena principal com HUD de debug (tick atual, status do save, botão "Salvar agora").
-- 54 testes automáticos (regras, relógio, pipeline, simulação, host, save, integração ponta a ponta).
+- 61 testes automáticos (regras, relógio, pipeline, simulação, host, save, integração ponta a ponta).
+- Atalhos de clique duplo em `tools/`: `testar.cmd`, `jogar.cmd`, `abrir-editor.cmd`.
 
 ### Segurança dos dados
 - Save ilegível ou de versão mais nova **não** é sobrescrito: o jogo recusa iniciar e mostra o erro.
 - Falha ao salvar sempre gera log de erro e aviso na tela.
 - Se a simulação travar com erro inesperado, ela para **sem salvar**, para um estado quebrado nunca sobrescrever o último save bom.
+
+### Corrigido (revisão do Patch 0)
+- **Duas janelas do jogo abertas no mesmo save** podiam uma apagar o progresso da outra. Agora a segunda é recusada com aviso (trava de sessão `ravenscape.db.lock`).
+- Corrida entre iniciar e parar a simulação em threads diferentes podia pular o save final.
+- Comandos enviados enquanto a simulação estava parando eram perdidos sem log; agora geram aviso.
+- Erro inesperado ao iniciar (ex.: DLL do SQLite ausente) deixava a tela travada em "Iniciando simulação..."; agora mostra o erro.
+- A pasta do save dependia do nome do projeto na Godot; agora é fixa em `%APPDATA%\Ravenscape\`.
+- Teste novo garante que uma falha inesperada da simulação **não** salva por cima do último save bom.
 
 ### Alterado
 - .NET 8 → .NET 10 LTS (ver `docs/decisoes/0001-dotnet-10.md`).

@@ -8,7 +8,8 @@ namespace Ravenscape.Server.Tests.Core;
 
 public sealed class SimulationHostTests
 {
-    private static readonly SimulationSettings FastSettings = new(TimeSpan.FromMilliseconds(10), 1000, 50);
+    // Autosave effectively off, so every save in these tests is one the test caused.
+    private static readonly SimulationSettings FastSettings = new(TimeSpan.FromMilliseconds(10), int.MaxValue, 50);
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(5);
 
     [Fact]
@@ -78,6 +79,38 @@ public sealed class SimulationHostTests
 
         Assert.Contains(messages, m => m is SaveResultMessage { Success: false });
         Assert.NotEmpty(logger.Errors);
+    }
+
+    [Fact]
+    public async Task UnexpectedError_StopsWithoutSaving()
+    {
+        // Guards the promise in the CHANGELOG: a crashed world never overwrites the last good save.
+        var repository = new InMemorySaveRepository { CrashOnSave = true };
+        var host = CreateHost(repository, out var logger);
+        host.Start();
+
+        host.Post(new RequestSaveCommand());
+        var messages = await CollectUntilAsync(host, m => m is SimulationFaultedMessage);
+        repository.CrashOnSave = false;
+        host.Dispose();
+
+        Assert.True(host.IsFaulted);
+        Assert.False(host.IsRunning);
+        Assert.Empty(repository.Saves);
+        Assert.DoesNotContain(messages, m => m is SaveResultMessage);
+        Assert.Contains(logger.Errors, e => e.Contains("crashed"));
+    }
+
+    [Fact]
+    public void Dispose_WithoutStart_DoesNotSave()
+    {
+        var repository = new InMemorySaveRepository();
+        var host = CreateHost(repository, out _);
+
+        host.Dispose();
+
+        Assert.Empty(repository.Saves);
+        Assert.Throws<InvalidOperationException>(host.Start);
     }
 
     [Fact]

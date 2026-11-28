@@ -25,6 +25,25 @@ public sealed class SqliteSaveRepository : ISaveRepository
 
     public string FilePath { get; }
 
+    public string LockFilePath => FilePath + ".lock";
+
+    public IDisposable AcquireSessionLock()
+    {
+        try
+        {
+            EnsureDirectoryExists();
+            // FileShare.None is enforced by the OS across processes; the handle is the lock.
+            return new FileStream(
+                LockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None,
+                bufferSize: 1, FileOptions.DeleteOnClose);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new PersistenceException(
+                $"The save '{FilePath}' is already in use. Is the game open in another window?", ex);
+        }
+    }
+
     public SaveData? Load()
     {
         if (!File.Exists(FilePath))
@@ -69,10 +88,7 @@ public sealed class SqliteSaveRepository : ISaveRepository
     {
         try
         {
-            string? directory = Path.GetDirectoryName(FilePath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-
+            EnsureDirectoryExists();
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
             SaveSchemaMigrator.Migrate(connection);
@@ -82,5 +98,12 @@ public sealed class SqliteSaveRepository : ISaveRepository
         {
             throw new PersistenceException($"Failed to {operation} save file '{FilePath}': {ex.Message}", ex);
         }
+    }
+
+    private void EnsureDirectoryExists()
+    {
+        string? directory = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
     }
 }

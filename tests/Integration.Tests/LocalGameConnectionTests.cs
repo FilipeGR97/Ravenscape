@@ -79,6 +79,41 @@ public sealed class LocalGameConnectionTests : IDisposable
     }
 
     [Fact]
+    public void SecondInstance_OnSameSave_IsRefusedWhileFirstIsOpen()
+    {
+        // Two open games would each save over the other's progress (item loss once inventory exists).
+        using var first = Connect();
+        using var second = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+
+        Assert.Throws<PersistenceException>(second.Connect);
+        Assert.True(first.IsConnected);
+        Assert.False(second.IsConnected);
+    }
+
+    [Fact]
+    public async Task SecondInstance_CanOpenAfterFirstCloses()
+    {
+        using (var first = Connect())
+            await CollectUntilAsync(first, m => m is WorldStateMessage);
+
+        using var second = Connect();
+
+        Assert.True(second.IsConnected);
+    }
+
+    [Fact]
+    public void FailedConnect_ReleasesSaveForRetry()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_savePath)!);
+        File.WriteAllBytes(_savePath, "save quebrado"u8.ToArray());
+        using var broken = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);
+        Assert.Throws<PersistenceException>(broken.Connect);
+
+        // The lock must not stay held after a failed attempt, or the player could never retry.
+        using var lockAgain = new SqliteSaveRepository(_savePath).AcquireSessionLock();
+    }
+
+    [Fact]
     public void Send_BeforeConnect_Throws()
     {
         using var connection = new LocalGameConnection(new SqliteSaveRepository(_savePath), new ConsoleGameLogger(), FastSettings);

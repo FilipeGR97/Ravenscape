@@ -163,7 +163,7 @@ dotnet test --solution Ravenscape.slnx      # roda todos os testes
 ### Jogar
 Abra `src/Client/project.godot` no Godot .NET e aperte **F5**. Na fase offline a simulação do jogo roda dentro do próprio cliente; não há servidor para iniciar.
 
-O save fica em `%APPDATA%\Godot\app_userdata\Ravenscape\saves\ravenscape.db`.
+O save fica em `%APPDATA%\Ravenscape\saves\ravenscape.db`.
 
 ---
 

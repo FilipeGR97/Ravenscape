@@ -24,8 +24,11 @@ public sealed class SimulationHost : IDisposable
     private readonly ConcurrentQueue<ClientCommand> _inbox = new();
     private readonly ConcurrentQueue<ServerMessage> _outbox = new();
     private readonly ManualResetEventSlim _stopSignal = new(false);
+
+    // Start, Stop and Dispose may come from different threads; one lock keeps them ordered.
+    private readonly object _lifecycleLock = new();
     private Thread? _thread;
-    private int _state = StateCreated;
+    private volatile int _state = StateCreated;
     private volatile bool _loopActive;
     private volatile bool _faulted;
 
@@ -42,21 +45,25 @@ public sealed class SimulationHost : IDisposable
 
     public void Start()
     {
-        if (Interlocked.CompareExchange(ref _state, StateRunning, StateCreated) != StateCreated)
-            throw new InvalidOperationException("The simulation host can only be started once.");
+        lock (_lifecycleLock)
+        {
+            if (_state != StateCreated)
+                throw new InvalidOperationException("The simulation host can only be started once.");
 
-        _outbox.Enqueue(_simulation.CreateLoadedMessage());
-        _loopActive = true;
-        // Background thread: a crashed client process must not hang on it. The final
-        // save relies on Stop() being called, which IGameConnection.Dispose guarantees.
-        _thread = new Thread(RunLoop) { IsBackground = true, Name = "Ravenscape simulation" };
-        _thread.Start();
+            _state = StateRunning;
+            _outbox.Enqueue(_simulation.CreateLoadedMessage());
+            _loopActive = true;
+            // Background thread: a crashed client process must not hang on it. The final
+            // save relies on Stop() being called, which IGameConnection.Dispose guarantees.
+            _thread = new Thread(RunLoop) { IsBackground = true, Name = "Ravenscape simulation" };
+            _thread.Start();
+        }
     }
 
     public void Post(ClientCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (!IsRunning)
+        if (_state != StateRunning || !_loopActive)
         {
             _logger.Warning($"Command {command.GetType().Name} ignored: the simulation is not running.");
             return;
@@ -81,20 +88,28 @@ public sealed class SimulationHost : IDisposable
     /// <summary>Stops ticking and performs the final save. Safe to call more than once.</summary>
     public void Stop()
     {
-        if (Interlocked.Exchange(ref _state, StateStopped) != StateRunning)
-            return;
+        lock (_lifecycleLock)
+        {
+            bool wasRunning = _state == StateRunning;
+            _state = StateStopped;
+            if (!wasRunning)
+                return;
 
-        _stopSignal.Set();
-        if (_thread is not null && !_thread.Join(StopTimeout))
-            _logger.Error("Simulation thread did not stop in time. The final save may not have happened.");
+            _stopSignal.Set();
+            if (!_thread!.Join(StopTimeout))
+                _logger.Error("Simulation thread did not stop in time. The final save may not have happened.");
+        }
     }
 
     public void Dispose()
     {
-        Stop();
-        // A thread that missed the stop timeout may still wait on the signal.
-        if (_thread is null || !_thread.IsAlive)
-            _stopSignal.Dispose();
+        lock (_lifecycleLock)
+        {
+            Stop();
+            // A thread that missed the stop timeout may still wait on the signal.
+            if (_thread is null || !_thread.IsAlive)
+                _stopSignal.Dispose();
+        }
     }
 
     private void RunLoop()
@@ -103,7 +118,7 @@ public sealed class SimulationHost : IDisposable
         {
             var stopwatch = Stopwatch.StartNew();
             var lastElapsed = TimeSpan.Zero;
-            while (!_stopSignal.Wait(_clock.TimeUntilNextTick))
+            while (!_stopSignal.Wait(RoundUpToMillisecond(_clock.TimeUntilNextTick)))
             {
                 var now = stopwatch.Elapsed;
                 int dueTicks = _clock.Advance(now - lastElapsed);
@@ -115,6 +130,7 @@ public sealed class SimulationHost : IDisposable
                     RunOneTick();
             }
 
+            DiscardUnprocessedCommands();
             _outbox.Enqueue(_simulation.SaveNow());
         }
         catch (Exception ex)
@@ -139,4 +155,17 @@ public sealed class SimulationHost : IDisposable
         foreach (var message in _simulation.ProcessTick())
             _outbox.Enqueue(message);
     }
+
+    private void DiscardUnprocessedCommands()
+    {
+        int discarded = 0;
+        while (_inbox.TryDequeue(out _))
+            discarded++;
+        if (discarded > 0)
+            _logger.Warning($"Simulation stopped with {discarded} unprocessed commands; they were discarded.");
+    }
+
+    // Wait() truncates to whole milliseconds; rounding up avoids a busy loop just before each tick.
+    private static TimeSpan RoundUpToMillisecond(TimeSpan value) =>
+        TimeSpan.FromMilliseconds(Math.Ceiling(value.TotalMilliseconds));
 }

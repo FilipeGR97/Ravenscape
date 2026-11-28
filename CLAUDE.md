@@ -34,7 +34,7 @@ cliente:  abrir src/Client/project.godot no Godot 4.7.2 .NET e apertar F5
 - Atalhos de clique duplo para o dono do projeto: `tools/testar.cmd`, `tools/jogar.cmd`, `tools/abrir-editor.cmd` (Godot em `%USERPROFILE%\Godot\...` ou na variável `RAVENSCAPE_GODOT`).
 - SDK fixado em `global.json` (.NET 10, runner de testes Microsoft.Testing.Platform).
 - `Ravenscape.slnx` (raiz) tem todos os projetos. `src/Client/Ravenscape.Client.sln` existe só para o editor do Godot.
-- Save local do jogo: `%APPDATA%\Godot\app_userdata\Ravenscape\saves\ravenscape.db`.
+- Save local do jogo: `%APPDATA%\Ravenscape\saves\ravenscape.db`.
 
 ## 3. Regras de ouro
 

@@ -14,6 +14,7 @@ public sealed class LocalGameConnection : IGameConnection
     private readonly TimeProvider _timeProvider;
     private readonly SimulationSettings _settings;
     private SimulationHost? _host;
+    private IDisposable? _sessionLock;
 
     public LocalGameConnection(
         ISaveRepository repository,
@@ -32,15 +33,27 @@ public sealed class LocalGameConnection : IGameConnection
     public static LocalGameConnection CreateWithSaveFile(string saveFilePath, IGameLogger logger) =>
         new(new SqliteSaveRepository(saveFilePath), logger);
 
-    /// <exception cref="PersistenceException">The existing save could not be read.</exception>
+    /// <exception cref="PersistenceException">The save is in use by another session or could not be read.</exception>
     public void Connect()
     {
         if (_host is not null)
             throw new InvalidOperationException("Already connected.");
 
-        var simulation = GameSimulation.LoadOrCreate(_repository, _logger, _timeProvider, _settings);
-        _host = new SimulationHost(simulation, _logger, _settings.TickDuration);
-        _host.Start();
+        var sessionLock = _repository.AcquireSessionLock();
+        try
+        {
+            var simulation = GameSimulation.LoadOrCreate(_repository, _logger, _timeProvider, _settings);
+            var host = new SimulationHost(simulation, _logger, _settings.TickDuration);
+            host.Start();
+            _host = host;
+            _sessionLock = sessionLock;
+        }
+        catch
+        {
+            // Release the save for a retry; the caller still receives the original exception.
+            sessionLock.Dispose();
+            throw;
+        }
     }
 
     public void Send(ClientCommand command)
@@ -57,5 +70,11 @@ public sealed class LocalGameConnection : IGameConnection
     }
 
     /// <summary>Disconnects and saves. The offline equivalent of logging out.</summary>
-    public void Dispose() => _host?.Dispose();
+    public void Dispose()
+    {
+        // Order matters: the final save must finish before another session may open the file.
+        _host?.Dispose();
+        _sessionLock?.Dispose();
+        _sessionLock = null;
+    }
 }

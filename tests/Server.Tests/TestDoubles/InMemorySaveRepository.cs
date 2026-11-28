@@ -18,6 +18,26 @@ public sealed class InMemorySaveRepository : ISaveRepository
 
     public bool FailLoads { get; set; }
 
+    /// <summary>
+    /// When true, Save throws a non-persistence exception: a bug, not a disk problem.
+    /// SaveSystem does not catch it, so it reaches the host's crash path.
+    /// </summary>
+    public bool CrashOnSave { get; set; }
+
+    public int ActiveSessionLocks { get; private set; }
+
+    public IDisposable AcquireSessionLock()
+    {
+        lock (_lock)
+        {
+            if (ActiveSessionLocks > 0)
+                throw new PersistenceException("Simulated save already in use.");
+            ActiveSessionLocks++;
+        }
+
+        return new SessionLock(this);
+    }
+
     public IReadOnlyList<SaveData> Saves
     {
         get
@@ -37,9 +57,27 @@ public sealed class InMemorySaveRepository : ISaveRepository
 
     public void Save(SaveData data)
     {
+        if (CrashOnSave)
+            throw new InvalidOperationException("Simulated bug during save.");
         if (FailSaves)
             throw new PersistenceException("Simulated disk failure.");
         lock (_lock)
             _saves.Add(data);
+    }
+
+    private sealed class SessionLock : IDisposable
+    {
+        private InMemorySaveRepository? _owner;
+
+        public SessionLock(InMemorySaveRepository owner) => _owner = owner;
+
+        public void Dispose()
+        {
+            var owner = Interlocked.Exchange(ref _owner, null);
+            if (owner is null)
+                return;
+            lock (owner._lock)
+                owner.ActiveSessionLocks--;
+        }
     }
 }
