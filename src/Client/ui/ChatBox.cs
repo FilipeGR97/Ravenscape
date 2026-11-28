@@ -17,8 +17,8 @@ public partial class ChatBox : PanelContainer
         AnchorBottom = 1f;
         OffsetLeft = 16f;
         OffsetRight = 520f;
-        OffsetTop = -250f;
-        OffsetBottom = -48f;
+        OffsetTop = -262f;
+        OffsetBottom = -66f;
         AddThemeStyleboxOverride("panel", UiStyle.Panel(0.55f));
 
         _lines = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };

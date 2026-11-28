@@ -55,6 +55,6 @@ public sealed class StateBroadcastSystem : ITickSystem
             }
         }
 
-        return new EntitySnapshot(entity.Id, entity.Kind, entity.Name, entity.Position, activity, facing);
+        return new EntitySnapshot(entity.Id, entity.Kind, entity.Name, entity.Position, activity, facing, entity.RunVia);
     }
 }

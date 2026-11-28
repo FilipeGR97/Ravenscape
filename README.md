@@ -172,6 +172,9 @@ ravenscape/
 - **Clique numa tora do inventário:** acender uma fogueira
 - **Shift+clique:** examinar (no mundo ou no inventário)
 - **Ctrl+clique num item:** largar (por enquanto o item some)
+- **Orbe de corrida** (ao lado do minimapa): liga ou desliga a corrida; a energia gasta correndo e volta andando ou parado
+- **Clique no minimapa:** andar até lá; **roda do mouse sobre o minimapa:** zoom do minimapa
+- **Clique na bússola:** virar a câmera para o norte
 - **Botão direito segurado + mover o mouse:** girar a câmera em qualquer direção (o botão do meio também serve)
 - **Setas ou A/D:** girar a câmera (setas para cima/baixo inclinam)
 - **Roda do mouse ou W/S:** zoom

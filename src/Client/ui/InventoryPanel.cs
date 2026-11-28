@@ -9,7 +9,7 @@ namespace Ravenscape.Client.UI;
 public partial class InventoryPanel : VBoxContainer
 {
     private const int Columns = 4;
-    private static readonly Vector2 SlotSize = new(64, 48);
+    private static readonly Vector2 SlotSize = new(64, 40);
     private static readonly Color EmptySlot = new(1f, 1f, 1f, 0.06f);
 
     private readonly List<Button> _slots = new();

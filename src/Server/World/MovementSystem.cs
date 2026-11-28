@@ -23,8 +23,14 @@ public sealed class MovementSystem : ITickSystem
             bool isPlayer = entity == world.Player;
             int maxSteps = isPlayer ? world.Character.Run.TilesPerTick : MovementRules.WalkTilesPerTick;
             int steps = 0;
+            TilePosition? firstStep = null;
             while (steps < maxSteps && TryStep(world.Collision, entity))
+            {
                 steps++;
+                firstStep ??= entity.Position;
+            }
+
+            entity.RunVia = steps > 1 ? firstStep : null;
 
             if (isPlayer && world.Character.Run.ApplyTick(steps))
                 context.Emit(GameTextMessage.Of(GameTextKeys.RunEnergyDepleted));

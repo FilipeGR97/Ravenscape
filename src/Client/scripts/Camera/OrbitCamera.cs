@@ -23,12 +23,16 @@ public partial class OrbitCamera : Node3D
 
     private const float LookHeight = 1.1f;
 
+    /// <summary>How fast the compass click swings the view back to north.</summary>
+    private const float FaceNorthSharpness = 8f;
+
     private Camera3D _camera = null!;
     private Node3D? _target;
     private Vector3 _focus;
     private float _yaw = 45f;
     private float _pitch = 50f;
     private float _distance = 14f;
+    private bool _turningNorth;
 
     public Camera3D Camera => _camera;
 
@@ -47,9 +51,28 @@ public partial class OrbitCamera : Node3D
 
     public void FocusOn(Vector3 point) => _focus = point;
 
+    /// <summary>
+    /// Direction the view faces on the ground (x, z), unit length. North is -Z, so facing north
+    /// gives (0, -1). The minimap turns with this.
+    /// </summary>
+    public Vector2 GroundForward
+    {
+        get
+        {
+            float yaw = Mathf.DegToRad(_yaw);
+            return new Vector2(-Mathf.Sin(yaw), -Mathf.Cos(yaw));
+        }
+    }
+
+    /// <summary>Swings the view smoothly until it faces north (the compass click).</summary>
+    public void FaceNorth() => _turningNorth = true;
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        if (_turningNorth)
+            TurnTowardsNorth(dt);
+
         // A / Left turns the view to the left (camera orbits clockwise seen from above).
         _yaw += KeyAxis(Key.Right, Key.D, Key.Left, Key.A) * KeyYawDegreesPerSecond * dt;
         _pitch = ClampPitch(_pitch + (KeyAxis(Key.Up, Key.Up, Key.Down, Key.Down) * KeyPitchDegreesPerSecond * dt));
@@ -72,6 +95,7 @@ public partial class OrbitCamera : Node3D
                 Zoom(WheelZoomStep);
                 break;
             case InputEventMouseMotion motion when IsRotateDrag(motion):
+                _turningNorth = false;
                 _yaw -= motion.Relative.X * MouseDegreesPerPixel;
                 _pitch = ClampPitch(_pitch + (motion.Relative.Y * MouseDegreesPerPixel));
                 break;
@@ -89,6 +113,26 @@ public partial class OrbitCamera : Node3D
         if (Input.IsKeyPressed(negativeA) || Input.IsKeyPressed(negativeB))
             value -= 1f;
         return value;
+    }
+
+    private void TurnTowardsNorth(float dt)
+    {
+        // Turning by hand takes over from the compass.
+        if (KeyAxis(Key.Right, Key.D, Key.Left, Key.A) != 0f)
+        {
+            _turningNorth = false;
+            return;
+        }
+
+        float remaining = Mathf.Wrap(_yaw, -180f, 180f);
+        if (Mathf.Abs(remaining) < 0.1f)
+        {
+            _yaw = 0f;
+            _turningNorth = false;
+            return;
+        }
+
+        _yaw = remaining * Mathf.Exp(-FaceNorthSharpness * dt);
     }
 
     private void Zoom(float amount) => _distance = Mathf.Clamp(_distance + amount, MinDistance, MaxDistance);

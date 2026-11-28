@@ -6,13 +6,15 @@ using Ravenscape.Shared.Text;
 namespace Ravenscape.Client.UI;
 
 /// <summary>
-/// The player-facing interface: side panel (inventory, skills), chat box, XP/level feedback and
-/// the action text under the mouse. Built in code so the layout lives in one readable place.
+/// The player-facing interface: minimap with compass and run orb, side panel (inventory, skills),
+/// chat box, XP/level feedback and the action text under the mouse. Built in code so the layout lives in one readable place.
 /// Shows only what the simulation reports; it never changes game state itself.
 /// </summary>
 public partial class GameUi : Control
 {
     private const float SidePanelWidth = 300f;
+    private const float SidePanelHeight = 420f;
+    private const float ScreenMargin = 16f;
 
     private InventoryPanel _inventory = null!;
     private SkillsPanel _skills = null!;
@@ -20,6 +22,9 @@ public partial class GameUi : Control
     private FeedbackLayer _feedback = null!;
     private Label _hover = null!;
     private GameTextCatalog? _texts;
+
+    /// <summary>Minimap, compass and orbs in the top-right corner.</summary>
+    public MapCluster Map { get; private set; } = null!;
 
     /// <summary>Slot, Shift held (examine), Ctrl held (drop).</summary>
     public event Action<int, bool, bool>? InventorySlotClicked;
@@ -35,14 +40,28 @@ public partial class GameUi : Control
         _chat = new ChatBox();
         AddChild(_chat);
 
+        Map = new MapCluster
+        {
+            AnchorLeft = 1f,
+            AnchorRight = 1f,
+            OffsetLeft = -MapCluster.Width - ScreenMargin,
+            OffsetRight = -ScreenMargin,
+            OffsetTop = ScreenMargin,
+            OffsetBottom = ScreenMargin + MapCluster.Height,
+        };
+        AddChild(Map);
+
+        // Classic layout: minimap at the top right, side panel at the bottom right.
         var side = new PanelContainer
         {
             AnchorLeft = 1f,
             AnchorRight = 1f,
-            OffsetLeft = -SidePanelWidth - 16f,
-            OffsetRight = -16f,
-            OffsetTop = 16f,
-            OffsetBottom = 470f,
+            AnchorTop = 1f,
+            AnchorBottom = 1f,
+            OffsetLeft = -SidePanelWidth - ScreenMargin,
+            OffsetRight = -ScreenMargin,
+            OffsetTop = -SidePanelHeight - ScreenMargin,
+            OffsetBottom = -ScreenMargin,
         };
         side.AddThemeStyleboxOverride("panel", UiStyle.Panel());
         // The world does not get mouse motion while the pointer is over the panel, so clear its action text here.
@@ -67,6 +86,7 @@ public partial class GameUi : Control
     public void Configure(GameContent content)
     {
         _texts = content.Texts;
+        Map.Configure(content);
         _inventory.Configure(content.Items, content.Texts);
         _skills.Configure(content.Skills, content.Combat.CombatLevel, content.Texts);
     }

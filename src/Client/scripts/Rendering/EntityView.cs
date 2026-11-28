@@ -6,8 +6,9 @@ using Ravenscape.Shared.World;
 namespace Ravenscape.Client.Rendering;
 
 /// <summary>
-/// Placeholder body for a player or bot. The simulation moves it one tile per tick; this
-/// view glides between those tiles over one tick so movement looks smooth, never ahead of the server.
+/// Placeholder body for a player or bot. The simulation moves it one tile per tick (two when
+/// running); this view glides between those tiles over one tick so movement looks smooth, never
+/// ahead of the server. A run passes through the tile in between, so it follows the real path.
 /// </summary>
 public partial class EntityView : Node3D
 {
@@ -24,6 +25,7 @@ public partial class EntityView : Node3D
     private static readonly Color BotColor = new(0.85f, 0.55f, 0.2f);
 
     private Vector3 _from;
+    private Vector3? _via;
     private Vector3 _to;
     private float _elapsed;
     private float _targetYaw;
@@ -68,7 +70,7 @@ public partial class EntityView : Node3D
         });
     }
 
-    public void MoveTo(TilePosition tile)
+    public void MoveTo(TilePosition tile, TilePosition? runVia = null)
     {
         // Several snapshots in one frame (the simulation catching up after a stall): finish
         // the previous step instantly, so the glide is always one legal tile and never cuts
@@ -80,12 +82,13 @@ public partial class EntityView : Node3D
         var target = TileSpace.Center(tile);
         bool snap = !_hasPosition || Tile.ChebyshevDistanceTo(tile) > SnapDistanceTiles;
         _from = snap ? target : Position;
+        _via = snap || runVia is not { } via ? null : TileSpace.Center(via);
         _to = target;
         _elapsed = 0f;
         Tile = tile;
         _hasPosition = true;
 
-        var direction = _to - _from;
+        var direction = _to - (_via ?? _from);
         if (direction.LengthSquared() > 0.0001f)
             _targetYaw = Mathf.Atan2(direction.X, direction.Z);
         if (snap)
@@ -101,7 +104,9 @@ public partial class EntityView : Node3D
         float step = (float)delta;
         _elapsed += step;
         float t = Mathf.Clamp(_elapsed / (float)TickRules.TickDuration.TotalSeconds, 0f, 1f);
-        Position = _from.Lerp(_to, t);
+        Position = _via is { } via
+            ? (t < 0.5f ? _from.Lerp(via, t * 2f) : via.Lerp(_to, (t * 2f) - 1f))
+            : _from.Lerp(_to, t);
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, 1f - Mathf.Exp(-TurnSharpness * step)), 0f);
         AnimateWork(step);
     }

@@ -9,6 +9,8 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **O mundo único cresceu para a Região 1** (256×256).
 - **Prédios em estilo medieval:** enxaimel com telhado de terracota, casas de pedra com ardósia e casas de palha.
 - **Sem ciclo de dia e noite:** a luz muda pelo lugar (clara nas vilas e campos, sombria na floresta, escura na terra selvagem e em cavernas).
+- **Energia de corrida clássica** (ADR 0006): correr gasta, andar e ficar parado recuperam, zerou volta a andar. Resolve o conflito 9 do plano.
+- **Modelos 3D de referência** baixados pelo dono ficam fora do git, só como referência de estilo (`docs/art/references/MODELOS_REFERENCIA.md`).
 
 ### Etapa 1 — Mundo da Região 1
 - Mapa com **tipos de chão** (grama, caminho, pedra, areia, terra, chão selvagem, madeira), **água**, **regiões** com perfil de atmosfera e **prédios** (para os telhados).
@@ -23,6 +25,16 @@ Notas de cada patch, do mais recente para o mais antigo.
 - O **nome da região** aparece rapidamente ao entrar nela (Floresta do Norte, Vila Inicial, Pedreiras do Leste, Terra Selvagem).
 - Piso de luminosidade por perfil: lugares escuros continuam jogáveis.
 - Grading leve de contraste e saturação; terreno com normais corretas (o sol agora ilumina o chão).
+
+### Minimapa e corrida (adiantado da etapa 4, a pedido do dono)
+- **Minimapa redondo** no canto superior direito, centrado no jogador e **girando com a câmera**. Mostra chão, água, muros (claros), portas (vermelhas), árvores e rochas (pontinhos), as pessoas (pontos brancos) e a **bandeira** do destino.
+- **Clique no minimapa** para andar até lá; **roda do mouse** sobre ele dá zoom.
+- **Bússola:** a agulha aponta o norte; clicar nela vira a câmera para o norte.
+- **Orbe de corrida:** mostra a energia em % (a cor do número vai de verde a vermelho) e acende dourado quando a corrida está ligada. Clique para ligar ou desligar.
+- **Correr** anda 2 tiles por tick e gasta energia; andando ou parado ela volta (parado é mais rápido). Ao zerar, a corrida desliga sozinha e o chat avisa. Os números ficam em `data/world/run_energy.json`.
+- O personagem correndo desliza pelos dois tiles do caminho, sem cortar quinas de muro.
+- Save no schema v4 (energia e estado da corrida); saves antigos ganham backup e começam descansados.
+- Painel lateral passou para o canto inferior direito (layout clássico) e cabe em telas de 648 px de altura.
 
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 

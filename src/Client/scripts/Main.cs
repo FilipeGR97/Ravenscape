@@ -72,6 +72,10 @@ public partial class Main : Node3D
         _picker.HoverChanged += OnHoverChanged;
         _ui.InventorySlotClicked += OnInventorySlotClicked;
         _entities.ToolStrike += OnToolStrike;
+        _ui.Map.Bind(_entities, _camera, _marker);
+        _ui.Map.WalkRequested += OnMinimapWalk;
+        _ui.Map.RunToggleRequested += OnRunToggle;
+        _ui.Map.CompassClicked += _camera.FaceNorth;
 
         if (!TryLoadContent())
             return;
@@ -88,6 +92,9 @@ public partial class Main : Node3D
         _picker.HoverChanged -= OnHoverChanged;
         _ui.InventorySlotClicked -= OnInventorySlotClicked;
         _entities.ToolStrike -= OnToolStrike;
+        _ui.Map.WalkRequested -= OnMinimapWalk;
+        _ui.Map.RunToggleRequested -= OnRunToggle;
+        _ui.Map.CompassClicked -= _camera.FaceNorth;
     }
 
     private bool TryLoadContent()
@@ -149,6 +156,15 @@ public partial class Main : Node3D
         }
     }
 
+    private void OnMinimapWalk(TilePosition tile)
+    {
+        _stillTicks = 0;
+        _marker.ShowAt(tile);
+        _connection.Send(new MoveToCommand(tile));
+    }
+
+    private void OnRunToggle(bool running) => _connection.Send(new SetRunCommand(running));
+
     private void OnHoverChanged(TilePosition? tile) =>
         _ui.SetHoverText(tile is { } t && _content is not null ? WorldDescriptions.ActionText(_content, _objects, _openDoors, t) : null);
 
@@ -197,6 +213,9 @@ public partial class Main : Node3D
                 _playerState = player;
                 _ui.ShowPlayerState(player);
                 break;
+            case RunEnergyMessage run:
+                _ui.Map.ShowRunEnergy(run.Percent, run.Running);
+                break;
             case XpGainedMessage xp:
                 OnXpGained(xp);
                 break;
@@ -224,6 +243,7 @@ public partial class Main : Node3D
     private void OnGameLoaded(GameLoadedMessage loaded)
     {
         _playerEntityId = loaded.PlayerEntityId;
+        _ui.Map.SetPlayer(loaded.PlayerEntityId);
         if (_content is not null && loaded.MapId != _content.Map.Id)
             _hud.ShowError($"O mapa do cliente ({_content.Map.Id}) é diferente do mapa da simulação ({loaded.MapId}).");
         else

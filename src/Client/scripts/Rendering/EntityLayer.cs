@@ -13,6 +13,9 @@ public partial class EntityLayer : Node3D
 
     public bool TryGetView(int entityId, out EntityView view) => _views.TryGetValue(entityId, out view!);
 
+    /// <summary>Every entity on screen (the minimap draws them as dots).</summary>
+    public IEnumerable<EntityView> Views => _views.Values;
+
     public void Apply(IReadOnlyList<EntitySnapshot> entities)
     {
         var seen = new HashSet<int>();
@@ -28,7 +31,7 @@ public partial class EntityLayer : Node3D
                 _views[snapshot.EntityId] = view;
             }
 
-            view.MoveTo(snapshot.Position);
+            view.MoveTo(snapshot.Position, snapshot.RunVia);
             view.SetActivity(snapshot.Activity, snapshot.FacingTile);
         }
 

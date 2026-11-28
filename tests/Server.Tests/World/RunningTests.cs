@@ -29,6 +29,31 @@ public sealed class RunningTests
     }
 
     [Fact]
+    public void Running_TellsTheClientTheTileInBetween()
+    {
+        var simulation = Field();
+        simulation.Enqueue(new SetRunCommand(true));
+        simulation.Enqueue(new MoveToCommand(new(9, 1)));
+
+        var state = simulation.ProcessTick().OfType<WorldStateMessage>().Single();
+
+        var player = state.Entities.Single(e => e.EntityId == simulation.World.Player.Id);
+        Assert.Equal(new TilePosition(3, 1), player.Position);
+        Assert.Equal(new TilePosition(2, 1), player.RunVia);
+    }
+
+    [Fact]
+    public void Walking_HasNoTileInBetween()
+    {
+        var simulation = Field();
+        simulation.Enqueue(new MoveToCommand(new(9, 1)));
+
+        var state = simulation.ProcessTick().OfType<WorldStateMessage>().Single();
+
+        Assert.Null(state.Entities.Single(e => e.EntityId == simulation.World.Player.Id).RunVia);
+    }
+
+    [Fact]
     public void Running_OneTileLeft_TakesAndPaysOnlyThatTile()
     {
         var simulation = Field();

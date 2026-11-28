@@ -25,6 +25,12 @@ public sealed class WorldEntity
 
     public TilePosition Position { get; private set; }
 
+    /// <summary>
+    /// When the entity ran two tiles this tick, the tile between them. The client glides through it,
+    /// so a run around a wall corner is drawn along the real path instead of across the corner.
+    /// </summary>
+    public TilePosition? RunVia { get; set; }
+
     /// <summary>Door to toggle once the walk ends next to it.</summary>
     public TilePosition? PendingDoor { get; set; }
 

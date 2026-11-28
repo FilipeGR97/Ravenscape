@@ -138,15 +138,19 @@ focus_mode = 0
 text = "Salvar agora"
 
 [node name="HelpLabel" type="Label" parent="Hud"]
-anchors_preset = 2
+anchors_preset = 3
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -40.0
-offset_right = 900.0
-offset_bottom = -12.0
+offset_top = -52.0
+offset_right = -336.0
+offset_bottom = -8.0
 grow_vertical = 0
+autowrap_mode = 3
+vertical_alignment = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "Clique: andar, cortar, minerar, abrir porta    Shift+clique: examinar    Ctrl+clique no item: largar    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"
+theme_override_font_sizes/font_size = 13
+text = "Clique: andar, cortar, minerar, abrir porta    Shift+clique: examinar    Ctrl+clique no item: largar    Orbe de corrida: correr ou andar    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"
