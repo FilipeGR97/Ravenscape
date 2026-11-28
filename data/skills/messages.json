@@ -1,6 +1,7 @@
 {
-  // Mensagens do jogo (docs/catalogo/patch-2.md). Marcadores entre chaves são preenchidos pela simulação.
+  // Textos do jogo (docs/catalogo/patch-2.md). Marcadores entre chaves são preenchidos pelo jogo.
   "messages": {
+    // Coleta e fogueira (enviados pela simulação)
     "woodcutting_start": "Você começa a cortar a árvore.",
     "woodcutting_success": "Você consegue uma tora.",
     "woodcutting_depleted": "A árvore não aguenta mais cortes.",
@@ -12,6 +13,26 @@
     "level_up": "Parabéns! Você alcançou o nível {level} em {skill}.",
     "cannot_light_here": "Não dá para acender uma fogueira aqui.",
     "fire_start": "Você bate a pederneira perto da tora.",
-    "fire_lit": "O fogo pega."
+    "fire_lit": "O fogo pega.",
+
+    // Ações recusadas
+    "rejected_too_far": "Longe demais.",
+    "rejected_unreachable": "Não dá para chegar lá.",
+    "rejected_not_a_door": "Isso não é uma porta.",
+    "rejected_doorway_occupied": "Tem alguém na passagem.",
+    "rejected_nothing_to_gather": "Não há nada para coletar aí.",
+    "rejected_invalid_item": "Não dá para usar isso assim.",
+
+    // Ação sob o mouse
+    "action_walk": "Andar aqui",
+    "action_chop": "Cortar {target}",
+    "action_mine": "Minerar {target}",
+    "action_open_door": "Abrir porta",
+    "action_close_door": "Fechar porta",
+    "action_light": "Acender {item}",
+
+    // Fogueira (nome e Examinar)
+    "fire_name": "Fogueira",
+    "fire_examine": "Quente e acolhedora."
   }
 }

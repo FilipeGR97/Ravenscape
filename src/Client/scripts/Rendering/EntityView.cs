@@ -103,5 +103,76 @@ public partial class EntityView : Node3D
         float t = Mathf.Clamp(_elapsed / (float)TickRules.TickDuration.TotalSeconds, 0f, 1f);
         Position = _from.Lerp(_to, t);
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, 1f - Mathf.Exp(-TurnSharpness * step)), 0f);
+        AnimateWork(step);
     }
+
+    /// <summary>Raised at the bottom of each tool swing, so the scene can play the matching sound.</summary>
+    public event Action<EntityActivity>? ToolStrike;
+
+    public EntityActivity Activity { get; private set; }
+
+    public void SetActivity(EntityActivity activity, TilePosition? facing)
+    {
+        if (facing is { } target)
+        {
+            var direction = TileSpace.Center(target) - TileSpace.Center(Tile);
+            _targetYaw = Mathf.Atan2(direction.X, direction.Z);
+        }
+
+        if (activity == Activity)
+            return;
+        Activity = activity;
+        _swingTime = 0f;
+        _tool ??= CreateTool();
+        _tool.Visible = activity is EntityActivity.Woodcutting or EntityActivity.Mining;
+        _tool.RotationDegrees = Vector3.Zero;
+        Scale = Vector3.One;
+    }
+
+    private void AnimateWork(float step)
+    {
+        if (Activity == EntityActivity.Idle || _tool is null)
+            return;
+
+        float before = _swingTime;
+        _swingTime += step;
+        float phase = (_swingTime % SwingSeconds) / SwingSeconds;
+        if (Activity == EntityActivity.Firemaking)
+        {
+            // Crouch and blow on the tinder.
+            Scale = new Vector3(1f, 1f - (Mathf.Sin(phase * Mathf.Pi) * 0.08f), 1f);
+            return;
+        }
+
+        // Raise slowly, strike fast: reads as effort from far away.
+        float angle = phase < 0.7f ? Mathf.Lerp(0f, -120f, phase / 0.7f) : Mathf.Lerp(-120f, 10f, (phase - 0.7f) / 0.3f);
+        _tool.RotationDegrees = new Vector3(angle, 0f, 0f);
+        if (Mathf.FloorToInt(before / SwingSeconds) != Mathf.FloorToInt(_swingTime / SwingSeconds))
+            ToolStrike?.Invoke(Activity);
+    }
+
+    private Node3D CreateTool()
+    {
+        var pivot = new Node3D { Position = new Vector3(0.28f, BodyHeight * 0.62f, 0.1f) };
+        pivot.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.05f, 0.55f) },
+            Position = new Vector3(0f, 0f, 0.27f),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHandleColor },
+        });
+        pivot.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.18f, 0.08f) },
+            Position = new Vector3(0f, 0.06f, 0.52f),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHeadColor },
+        });
+        AddChild(pivot);
+        return pivot;
+    }
+
+    private const float SwingSeconds = 1.2f;
+    private static readonly Color ToolHandleColor = new(0.72f, 0.62f, 0.45f);
+    private static readonly Color ToolHeadColor = new(0.25f, 0.25f, 0.28f);
+    private Node3D? _tool;
+    private float _swingTime;
 }

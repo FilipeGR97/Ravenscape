@@ -5,45 +5,62 @@ using Ravenscape.Shared.World;
 namespace Ravenscape.Client.Interaction;
 
 /// <summary>
-/// Turns a left click into the tile under the mouse. Walks the camera ray down through
-/// the scene so clicking the side of a wall or door picks that tile, not the ground behind it.
-/// Only reports the tile; deciding what the click means is up to the caller and the simulation.
+/// Finds the tile under the mouse. Walks the camera ray down through the scene so clicking the
+/// side of a wall, the crown of a tree or a door picks that tile, not the ground behind it.
+/// Only reports tiles; what a click means is decided by the caller, and its outcome by the simulation.
 /// </summary>
 public partial class TileClickPicker : Node
 {
     private const int RaySamples = 96;
-    /// <summary>Must be at least the tallest thing on a tile (walls).</summary>
-    private const float TopOfWorld = WorldRenderer.WallHeight + 0.5f;
+
+    /// <summary>Must be at least the tallest thing on a tile (trees).</summary>
+    private const float TopOfWorld = 4f;
 
     private Camera3D? _camera;
-    private WorldRenderer? _world;
+    private CollisionMap? _collision;
+    private Func<TilePosition, float> _heightAt = _ => 0f;
+    private TilePosition? _hovered;
 
-    public event Action<TilePosition, TileKind>? TileClicked;
+    /// <summary>Left click on a tile. The flag is true when Shift is held (examine).</summary>
+    public event Action<TilePosition, bool>? TileClicked;
 
-    public void Configure(Camera3D camera, WorldRenderer world)
+    /// <summary>The tile under the mouse changed (null when off the map).</summary>
+    public event Action<TilePosition?>? HoverChanged;
+
+    public void Configure(Camera3D camera, CollisionMap collision, Func<TilePosition, float> heightAt)
     {
         _camera = camera;
-        _world = world;
+        _collision = collision;
+        _heightAt = heightAt;
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
-            return;
-        if (_camera is null || _world?.Collision is null)
-            return;
-
-        if (TryPick(click.Position, out var tile))
+        switch (@event)
         {
-            TileClicked?.Invoke(tile, _world.Collision.GetTile(tile));
-            GetViewport().SetInputAsHandled();
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click when TryPick(click.Position, out var tile):
+                TileClicked?.Invoke(tile, click.ShiftPressed);
+                GetViewport().SetInputAsHandled();
+                break;
+            case InputEventMouseMotion motion:
+                TilePosition? now = TryPick(motion.Position, out var hovered) ? hovered : null;
+                if (now != _hovered)
+                {
+                    _hovered = now;
+                    HoverChanged?.Invoke(now);
+                }
+
+                break;
         }
     }
 
     private bool TryPick(Vector2 screenPosition, out TilePosition tile)
     {
         tile = default;
-        var origin = _camera!.ProjectRayOrigin(screenPosition);
+        if (_camera is null || _collision is null)
+            return false;
+
+        var origin = _camera.ProjectRayOrigin(screenPosition);
         var direction = _camera.ProjectRayNormal(screenPosition);
         if (direction.Y >= -0.0001f)
             return false; // Looking at the sky.
@@ -54,14 +71,14 @@ public partial class TileClickPicker : Node
         {
             var point = origin + (direction * Mathf.Lerp(tTop, tGround, i / (float)RaySamples));
             var candidate = TileSpace.FromWorld(point);
-            if (point.Y <= _world!.TileHeight(candidate))
+            if (point.Y <= _heightAt(candidate))
             {
                 tile = candidate;
-                return _world.Collision!.Contains(tile);
+                return _collision.Contains(tile);
             }
         }
 
         tile = TileSpace.FromWorld(origin + (direction * tGround));
-        return _world!.Collision!.Contains(tile);
+        return _collision.Contains(tile);
     }
 }

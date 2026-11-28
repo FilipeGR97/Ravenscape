@@ -18,6 +18,26 @@ public static class GameTextKeys
 
     public static string GatherDepleted(string skillId) => $"{skillId}_depleted";
 
+    // Client-side texts: action under the mouse, fire, refusals.
+    public const string ActionWalk = "action_walk";
+    public const string ActionChop = "action_chop";
+    public const string ActionMine = "action_mine";
+    public const string ActionOpenDoor = "action_open_door";
+    public const string ActionCloseDoor = "action_close_door";
+    public const string ActionLight = "action_light";
+    public const string FireName = "fire_name";
+    public const string FireExamine = "fire_examine";
+
+    /// <summary>"rejected_too_far" for TooFar, and so on for every <see cref="Protocol.ActionRejection"/>.</summary>
+    public static string Rejected(Protocol.ActionRejection reason) =>
+        "rejected_" + string.Concat(reason.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? "_" + char.ToLowerInvariant(c) : char.ToLowerInvariant(c).ToString()));
+
     public static IReadOnlyList<string> Fixed { get; } =
-        new[] { LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart };
+        new[]
+        {
+            LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart,
+            ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, ActionLight, FireName, FireExamine,
+        }
+        .Concat(Enum.GetValues<Protocol.ActionRejection>().Select(Rejected))
+        .ToArray();
 }

@@ -124,6 +124,26 @@ public sealed class LocalGameConnectionTests : IDisposable
     }
 
     [Fact]
+    public async Task CuttingTreesInTheRealWorld_LogsAndXpSurviveAReconnect()
+    {
+        // End to end on the shipped data: a real pine from data/world/mundo.json, the real save file.
+        var pine = TestContent.World.Map.Objects.First(o => o.TypeId == "tree_pine").Position;
+        using (var first = Connect())
+        {
+            first.Send(new GatherCommand(pine));
+            await CollectUntilAsync(first, m => m is XpGainedMessage { SkillId: "woodcutting" });
+        }
+
+        using var second = Connect();
+        var messages = await CollectUntilAsync(second, m => m is PlayerStateMessage);
+
+        var state = messages.OfType<PlayerStateMessage>().First();
+        Assert.Contains(state.Inventory, s => s?.ItemId == "log_pine");
+        Assert.True(state.SkillXp["woodcutting"] >= 20);
+        Assert.Contains("tool_hatchet_field", state.Tools);
+    }
+
+    [Fact]
     public void Connect_Twice_Throws()
     {
         using var connection = Connect();
