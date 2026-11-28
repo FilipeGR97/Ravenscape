@@ -145,6 +145,14 @@ ravenscape/
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) (versão fixada em `global.json`)
 - [Godot 4.7.2 **.NET**](https://godotengine.org/download) (a versão com C#, não a padrão)
 
+### Jeito fácil (clique duplo na pasta `tools/`)
+
+| Arquivo | O que faz |
+|---|---|
+| `tools/testar.cmd` | Roda todos os testes e diz se passou |
+| `tools/jogar.cmd` | Compila e abre o jogo |
+| `tools/abrir-editor.cmd` | Abre o projeto no editor do Godot |
+
 ### Comandos (na raiz do repositório)
 
 ```bash
