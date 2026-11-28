@@ -10,6 +10,7 @@ public static class GameTextKeys
     public const string CannotLightHere = "cannot_light_here";
     public const string FireLit = "fire_lit";
     public const string FireStart = "fire_start";
+    public const string ItemDropped = "item_dropped";
 
     /// <summary>Per-skill gathering texts: "{skillId}_start", "{skillId}_success", "{skillId}_depleted".</summary>
     public static string GatherStart(string skillId) => $"{skillId}_start";
@@ -35,7 +36,7 @@ public static class GameTextKeys
     public static IReadOnlyList<string> Fixed { get; } =
         new[]
         {
-            LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart,
+            LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart, ItemDropped,
             ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, ActionLight, FireName, FireExamine,
         }
         .Concat(Enum.GetValues<Protocol.ActionRejection>().Select(Rejected))

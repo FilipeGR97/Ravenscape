@@ -182,11 +182,17 @@ public partial class Main : Node3D
         _ui.AddChatLine(text, ExamineColor);
     }
 
-    private void OnInventorySlotClicked(int slot, bool examine)
+    private void OnInventorySlotClicked(int slot, bool examine, bool drop)
     {
         if (_content is null || _playerState?.Inventory.ElementAtOrDefault(slot) is not { } stack
             || !_content.Items.TryGet(stack.ItemId, out var item))
             return;
+
+        if (drop)
+        {
+            _connection.Send(new DropItemCommand(slot));
+            return;
+        }
 
         // Logs light a fire; anything else (for now) just shows its description.
         if (!examine && _content.Fires.Contains(item.Id))

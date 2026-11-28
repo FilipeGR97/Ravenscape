@@ -146,4 +146,4 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "Clique: andar, cortar, minerar, abrir porta    Shift+clique: examinar    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"
+text = "Clique: andar, cortar, minerar, abrir porta    Shift+clique: examinar    Ctrl+clique no item: largar    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"

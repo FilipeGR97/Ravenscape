@@ -4,7 +4,7 @@ using Ravenscape.Shared.Items;
 
 namespace Ravenscape.Client.UI;
 
-/// <summary>28-slot grid (4 × 7) plus the tool bag. Clicking a slot asks to use the item; Shift+click examines it.</summary>
+/// <summary>28-slot grid (4 × 7) plus the tool bag. Click uses the item, Shift+click examines it, Ctrl+click drops it.</summary>
 public partial class InventoryPanel : VBoxContainer
 {
     private const int Columns = 4;
@@ -15,8 +15,8 @@ public partial class InventoryPanel : VBoxContainer
     private Catalog<ItemDefinition>? _items;
     private Label _toolsLabel = null!;
 
-    /// <summary>Slot index and whether Shift was held.</summary>
-    public event Action<int, bool>? SlotClicked;
+    /// <summary>Slot index plus whether Shift (examine) and Ctrl (drop) were held.</summary>
+    public event Action<int, bool, bool>? SlotClicked;
 
     public override void _Ready()
     {
@@ -36,7 +36,7 @@ public partial class InventoryPanel : VBoxContainer
                 ClipText = true,
             };
             button.AddThemeFontSizeOverride("font_size", 11);
-            button.Pressed += () => SlotClicked?.Invoke(slot, Input.IsKeyPressed(Key.Shift));
+            button.Pressed += () => SlotClicked?.Invoke(slot, Input.IsKeyPressed(Key.Shift), Input.IsKeyPressed(Key.Ctrl));
             grid.AddChild(button);
             _slots.Add(button);
             ShowEmpty(button);

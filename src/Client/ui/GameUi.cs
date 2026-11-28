@@ -19,7 +19,8 @@ public partial class GameUi : Control
     private FeedbackLayer _feedback = null!;
     private Label _hover = null!;
 
-    public event Action<int, bool>? InventorySlotClicked;
+    /// <summary>Slot, Shift held (examine), Ctrl held (drop).</summary>
+    public event Action<int, bool, bool>? InventorySlotClicked;
 
     public override void _Ready()
     {
@@ -50,7 +51,7 @@ public partial class GameUi : Control
         _skills = new SkillsPanel();
         tabs.AddChild(_inventory);
         tabs.AddChild(_skills);
-        _inventory.SlotClicked += (slot, shift) => InventorySlotClicked?.Invoke(slot, shift);
+        _inventory.SlotClicked += (slot, shift, ctrl) => InventorySlotClicked?.Invoke(slot, shift, ctrl);
 
         _hover = new Label { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         _hover.AddThemeColorOverride("font_color", UiStyle.Highlight);

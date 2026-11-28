@@ -14,6 +14,7 @@
     "cannot_light_here": "Não dá para acender uma fogueira aqui.",
     "fire_start": "Você bate a pederneira perto da tora.",
     "fire_lit": "O fogo pega.",
+    "item_dropped": "Você larga: {item}.",
 
     // Ações recusadas
     "rejected_too_far": "Longe demais.",
