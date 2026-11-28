@@ -28,3 +28,7 @@ desktop.ini
 docs/art/references/*.png
 docs/art/references/video/*.mp4
 docs/art/references/video/frames/
+
+# Modelos 3D de referencia baixados pelo dono: so uso interno, licenca nao verificada
+docs/art/references/modelos/*.zip
+docs/art/references/modelos/extraidos/

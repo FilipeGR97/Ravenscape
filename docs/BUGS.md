@@ -12,7 +12,7 @@ Prioridades e regras em `CLAUDE.md`, seção 9. Todo bug corrigido ganha teste d
 - **Largar um item faz ele sumir.** Itens no chão chegam junto com o loot (Patch 4). Até lá, Ctrl+clique destrói o item; use com cuidado.
 - **Minério ainda não tem uso** (forja no Patch 6) e **não há banco** (Patch 3). Por enquanto, largue o minério para continuar minerando.
 - **Arte, ícones e sons são provisórios:** formas simples seguindo os cartões de identidade, e sons gerados em código. A arte de verdade vem depois do portão de qualidade do Patch 2.5.
-- **Minimapa e orbes de vida/energia** (UI base do roadmap de arte) ficam para o Patch 4, quando existirem vida e energia.
+- **Orbes de vida e de ataque especial** entram no Patch 4, quando existirem vida e especial. O minimapa e o orbe de corrida entram no Patch 2.5.
 - **Árvores, rochas e fogueiras não são salvas:** ao abrir o jogo, todas estão disponíveis e as fogueiras somem.
 - **Personagens existentes não recebem ferramentas novas do kit inicial.** O kit só vai para personagem novo. Se um patch futuro colocar uma ferramenta nova no kit, entregar por migração do save.
 - **Som e animação do golpe têm ritmo próprio no cliente** (um golpe a cada 1,2 s), sem acompanhar as tentativas reais da simulação (a cada 4 ticks). Sincronizar quando houver animações de verdade.
