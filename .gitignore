@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Godot
+.godot/
+/src/Client/android/
+*.translation
+export_presets.cfg
+
+# Saves locais e bancos de teste
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,375 @@
+# PLANO DO PROJETO — MMORPG 3D medieval (estilo clássico, identidade própria)
+
+> Nome do jogo: **Ravenscape** (ver seção 2). Documento para ser colocado na raiz do repositório e lido pelo Claude Code.
+> A especificação longa original (85 itens) fica salva como `docs/spec-completo.md`. Este plano diz **o que fazer primeiro e em que ordem**. A spec completa é a referência de longo prazo.
+
+---
+
+## 0. NOTA DE DESIGN — Evoluir sem repetir o erro do EoC
+
+**Contexto.** No fim de 2012, o RuneScape trocou o combate clássico pelo *Evolution of Combat* (EoC), junto com mudanças de interface e do cliente. Parte da comunidade rejeitou, houve petições e protestos, muitos jogadores saíram, e o jogo antigo voltou como Old School RuneScape em 2013. O erro não foi mudar: foi **trocar o coração do jogo de uma vez, ignorando o feedback, sem opção de voltar**.
+
+**Objetivo do Ravenscape.** Manter a **essência** do combate e da progressão clássicos e **melhorar por cima**, nunca por substituição.
+
+### Instrução para o Claude (e para qualquer agente que trabalhe neste projeto)
+O Claude **deve trazer ideias novas e melhorias**, não apenas executar o que está escrito. Mas toda inovação segue estas regras:
+
+1. **Respeitar a arquitetura e os pilares** deste plano. Se uma ideia exige quebrar um pilar, ela não entra.
+2. **Aditiva, não substitutiva.** A inovação se soma ao núcleo (clique, ticks, habilidades sem classe, progressão lenta). Nunca troca o núcleo.
+3. **Proposta antes de código.** Ideia nova vira um arquivo curto em `docs/propostas/` com: problema que resolve, descrição, como respeita os pilares, riscos, como medir se funcionou e como desligar. **O dono do projeto aprova antes de implementar.**
+4. **Atrás de uma chave (feature flag).** Toda mudança de sistema central pode ser ligada e desligada por configuração, para testar e voltar atrás sem drama.
+5. **Testar com jogadores antes de oficializar.** Mudança de gameplay passa por teste fechado e feedback. Dados e opinião de quem joga pesam mais que a nossa convicção.
+6. **Nunca mudar o núcleo de uma vez.** Alterações grandes entram em etapas pequenas, com período de teste e opção de manter o comportamento anterior até estabilizar.
+7. **Ouvir a comunidade.** Feedback recorrente vira item de backlog com prioridade, não é ignorado.
+
+### Meta de retenção: jogar por horas sem enjoar
+O jogo precisa segurar o jogador por muito tempo **por boas razões**, não por grind vazio:
+
+- **Variedade dentro da sessão:** sempre existir uma alternativa a poucos minutos (trocar de habilidade, fazer uma quest, explorar, lutar).
+- **Metas em três escalas:** curta (próximo nível, próximo item), média (equipamento, nível 50, quest) e longa (nível 99, itens raros, domínio de um boss).
+- **Dificuldade de progressão real:** subir de nível exige esforço, e cada nível alto tem peso. O ritmo é lento, mas **sempre com sensação de avanço** (barra de XP clara, feedback a cada ação, desbloqueios frequentes).
+- **Desafio que exige habilidade do jogador**, não só tempo: bosses com mecânicas, quests com puzzles, PvP com risco, otimização de rotas e de produção.
+- **Recompensa por maestria:** perks e utilidades ao dominar uma habilidade (por exemplo, atalhos, ferramentas especiais, receitas), não apenas números maiores.
+- **Surpresa e descoberta:** áreas secretas, itens raros, eventos ocasionais, detalhes escondidos no mapa.
+- **Sem grind artificial.** Toda repetição precisa ter recompensa, variedade e objetivo intermediário.
+
+### Como o Claude deve propor inovações (exemplos de direção, não são ordens)
+- Pequenos sistemas que dão profundidade ao combate sem virar action RPG (leitura de padrões, preparação, posicionamento).
+- Sinergias entre habilidades (por exemplo, cozinha melhorar a regeneração em dungeons, forja melhorar a durabilidade).
+- Conteúdo que escale com a dedicação (desafios opcionais de alta dificuldade para quem já dominou o básico).
+- Qualidade de vida que **respeite** o valor da progressão (interface melhor, busca no banco, rotas de viagem desbloqueáveis por habilidade).
+
+> Regra de bolso: **se a ideia faria o jogador antigo dizer "isso ainda é o meu jogo, só que melhor", ela serve. Se faria dizer "mudaram tudo", ela precisa ser repensada.**
+
+---
+
+## 1. Visão em uma frase
+
+Um MMORPG 3D medieval, mundo aberto único e contínuo, **sem classes** (o personagem é definido pelas habilidades que treina), combate em ticks com camada dinâmica, economia dos jogadores, PvP em zona selvagem. Gráfico estilizado e bonito, que roda bem em PC modesto. Feito por uma pessoa, em patches pequenos e testados.
+
+### Regras de ouro
+1. **Poucos bugs vale mais que muitas features.** Bug aberto de prioridade alta bloqueia feature nova.
+2. **Código limpo e modular.** Nada de script gigante. Pastas por responsabilidade.
+3. **Servidor autoritativo.** O cliente só mostra e pede. O servidor decide.
+4. **Orientado a dados.** Itens, monstros, NPCs, quests e habilidades vivem em arquivos de dados, não no código.
+5. **Pequeno em escala, completo em sistemas.** Um pedaço pequeno do mundo, mas com a cadeia inteira funcionando.
+6. **Identidade própria.** Nenhum nome, mapa, item, música, arte ou lore do RuneScape. A inspiração é a filosofia, não o conteúdo.
+7. **Offline primeiro, online muito depois.** O jogo começa **single-player**: só o dono do projeto joga, com NPCs e **bots** (jogadores simulados). Ainda nem existe alpha. **Não implementar rede, login, contas nem servidor dedicado** até a fase online. Mesmo assim, **manter a separação de arquitetura**: o cliente conversa com a simulação do jogo por uma interface (por exemplo, `IGameConnection`), com implementação **local** agora e **de rede** no futuro. A simulação nunca depende da Godot. Assim o online entra depois sem reescrever o jogo.
+   - **Banco de dados:** não precisa de servidor de banco. Basta um arquivo local de save (SQLite), com transações para evitar corrupção e duplicação.
+   - **Bots:** servem para testar economia, trade, PvP e a sensação de mundo habitado, e também podem treinar habilidades e negociar para o mundo não parecer vazio.
+
+---
+
+## 2. Nome do jogo (terminando em "scape")
+
+Sugestões originais (verificar disponibilidade de domínio, marca e redes antes de decidir):
+
+| Nome | Tom |
+|---|---|
+| Aldenscape | clássico, nórdico-medieval |
+| Ravenscape | sombrio, corvos, floresta |
+| Eldrascape | fantasia antiga |
+| Emberscape | fogo, forja, aventura |
+| Valdscape | curto, forte |
+| Thornscape | natureza hostil, espinhos |
+| Ironscape | forja, guerra, mineração |
+| Oakenscape | floresta, vida simples |
+| Kindrascape | comunidade, clãs |
+
+**Decisão: Ravenscape** (escolhido pelo dono do projeto). Pendente: verificar disponibilidade de domínio, marca e redes sociais antes de divulgar. No código, o nome fica concentrado em **uma única constante/arquivo** para facilitar troca, caso a verificação aponte conflito.
+
+### Tom do mundo (decidido)
+
+O tom **muda conforme o lugar**, em vez de ser sombrio o jogo inteiro:
+
+| Tipo de área | Tom | Como aparece |
+|---|---|---|
+| Cidades, vilas, estradas, áreas de coleta | Vivo e acolhedor, aventura clássica | Cores quentes, luz clara, música calma, NPCs conversando, animais, fumaça de chaminé |
+| Florestas e regiões intermediárias | Misterioso, com tensão leve | Neblina, luz filtrada, sons de corvos e vento, caminhos mais estreitos |
+| **Terra selvagem (PvP)** | Sombrio e perigoso | Céu fechado, cores dessaturadas, música tensa, ossos, ruínas, corvos, sensação de risco |
+| **Cavernas, dungeons e covis de boss** | Muito sombrio | Pouca luz (tochas, magia), eco, gotejar, música pesada, ambientes opressivos |
+
+Isso reforça o contraste: voltar para a cidade dá sensação de alívio, e entrar na terra selvagem ou numa dungeon dá sensação de risco. O corvo (raven) é o símbolo recorrente do mundo: aparece na lore, em heráldica, em NPCs e como detalhe de ambiente, mais frequente nas áreas sombrias.
+
+---
+
+## 3. Decisões técnicas (já tomadas)
+
+| Área | Escolha | Motivo |
+|---|---|---|
+| Engine do cliente | **Godot 4** (renderer Forward+, com preset de qualidade baixa) | Grátis, leve, ótimo para low-poly estilizado, arquivos em texto (bom para o Claude Code editar) |
+| Linguagem | **C# (.NET 8) em tudo** | Uma linguagem só para cliente, servidor e regras. Permite testes automáticos fora da engine |
+| Servidor | **Autoritativo, .NET.** No início roda **embutido no próprio jogo** (modo offline). Vira processo separado só na fase online | Mantém a separação de responsabilidades sem exigir rede agora |
+| Código compartilhado | Biblioteca `Shared` (protocolo, fórmulas de combate, tabela de XP, modelos de dados) | Fonte única da verdade e fácil de testar |
+| Rede | **Adiada** para a fase online (depois do Patch 10). Candidatas: LiteNetLib ou WebSocket | Hoje o cliente fala com a simulação por uma interface local |
+| Salvamento | **SQLite** (um arquivo local de save) | Sem instalação, com transações. PostgreSQL só se/quando houver fase online |
+| Dados do jogo | **JSON** em `data/` lidos por cliente e servidor | Expandir sem reescrever código |
+| Pathfinding | **A\* em grade de tiles**, escrito por nós, igual no servidor e no cliente | Determinístico. NavMesh da Godot **não** serve para validar no servidor |
+| Plataforma | **PC primeiro** (Windows). Navegador fica para depois, se der | Simplifica tudo no começo |
+
+> Observação: a spec original sugeria GDScript. Trocamos por C# para compartilhar as regras com o servidor e poder testar sem abrir a engine. Isso reduz bugs.
+
+---
+
+## 4. Estrutura de pastas
+
+```
+nome-do-jogo/
+├── CLAUDE.md                  # regras para o Claude Code (seção 12)
+├── README.md
+├── docs/
+│   ├── spec-completo.md       # spec longa original
+│   ├── PLANO_DO_PROJETO.md    # este arquivo
+│   ├── CHANGELOG.md           # patch notes
+│   ├── BUGS.md                # lista de bugs com prioridade
+│   ├── decisoes/              # ADRs: uma decisão técnica por arquivo
+│   └── propostas/             # ideias novas (inovações) aguardando aprovação
+├── data/                      # dados do jogo (JSON)
+│   ├── items/
+│   ├── monsters/
+│   ├── npcs/
+│   ├── skills/
+│   ├── quests/
+│   ├── loot_tables/
+│   └── world/                 # manifestos de regiões, spawns, objetos
+├── src/
+│   ├── Shared/                # protocolo, regras, fórmulas, modelos
+│   ├── Server/
+│   │   ├── Core/              # loop de ticks, sessões, rede
+│   │   ├── World/             # mapa, tiles, chunks, pathfinding
+│   │   ├── Players/
+│   │   ├── Skills/
+│   │   ├── Inventory/
+│   │   ├── Combat/
+│   │   ├── Npcs/
+│   │   ├── Quests/
+│   │   ├── Economy/           # trade, lojas, banco, logs
+│   │   └── Persistence/       # banco, migrations, save
+│   └── Client/                # projeto Godot
+│       ├── scenes/
+│       ├── scripts/           # Networking, Camera, UI, Audio, Rendering
+│       ├── assets/            # modelos, texturas, sons, música
+│       └── ui/
+├── tests/
+│   ├── Shared.Tests/
+│   ├── Server.Tests/
+│   └── Integration.Tests/
+└── tools/                     # scripts: validar dados, gerar mapa, build
+```
+
+Regras: um sistema por pasta; nenhum arquivo passa de ~300 linhas sem motivo; um módulo não conhece o interior do outro, só sua interface.
+
+---
+
+## 5. Mundo e mapa
+
+- **Um único mundo contínuo.** Sem telas de loading entre regiões.
+- Coordenadas **globais em tiles** (1 tile ≈ 1 metro de lógica). O mundo é dividido em **chunks de 64x64 tiles**.
+- Cada chunk tem: altura/terreno, mapa de **colisão** (andável/bloqueado/porta/escada), objetos, spawns.
+- O mapa de colisão é **gerado a partir do mundo** por uma ferramenta em `tools/` e usado pelo servidor. Cliente e servidor leem o mesmo arquivo.
+- **Região 1 (primeira versão): cerca de 256x256 tiles (4x4 chunks).** O formato já nasce preparado para crescer: novas regiões entram como novos chunks e um manifesto, sem mexer nas antigas.
+- Layout da Região 1:
+  - Centro: cidade inicial (banco, loja, taverna, ferreiro, 4–6 NPCs).
+  - Norte: floresta (corte de árvores).
+  - Leste: área de mineração.
+  - Sul: rio e pesca.
+  - Oeste: monstros de nível baixo.
+  - Mais distante: entrada de uma pequena dungeon.
+  - Uma **zona selvagem de PvP** pequena, bem marcada, chega só na Fase 9.
+- Terreno: usar um plugin de terreno para Godot (ex.: Terrain3D) ou malha por heightmap. Decidir na Fase 1.
+
+---
+
+## 6. Câmera e movimento
+
+- Câmera orbital em terceira pessoa, elevada, em volta do personagem.
+- **Girar** com as teclas (setas e/ou A/D) e com botão do meio do mouse. **Zoom** com a roda. Inclinação limitada para nunca parecer ação moderna.
+- **Movimento principal: clicar no chão** e o servidor valida o caminho (A\* em tiles). **WASD** opcional como alternativa.
+- Correr/andar com gasto de energia (opcional, entra mais tarde).
+- Cliente faz **interpolação** do movimento entre ticks para parecer suave.
+
+---
+
+## 7. Loop do servidor (tick)
+
+- **Tick de 600 ms** (como o RuneScape clássico). Tudo que é lógica acontece por tick: movimento, ataques, coleta, regeneração, respawn.
+- Ordem fixa de processamento por tick (documentar e testar): entradas → movimento → NPCs → combate → habilidades → saves pendentes → envio de estado.
+- Cliente pode mostrar animações mais fluidas que o tick, mas o resultado vem sempre do servidor.
+
+---
+
+## 8. Combate (base + camada dinâmica)
+
+O combate base é por ticks, com clique para atacar, como no RS clássico. Para ficar **dinâmico** sem virar action RPG, a camada dinâmica fica em 5 pontos:
+
+1. **Triângulo de estilos:** corpo a corpo, distância e magia, cada um forte contra um e fraco contra outro. Trocar equipamento no meio da luta é uma decisão tática.
+2. **Velocidade da arma em ticks:** armas rápidas dão menos dano por golpe e mais frequência. Armas lentas, o contrário.
+3. **Ataque especial com barra de energia:** cada arma de tier alto tem um especial que carrega com o tempo/golpes.
+4. **Posicionamento:** arqueiros e magos precisam de linha de visão e distância. Fugir, kitar e usar obstáculos importa.
+5. **Bosses com mecânicas visíveis:** ataques anunciados no chão (tiles marcados), fases e padrões. O jogador sai do tile ou troca de proteção. Boss nunca é só uma barra de vida.
+
+Cálculos:
+- Teste de acerto (precisão x defesa) e dano máximo por estilo, com fórmulas em `Shared/Combat`, **100% cobertas por testes**.
+- Hit splats (números sobre a cabeça): dano, cura, bloqueio (0), efeito, com cores distintas.
+- Comida cura vida. Comer tem custo em tempo (ticks).
+- Morte: respawn, e perda parcial de itens conforme a zona (regra clara por zona, ver Fase 4).
+
+Habilidades de combate: Ataque, Força, Defesa, Vida, Distância, Magia.
+
+---
+
+## 9. Habilidades, XP e progressão
+
+- **Sem classe.** Nível 1–99 por habilidade, curva de XP exponencial (definida em `Shared`, uma tabela só).
+- A identidade do personagem vem do que ele treina. Trocar de estilo é só trocar equipamento e treinar outra habilidade.
+- **Habilidades da primeira versão (mínimo 5, ideal 8):** Corte de árvores, Mineração, Pesca, Cozinha, Forja (fundição + forja), Ataque/Força/Defesa/Vida, Distância. Magia entra na Fase 5.
+- Mostrar sempre: nível, XP atual, XP para o próximo, progresso.
+- Progressão lenta e com significado. Nada de subir 20 níveis em minutos.
+
+---
+
+## 10. Itens, inventário, banco, economia
+
+- **Inventário** de 28 slots (valor ajustável em dados). Itens empilháveis ocupam 1 slot.
+- **Equipamento:** cabeça, corpo, pernas, mãos, pés, arma, escudo/secundária, capa, anel, colar, munição.
+- **Banco:** armazenamento persistente com busca e depósito/retirada em quantidade.
+- **Itens orientados a dados** (id, nome, descrição, valor, empilhável, slot, atributos, requisitos).
+- **Tiers com identidade**, não só números maiores. Poucos itens bons valem mais que centenas de variações.
+- **Economia:** trade direto com **dupla confirmação**, lojas de NPC com estoque limitado, e **ralos de moeda** (taxas, reparos, viagens, produção). Todo movimento de item/dinheiro vai para **log**.
+- Mercado/leilão fica para depois da versão 1.0.
+
+---
+
+## 11. Gráficos e performance
+
+Alvo: **estilizado, legível e leve.**
+
+- Visual: low-poly estilizado com cores fortes, silhuetas claras, materiais simples, texturas pintadas à mão ou gradientes.
+- Iluminação: uma luz direcional com sombras em cascata, luz ambiente, ciclo dia/noite, névoa para dar profundidade ao horizonte, SSAO leve, água com shader simples, partículas moderadas.
+- Performance: **MultiMesh/instancing** para árvores, pedras e grama; **LOD**; culling; pool de objetos; carregar/descarregar chunks.
+- **Meta:** 60 FPS em PC modesto (GPU de entrada, ex.: GTX 1650 ou integrada recente) com preset Médio. Presets Baixo / Médio / Alto.
+- **Atmosfera por região:** cada região tem um perfil de iluminação, névoa, cor e música (arquivo de dados), aplicado ao entrar. Cidades claras e quentes; terra selvagem e dungeons escuras e dessaturadas, mas **sempre legíveis** (o jogador nunca pode ficar sem enxergar o suficiente para jogar).
+- Qualquer objeto interativo precisa ser reconhecido de longe (árvore, minério, banco, NPC, porta, fogueira).
+- Assets: começar com pacotes **de licença livre ou comprados com licença comercial** (registrar a licença de cada um em `docs/licencas.md`). Nada de ripar assets de outros jogos.
+
+---
+
+## 12. Como trabalhar com o Claude Code
+
+### Arquivo `CLAUDE.md` (colocar na raiz)
+Conteúdo mínimo:
+- Contexto do projeto (resumo da seção 1) e stack (seção 3).
+- Regras: código limpo e modular, um sistema por pasta, arquivos pequenos, **nunca** lógica de jogo no cliente.
+- **Todo sistema novo vem com testes.** Nada é considerado pronto sem teste passando.
+- Antes de codar: ler este plano e o patch atual. Depois de codar: atualizar `CHANGELOG.md` e `BUGS.md`.
+- Dados do jogo sempre em `data/`, nunca hardcoded.
+- Comandos oficiais de build, teste e execução (preencher na Fase 0).
+- Proibido copiar nomes/assets do RuneScape.
+
+### Subagentes sugeridos (um papel cada)
+- **revisor:** lê o diff, procura bugs, brechas de segurança e quebra de arquitetura.
+- **qa:** escreve e roda testes, tenta quebrar o sistema novo (duplicar item, flood de pacotes, desconexão no meio do trade).
+- **balanceador:** confere XP, drops, preços e valores de combate contra a economia.
+- **conteudo:** escreve falas de NPC, descrições de "Examinar", quests (em português; textos em arquivos de dados).
+
+### Fluxo por patch
+1. Uma branch por patch (`patch/p2-habilidades`).
+2. Plano curto antes do código. Implementar em passos pequenos. Commits pequenos.
+3. Testes automáticos + teste manual do dono do projeto.
+4. Revisão pelo subagente revisor.
+5. Atualizar CHANGELOG e BUGS. Só então fazer merge.
+
+---
+
+## 13. Política de bugs
+
+| Prioridade | Exemplo | Regra |
+|---|---|---|
+| **P0** | Perda/duplicação de item ou dinheiro, crash do servidor, save corrompido | Para tudo. Corrigir antes de qualquer outra coisa |
+| **P1** | Sistema principal quebrado (combate, banco, trade) | Bloqueia feature nova |
+| **P2** | Bug visível mas contornável | Corrigir no próprio patch ou no seguinte |
+| **P3** | Detalhe visual, texto | Fila de polimento |
+
+- Todo bug corrigido ganha um **teste de regressão**.
+- Operações de inventário, banco, trade e loot rodam em **transações**. Proteção contra duplicação desde o início.
+- Logs de economia, trade e combate desde a Fase 3.
+- Saves automáticos periódicos + save ao desconectar. Falha de save nunca perde progresso silenciosamente.
+
+---
+
+## 14. Roadmap de patches
+
+Cada patch termina com algo **jogável e testável**. Não pular etapas.
+
+### Patch 0 — Fundação
+Repositório, estrutura de pastas, `CLAUDE.md`, testes automáticos, projeto Godot vazio ligado à simulação do jogo **embutida** (interface `IGameConnection` com implementação local), loop de ticks de 600 ms, save mínimo em SQLite. **Sem rede.**
+**Pronto quando:** o cliente abre, a simulação roda os ticks, salva e carrega um arquivo, e os testes rodam com um comando.
+
+### Patch 1 — Mundo e movimento
+Terreno de teste, câmera orbital (girar, zoom), clique para andar, A\* em tiles, colisão, bloqueios, portas. O jogador e alguns NPCs/bots andam no mesmo mapa.
+**Pronto quando:** jogador e bots andam sem atravessar paredes e a posição é validada pela simulação do servidor.
+
+### Patch 2 — Habilidades e coleta
+Sistema de habilidades e XP, tabela de níveis, inventário, interface (inventário, habilidades), **Corte de árvores e Mineração** com respawn. Feedback completo (animação, som, XP, item).
+**Pronto quando:** cortar e minerar funciona de ponta a ponta com XP e níveis corretos.
+
+### Patch 3 — Itens, banco, loja, persistência
+Itens em dados, equipamento, banco, loja de NPC, **save em SQLite**, logs de economia.
+**Pronto quando:** sair do jogo e voltar mantém tudo, sem duplicação.
+
+### Patch 4 — Combate base
+Monstro simples, ataque por tick, vida, hit splats, comida, loot com tabela de drop, **morte e respawn**.
+**Pronto quando:** dá para lutar, morrer, voltar e pegar o loot, tudo validado no servidor.
+
+### Patch 5 — Distância, magia e combate dinâmico
+Arco/munição, feitiços básicos, triângulo de estilos, ataque especial, troca de equipamento em luta.
+**Pronto quando:** os três estilos funcionam e o balanceamento básico está testado.
+
+### Patch 6 — Produção
+Pesca, cozinha, fundição e forja, cadeia completa minério → barra → equipamento e peixe → comida.
+**Pronto quando:** dá para progredir só produzindo e vendendo.
+
+### Patch 7 — NPCs, diálogos e primeira quest
+NPCs com rotina, diálogo ramificado, "Examinar", registro de quests, uma quest com história e recompensa real.
+**Pronto quando:** a quest pode ser concluída e desbloqueia algo no mundo.
+
+### Patch 8 — Dungeon e boss
+Pequena dungeon com chaves, atalhos e um boss com mecânicas de tiles.
+**Pronto quando:** o boss é vencível com preparo e não é só uma barra de vida.
+
+### Patch 9 — Bots, trade e PvP (offline)
+Bots que treinam, trocam e lutam; **trade com dupla confirmação** (contra bots), zona selvagem de PvP contra bots com regras de perda de itens, chat local.
+**Pronto quando:** o trade com um bot é seguro e sem duplicação, e o PvP só ocorre na zona marcada.
+
+### Patch 10 — Polimento e teste fechado
+Áudio, música, partículas, dia/noite, ajustes de UI, otimização, correção de bugs acumulados, build para amigos testarem.
+**Pronto quando:** o dono do projeto joga por horas seguidas sem P0/P1. Se quiser, amigos testam a versão offline.
+
+### Fase Online (muito depois, só após o Patch 10)
+Servidor dedicado, rede, contas e login, PostgreSQL, anti-cheat, chat e trade entre jogadores reais, PvP real. O trabalho aqui é trocar a implementação local de `IGameConnection` por uma de rede, sem reescrever a simulação.
+
+### Depois da versão 1.0 (backlog)
+Novas regiões, mais habilidades (Agricultura, Alquimia, Agilidade, Roubo), clãs, mercado/leilão, casas, conquistas, títulos, eventos mundiais, clima, versão para navegador.
+
+---
+
+## 15. Fora do escopo agora (para não se perder)
+
+Multiplayer online, contas e login, casas, clãs, leilão, conquistas, títulos, cosméticos, clima, eventos de mundo, agricultura offline, navegador. Estão na spec completa e voltam depois do Patch 10.
+
+---
+
+## 16. Primeiro prompt sugerido para o Claude Code
+
+> Leia `docs/PLANO_DO_PROJETO.md` e `docs/spec-completo.md`. Execute o **Patch 0 — Fundação**: crie a estrutura de pastas da seção 4, o `CLAUDE.md` seguindo a seção 12, a solution .NET com os projetos `Shared`, `Server` e os testes, o projeto Godot em `src/Client` e o loop de ticks de 600 ms na simulação, **embutida no jogo** (sem rede), com a interface `IGameConnection` e um save mínimo em SQLite. **Não implemente rede, login nem PostgreSQL.** Trabalhe em passos pequenos, rode os testes a cada passo e atualize `CHANGELOG.md` no final. Não implemente nada além do Patch 0.
+
+---
+
+## 17. Decisões ainda abertas (o dono do projeto decide)
+
+1. ~~Nome do jogo~~ **Ravenscape** (falta só verificar disponibilidade).
+2. ~~Tom do mundo~~ **decidido**: varia por região (seção 2). Falta definir a lore básica (origem do corvo, história do reino).
+3. Biblioteca de rede (adiada para a fase online).
+4. Plugin de terreno (decidido no Patch 1).
+5. Fonte dos assets 3D (pacotes prontos, criação própria ou mistura).
+6. Regras exatas de perda de itens na morte e no PvP (Patch 4 e 9).
