@@ -1,6 +1,7 @@
 using Ravenscape.Server.Core;
 using Ravenscape.Server.World;
 using Ravenscape.Shared.Gathering;
+using Ravenscape.Shared.Items;
 using Ravenscape.Shared.Protocol.Messages;
 using Ravenscape.Shared.Text;
 using Ravenscape.Shared.World;
@@ -8,8 +9,8 @@ using Ravenscape.Shared.World;
 namespace Ravenscape.Server.Skills;
 
 /// <summary>
-/// Skills phase: lighting campfires. After each fire the player steps aside and, if more logs
-/// of the same kind remain, lights the next one by themselves (one click, keeps going).
+/// Skills phase: lighting a campfire. One click lights one fire (owner's decision: an action ends
+/// when its resource is used up); the player then steps off the fire and waits for the next click.
 /// </summary>
 public sealed class FiremakingSystem : ITickSystem
 {
@@ -43,16 +44,25 @@ public sealed class FiremakingSystem : ITickSystem
             return;
         }
 
+        // Re-checked every attempt: the speed comes from the firestarter, like every other tool.
+        var firestarter = character.Tools.BestUsable(
+            world.Content.Items, ToolKind.Firestarter, character.Skills.LevelOf(GatheringRules.FiremakingSkillId));
+        if (firestarter?.Tool is not { } tool)
+        {
+            character.Action = null;
+            return;
+        }
+
         if (action.NextAttemptTick is null)
         {
             context.Emit(GameTextMessage.Of(GameTextKeys.FireStart));
-            action.NextAttemptTick = context.Tick + fire.AttemptTicks;
+            action.NextAttemptTick = context.Tick + tool.AttemptTicks;
             return;
         }
 
         if (context.Tick < action.NextAttemptTick)
             return;
-        action.NextAttemptTick = context.Tick + fire.AttemptTicks;
+        action.NextAttemptTick = context.Tick + tool.AttemptTicks;
 
         int level = character.Skills.LevelOf(GatheringRules.FiremakingSkillId);
         if ((decimal)_random.NextDouble() >= fire.Success.Evaluate(level, fire.Level))
@@ -78,15 +88,14 @@ public sealed class FiremakingSystem : ITickSystem
         context.Emit(GameTextMessage.Of(GameTextKeys.FireLit));
         SkillRewards.Grant(context, character, GatheringRules.FiremakingSkillId, fire.Xp);
 
-        // The fire now blocks this tile, so the player steps off it.
-        var free = StepAside.Select(player.Position.Step).Where(world.Collision.IsWalkable).Cast<TilePosition?>().FirstOrDefault();
+        // The fire now blocks this tile, so the player steps off it. Prefer a tile where another
+        // fire can be lit (never an open doorway), so the next click works right away.
+        var walkable = StepAside.Select(player.Position.Step).Where(world.Collision.IsWalkable).ToList();
+        var free = walkable.Where(tile => FiremakingCommands.CanLightAt(world, tile)).Concat(walkable)
+            .Cast<TilePosition?>().FirstOrDefault();
         if (free is { } step)
             player.SetPath(new[] { step });
 
-        bool moreLogs = character.Inventory.FindSlot(action.LogItemId) >= 0;
-        if (moreLogs && free is not null)
-            action.NextAttemptTick = null;
-        else
-            character.Action = null;
+        character.Action = null;
     }
 }

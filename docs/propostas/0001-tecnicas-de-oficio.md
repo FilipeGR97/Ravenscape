@@ -1,7 +1,7 @@
 # Proposta 0001 — Técnicas de Ofício (um único modo de coleta, com poderes por nível)
 
 - **Status:** ❌ **recusada pelo dono do projeto em 2026-11-28.**
-  > Decisão: habilidades que não são de combate são **point-and-click puro**. Um clique e o personagem trabalha sozinho; quando o recurso esgota, **continua sozinho** no próximo recurso igual por perto. **Botões e poderes ficam só no combate** (magias e ataques especiais liberados por nível). A ideia de barra de 9 atalhos e de técnicas por nível migra para o combate (Patches 4 e 5).
+  > Decisão: habilidades que não são de combate são **point-and-click puro**. Um clique e o personagem trabalha sozinho até o recurso acabar; então para, e o próximo recurso exige novo clique. **Botões e poderes ficam só no combate** (magias e ataques especiais liberados por nível). A ideia de barra de 9 atalhos e de técnicas por nível migra para o combate (Patches 4 e 5).
 - **Data:** 2026-11-28
 - **Patch:** 2 (Lenharia, Mineração e fogueira); depois se estende a Pesca, Cozinha, Forja e Sobrevivência
 - **Chave:** `gatheringTechniques` em `data/config/features.json` (ligada por padrão)

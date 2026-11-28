@@ -62,6 +62,7 @@ public partial class Main : Node3D
 
         _connection.MessageReceived += OnMessageReceived;
         _connection.ConnectionFailed += _hud.ShowError;
+        _connection.SaveFailedOnExit += OnSaveFailedOnExit;
         _hud.SaveRequested += OnSaveRequested;
         _picker.TileClicked += OnTileClicked;
         _picker.HoverChanged += OnHoverChanged;
@@ -77,6 +78,7 @@ public partial class Main : Node3D
     {
         _connection.MessageReceived -= OnMessageReceived;
         _connection.ConnectionFailed -= _hud.ShowError;
+        _connection.SaveFailedOnExit -= OnSaveFailedOnExit;
         _hud.SaveRequested -= OnSaveRequested;
         _picker.TileClicked -= OnTileClicked;
         _picker.HoverChanged -= OnHoverChanged;
@@ -109,6 +111,8 @@ public partial class Main : Node3D
         _content!.Texts.Format(key, args.ToDictionary(a => a.Name, a => a.Value));
 
     private void OnSaveRequested() => _connection.Send(new RequestSaveCommand());
+
+    private void OnSaveFailedOnExit(string error) => _ui.AskToQuitWithoutSaving(error, _connection.Quit);
 
     private void OnTileClicked(TilePosition tile, bool examine)
     {
@@ -149,7 +153,8 @@ public partial class Main : Node3D
         {
             if (obj.Kind == WorldObjectKind.Fire)
                 return Text(GameTextKeys.FireName);
-            var node = _content.ResourceNodes.Get(obj.TypeId);
+            if (!_content.ResourceNodes.TryGet(obj.TypeId, out var node))
+                return null;
             if (obj.Depleted)
                 return node.DepletedName;
             return Text(node.Tool == ToolKind.Hatchet ? GameTextKeys.ActionChop : GameTextKeys.ActionMine, ("target", node.Name));
@@ -173,10 +178,13 @@ public partial class Main : Node3D
         {
             text = Text(GameTextKeys.FireExamine);
         }
+        else if (_content.ResourceNodes.TryGet(obj.TypeId, out var node))
+        {
+            text = obj.Depleted ? node.DepletedExamine : node.Examine;
+        }
         else
         {
-            var node = _content.ResourceNodes.Get(obj.TypeId);
-            text = obj.Depleted ? node.DepletedExamine : node.Examine;
+            return;
         }
 
         _ui.AddChatLine(text, ExamineColor);
@@ -267,6 +275,8 @@ public partial class Main : Node3D
         _objects.Apply(state.Objects);
         _openDoors = state.OpenDoors.ToHashSet();
         _world.SetOpenDoors(state.OpenDoors);
+        if (_picker.Hovered is { } hovered)
+            _ui.RefreshHoverText(ActionTextFor(hovered)); // A tree may have become a stump under a still mouse.
         _hud.ShowTick(state.WorldTick);
 
         if (_playerEntityId is not int playerId || !_entities.TryGetView(playerId, out var player))

@@ -1,6 +1,7 @@
 using Godot;
 using Ravenscape.Shared.Data;
 using Ravenscape.Shared.Protocol.Messages;
+using Ravenscape.Shared.Text;
 
 namespace Ravenscape.Client.UI;
 
@@ -18,6 +19,7 @@ public partial class GameUi : Control
     private ChatBox _chat = null!;
     private FeedbackLayer _feedback = null!;
     private Label _hover = null!;
+    private GameTextCatalog? _texts;
 
     /// <summary>Slot, Shift held (examine), Ctrl held (drop).</summary>
     public event Action<int, bool, bool>? InventorySlotClicked;
@@ -43,6 +45,8 @@ public partial class GameUi : Control
             OffsetBottom = 470f,
         };
         side.AddThemeStyleboxOverride("panel", UiStyle.Panel());
+        // The world does not get mouse motion while the pointer is over the panel, so clear its action text here.
+        side.MouseEntered += () => SetHoverText(null);
         AddChild(side);
 
         var tabs = new TabContainer();
@@ -62,8 +66,9 @@ public partial class GameUi : Control
 
     public void Configure(GameContent content)
     {
-        _inventory.Configure(content.Items);
-        _skills.Configure(content.Skills, content.Combat.CombatLevel);
+        _texts = content.Texts;
+        _inventory.Configure(content.Items, content.Texts);
+        _skills.Configure(content.Skills, content.Combat.CombatLevel, content.Texts);
     }
 
     public void ShowPlayerState(PlayerStateMessage state)
@@ -77,8 +82,14 @@ public partial class GameUi : Control
     public void ShowXpGain(string skillName, int amount, int? newLevel)
     {
         _feedback.ShowXpDrop(skillName, amount);
-        if (newLevel is int level)
-            _feedback.ShowLevelUp(skillName, level);
+        if (newLevel is int level && _texts is not null)
+        {
+            _feedback.ShowLevelUp(_texts.Format(GameTextKeys.LevelBanner, new Dictionary<string, string>
+            {
+                ["level"] = level.ToString(),
+                ["skill"] = skillName,
+            }));
+        }
     }
 
     /// <summary>Action text that follows the mouse, e.g. "Cortar Pinheiro". Null hides it.</summary>
@@ -86,6 +97,35 @@ public partial class GameUi : Control
     {
         _hover.Visible = text is not null;
         _hover.Text = text ?? string.Empty;
+    }
+
+    /// <summary>Asks before closing with an unsaved game. <paramref name="onConfirm"/> runs if the player closes anyway.</summary>
+    public void AskToQuitWithoutSaving(string error, Action onConfirm)
+    {
+        if (_texts is null)
+        {
+            onConfirm();
+            return;
+        }
+
+        var dialog = new ConfirmationDialog
+        {
+            Title = _texts.Format(GameTextKeys.SaveFailedTitle),
+            DialogText = _texts.Format(GameTextKeys.SaveFailedOnExit, new Dictionary<string, string> { ["error"] = error }),
+            DialogAutowrap = true,
+            MinSize = new Vector2I(460, 160),
+        };
+        dialog.Confirmed += onConfirm;
+        dialog.Canceled += dialog.QueueFree;
+        AddChild(dialog);
+        dialog.PopupCentered();
+    }
+
+    /// <summary>Updates the text in place (e.g. a tree turned into a stump) without showing it if it was hidden.</summary>
+    public void RefreshHoverText(string? text)
+    {
+        if (_hover.Visible)
+            SetHoverText(text);
     }
 
     public override void _Process(double delta)

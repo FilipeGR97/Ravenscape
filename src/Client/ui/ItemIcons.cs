@@ -22,13 +22,4 @@ public static class ItemIcons
     private static readonly Color Fallback = new(0.4f, 0.4f, 0.45f);
 
     public static Color ColorOf(string itemId) => IdentityColors.GetValueOrDefault(itemId, Fallback);
-
-    /// <summary>Short label shown on the tile, e.g. "Pinheiro" for "Tora de pinheiro".</summary>
-    public static string ShortName(ItemDefinition item) =>
-        item.Category == ItemCategory.Log && item.Name.StartsWith("Tora de ", StringComparison.Ordinal)
-            ? Capitalize(item.Name["Tora de ".Length..])
-            : item.Name;
-
-    private static string Capitalize(string text) =>
-        text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

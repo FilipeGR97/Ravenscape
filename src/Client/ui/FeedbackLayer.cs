@@ -39,9 +39,10 @@ public partial class FeedbackLayer : Control
         }));
     }
 
-    public void ShowLevelUp(string skillName, int level)
+    /// <param name="text">Already formatted from data/ (e.g. "Nível 5 em Lenharia!").</param>
+    public void ShowLevelUp(string text)
     {
-        var label = MakeLabel($"Nível {level} em {skillName}!", 34, UiStyle.Highlight);
+        var label = MakeLabel(text, 34, UiStyle.Highlight);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.Size = new Vector2(Size.X, 50f);
         label.Position = new Vector2(0f, Size.Y * 0.2f);

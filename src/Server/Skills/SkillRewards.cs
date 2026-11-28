@@ -10,9 +10,14 @@ public static class SkillRewards
 {
     public static void Grant(TickContext context, PlayerCharacter character, string skillId, int xp)
     {
+        long before = character.Skills.XpOf(skillId);
         int? newLevel = character.Skills.AddXp(skillId, xp);
+        int gained = (int)(character.Skills.XpOf(skillId) - before); // Less than xp at the XP cap.
+        if (gained == 0)
+            return;
+
         character.MarkChanged();
-        context.Emit(new XpGainedMessage(skillId, xp, newLevel));
+        context.Emit(new XpGainedMessage(skillId, gained, newLevel));
 
         if (newLevel is int level)
         {

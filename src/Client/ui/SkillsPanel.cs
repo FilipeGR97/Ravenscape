@@ -2,11 +2,12 @@ using System.Globalization;
 using Godot;
 using Ravenscape.Shared.Combat;
 using Ravenscape.Shared.Skills;
+using Ravenscape.Shared.Text;
 
 namespace Ravenscape.Client.UI;
 
 /// <summary>
-/// Skills in a 3-column grid (icon placeholder + level), grouped as in the catalog. Hovering shows
+/// Skills in a 3-column grid (name + level), grouped as in the catalog. Hovering shows
 /// current XP and what is left for the next level. Footer: Total Level and Combat Level.
 /// </summary>
 public partial class SkillsPanel : VBoxContainer
@@ -17,14 +18,15 @@ public partial class SkillsPanel : VBoxContainer
     private readonly Dictionary<string, Button> _cells = new(StringComparer.Ordinal);
     private SkillCatalog? _skills;
     private CombatLevelFormula? _combat;
+    private GameTextCatalog? _texts;
     private Label _footer = null!;
 
-    public override void _Ready() => Name = "Habilidades";
-
-    public void Configure(SkillCatalog skills, CombatLevelFormula combat)
+    public void Configure(SkillCatalog skills, CombatLevelFormula combat, GameTextCatalog texts)
     {
         _skills = skills;
         _combat = combat;
+        _texts = texts;
+        Name = texts.Format(GameTextKeys.TabSkills);
 
         var grid = new GridContainer { Columns = Columns };
         grid.AddThemeConstantOverride("h_separation", 4);
@@ -45,10 +47,12 @@ public partial class SkillsPanel : VBoxContainer
 
     public void Show(IReadOnlyDictionary<string, long> skillXp)
     {
-        if (_skills is null || _combat is null)
+        if (_skills is null || _combat is null || _texts is null)
             return;
 
         var table = _skills.XpTable;
+        int LevelOf(string id) => table.LevelForXp(skillXp.GetValueOrDefault(id, table.TotalXpForLevel(_skills.Get(id).StartLevel)));
+
         int total = 0;
         foreach (var skill in _skills.Skills)
         {
@@ -58,13 +62,18 @@ public partial class SkillsPanel : VBoxContainer
             var cell = _cells[skill.Id];
             cell.Text = $"{skill.Name}\n{level}";
             cell.TooltipText = level >= table.MaxLevel
-                ? $"{skill.Name}: {xp.ToString("N0", PtBr)} XP (nível máximo)"
-                : $"{skill.Name}: {xp.ToString("N0", PtBr)} XP\nFaltam {table.XpToNextLevel(xp).ToString("N0", PtBr)} XP para o nível {level + 1}";
+                ? _texts.Format(GameTextKeys.SkillMax, Args(("skill", skill.Name), ("xp", Number(xp))))
+                : _texts.Format(GameTextKeys.SkillProgress, Args(
+                    ("skill", skill.Name), ("xp", Number(xp)), ("remaining", Number(table.XpToNextLevel(xp))), ("next", (level + 1).ToString())));
         }
 
-        int LevelOf(string id) => table.LevelForXp(skillXp.GetValueOrDefault(id, table.TotalXpForLevel(_skills.Get(id).StartLevel)));
         int combat = _combat.Calculate(new CombatSkillLevels(
             LevelOf("strength"), LevelOf("ranged"), LevelOf("magic"), LevelOf("defence"), LevelOf("life")));
-        _footer.Text = $"Nível total: {total}    Nível de combate: {combat}";
+        _footer.Text = _texts.Format(GameTextKeys.LevelsFooter, Args(("total", total.ToString()), ("combat", combat.ToString())));
     }
+
+    private static string Number(long value) => value.ToString("N0", PtBr);
+
+    private static Dictionary<string, string> Args(params (string Name, string Value)[] args) =>
+        args.ToDictionary(a => a.Name, a => a.Value);
 }

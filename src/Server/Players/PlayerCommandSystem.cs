@@ -21,7 +21,7 @@ public sealed class PlayerCommandSystem : ITickSystem
         foreach (var drop in context.Commands.OfType<DropItemCommand>())
             InventoryCommands.Drop(context, drop.InventorySlot);
 
-        var last =context.Commands.LastOrDefault(c => c is MoveToCommand or InteractDoorCommand or GatherCommand or LightFireCommand);
+        var last = context.Commands.LastOrDefault(c => c is MoveToCommand or InteractDoorCommand or GatherCommand or LightFireCommand);
         if (last is null)
             return;
 

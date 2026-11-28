@@ -1,6 +1,7 @@
 using Godot;
 using Ravenscape.Shared.Data;
 using Ravenscape.Shared.Items;
+using Ravenscape.Shared.Text;
 
 namespace Ravenscape.Client.UI;
 
@@ -13,6 +14,7 @@ public partial class InventoryPanel : VBoxContainer
 
     private readonly List<Button> _slots = new();
     private Catalog<ItemDefinition>? _items;
+    private GameTextCatalog? _texts;
     private Label _toolsLabel = null!;
 
     /// <summary>Slot index plus whether Shift (examine) and Ctrl (drop) were held.</summary>
@@ -20,7 +22,6 @@ public partial class InventoryPanel : VBoxContainer
 
     public override void _Ready()
     {
-        Name = "Inventário";
         var grid = new GridContainer { Columns = Columns };
         grid.AddThemeConstantOverride("h_separation", 4);
         grid.AddThemeConstantOverride("v_separation", 4);
@@ -34,6 +35,7 @@ public partial class InventoryPanel : VBoxContainer
                 CustomMinimumSize = SlotSize,
                 FocusMode = FocusModeEnum.None,
                 ClipText = true,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
             };
             button.AddThemeFontSizeOverride("font_size", 11);
             button.Pressed += () => SlotClicked?.Invoke(slot, Input.IsKeyPressed(Key.Shift), Input.IsKeyPressed(Key.Ctrl));
@@ -48,7 +50,12 @@ public partial class InventoryPanel : VBoxContainer
         AddChild(_toolsLabel);
     }
 
-    public void Configure(Catalog<ItemDefinition> items) => _items = items;
+    public void Configure(Catalog<ItemDefinition> items, GameTextCatalog texts)
+    {
+        _items = items;
+        _texts = texts;
+        Name = texts.Format(GameTextKeys.TabInventory);
+    }
 
     public void Show(IReadOnlyList<ItemStack?> inventory, IReadOnlyList<string> tools)
     {
@@ -62,7 +69,7 @@ public partial class InventoryPanel : VBoxContainer
             }
 
             var button = _slots[i];
-            button.Text = stack.Quantity > 1 ? $"{ItemIcons.ShortName(item)}\n×{stack.Quantity}" : ItemIcons.ShortName(item);
+            button.Text = stack.Quantity > 1 ? $"{item.Name}\n×{stack.Quantity}" : item.Name;
             button.TooltipText = $"{item.Name}\n{item.Examine}";
             var style = UiStyle.Slot(ItemIcons.ColorOf(item.Id));
             button.AddThemeStyleboxOverride("normal", style);
@@ -71,7 +78,7 @@ public partial class InventoryPanel : VBoxContainer
         }
 
         var names = tools.Select(id => _items is not null && _items.TryGet(id, out var tool) ? tool.Name : id);
-        _toolsLabel.Text = "Bolsa de ferramentas: " + string.Join(", ", names);
+        _toolsLabel.Text = _texts?.Format(GameTextKeys.ToolBag, new Dictionary<string, string> { ["tools"] = string.Join(", ", names) }) ?? string.Empty;
     }
 
     private static void ShowEmpty(Button button)

@@ -5,7 +5,7 @@ Notas de cada patch, do mais recente para o mais antigo.
 ## Patch 2 — Habilidades e coleta (em andamento)
 
 ### Decisões do dono
-- **Coleta é point-and-click puro:** um clique e o personagem trabalha sozinho. Quando o recurso esgota, ele **continua sozinho** no próximo recurso igual por perto (até 10 tiles) ou espera renascer. Botões e poderes ficam só no combate. Proposta 0001 (Técnicas de Ofício) recusada.
+- **Coleta é point-and-click puro:** um clique e o personagem trabalha sozinho **até aquele recurso acabar**; então para e espera o próximo clique. Vale para todas as habilidades (a fogueira acende uma por clique). Botões e poderes ficam só no combate. Proposta 0001 (Técnicas de Ofício) recusada.
 - **Um mapa só, vivo:** o antigo campo de testes virou **o mundo** (`data/world/mundo.json`), que cresce região por região. Ganhou **floresta ao norte** e **mineração a leste**.
 - Catálogo de conteúdo aprovado (`docs/catalogo/patch-2.md`). Ritmo de XP aprovado: ~200 h até o 99.
 
@@ -14,16 +14,21 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **11 habilidades** da Fase A em dados. Painel com nível, XP ao passar o mouse, **Nível total** e **Nível de combate**.
 - **Inventário de 28 slots** (toda operação é tudo ou nada: sem perder nem duplicar item) e **bolsa de ferramentas** fora do inventário.
 - **Lenharia:** Pinheiro (1), Freixo (15), Cedro-rubro (30). **Mineração:** Cobre e Estanho (1), Ferro (12). Árvores viram toco e renascem; rochas esgotam a cada minério e renascem.
-- **Fogueira (Sobrevivência):** clicar numa tora acende uma fogueira; o personagem dá um passo ao lado e **acende as próximas toras do mesmo tipo sozinho**. A fogueira bloqueia o tile, ilumina em volta e apaga depois de um tempo.
+- **Fogueira (Sobrevivência):** clicar numa tora acende uma fogueira; o personagem dá um passo ao lado (evitando vãos de porta). A fogueira bloqueia o tile, ilumina em volta e apaga depois de um tempo. O ritmo vem da Pederneira.
 - **Largar item:** Ctrl+clique no inventário.
 - **Examinar:** Shift+clique no mundo ou no inventário. O texto da ação aparece sob o mouse ("Cortar Pinheiro").
 - **Feedback:** chat com as mensagens do jogo, XP subindo na tela, aviso grande de nível, animação de trabalho e sons provisórios (gerados em código, sem licença).
 - **Dados validados de ponta a ponta:** `GameContent` confere toda referência (tipo de objeto, item produzido, ferramenta, texto). Validador e jogo usam o mesmo código.
 - **Save versão 3:** habilidades, inventário e ferramentas na mesma transação; backup antes de migrar.
-- 223 testes automáticos.
+- **Fechar com save falhando:** o jogo salva antes de fechar e, se falhar, pergunta se quer fechar mesmo assim; "Cancelar" volta ao jogo sem perder nada.
+- 230 testes automáticos.
 
 ### Corrigido
 - A/D e setas da câmera giravam para o lado oposto.
+- **(revisão, P1)** Um id de item, habilidade ou ferramenta renomeado em `data/` fazia o próximo autosave apagar aquilo do save. Agora o jogo recusa carregar e não toca no arquivo (mesma regra do save corrompido). Linhas impossíveis (ferramenta no inventário, quantidade inválida) também são recusadas.
+- Textos de interface (abas, bolsa, dicas de XP, nível total, aviso de nível) saíram do código e foram para `data/`.
+- O texto da ação sob o mouse ficava velho em cima do painel e quando a árvore virava toco.
+- O XP mostrado é o que realmente entrou (no teto de XP, pode ser menor).
 
 ## Patch 1 — Mundo e movimento (concluído em 2026-11-28)
 

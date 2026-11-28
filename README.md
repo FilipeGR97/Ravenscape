@@ -168,8 +168,8 @@ ravenscape/
 | `tools/validar-dados.cmd` | Confere os arquivos de `data/` (mapas etc.) |
 
 ### Controles
-- **Clique esquerdo:** andar, abrir/fechar porta, cortar árvore ou minerar rocha (um clique e o personagem continua sozinho)
-- **Clique numa tora do inventário:** acender fogueira (acende todas as toras do mesmo tipo, uma depois da outra)
+- **Clique esquerdo:** andar, abrir/fechar porta, cortar árvore ou minerar rocha (o personagem trabalha sozinho até o recurso acabar)
+- **Clique numa tora do inventário:** acender uma fogueira
 - **Shift+clique:** examinar (no mundo ou no inventário)
 - **Ctrl+clique num item:** largar (por enquanto o item some)
 - **Botão direito segurado + mover o mouse:** girar a câmera em qualquer direção (o botão do meio também serve)

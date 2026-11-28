@@ -19,13 +19,21 @@ public static class GameTextKeys
 
     public static string GatherDepleted(string skillId) => $"{skillId}_depleted";
 
-    // Client-side texts: action under the mouse, fire, refusals.
+    // Client-side texts: action under the mouse, fire, interface.
     public const string ActionWalk = "action_walk";
     public const string ActionChop = "action_chop";
     public const string ActionMine = "action_mine";
     public const string ActionOpenDoor = "action_open_door";
     public const string ActionCloseDoor = "action_close_door";
-    public const string ActionLight = "action_light";
+    public const string TabInventory = "ui_tab_inventory";
+    public const string TabSkills = "ui_tab_skills";
+    public const string ToolBag = "ui_tool_bag";
+    public const string SkillProgress = "ui_skill_progress";
+    public const string SkillMax = "ui_skill_max";
+    public const string LevelsFooter = "ui_levels_footer";
+    public const string LevelBanner = "ui_level_banner";
+    public const string SaveFailedTitle = "ui_save_failed_title";
+    public const string SaveFailedOnExit = "ui_save_failed_on_exit";
     public const string FireName = "fire_name";
     public const string FireExamine = "fire_examine";
 
@@ -37,7 +45,8 @@ public static class GameTextKeys
         new[]
         {
             LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart, ItemDropped,
-            ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, ActionLight, FireName, FireExamine,
+            ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, FireName, FireExamine,
+            TabInventory, TabSkills, ToolBag, SkillProgress, SkillMax, LevelsFooter, LevelBanner, SaveFailedTitle, SaveFailedOnExit,
         }
         .Concat(Enum.GetValues<Protocol.ActionRejection>().Select(Rejected))
         .ToArray();

@@ -1,17 +1,13 @@
 using Ravenscape.Server.Core;
-using Ravenscape.Server.World;
-using Ravenscape.Shared.Gathering;
 using Ravenscape.Shared.Protocol.Messages;
-using Ravenscape.Shared.Rules;
 using Ravenscape.Shared.Text;
-using Ravenscape.Shared.World;
 
 namespace Ravenscape.Server.Skills;
 
 /// <summary>
-/// Skills phase: cutting and mining. One click is enough: the player keeps working, and when
-/// the node runs out, walks to the nearest node of the same kind (owner's decision) or waits
-/// for one to come back. Stops only when the inventory fills or the player does something else.
+/// Skills phase: cutting and mining. One click works that one tree or rock until it runs out
+/// (owner's decision): then the player stops and waits for the next click. Also stops when the
+/// inventory fills or the player does something else.
 /// </summary>
 public sealed class GatheringSystem : ITickSystem
 {
@@ -27,16 +23,10 @@ public sealed class GatheringSystem : ITickSystem
         if (world.Character.Action is not GatherAction action || world.Player.HasPath)
             return;
 
-        if (!world.Player.Position.IsCardinallyAdjacentTo(action.Target.Position))
+        // The walk was cut short (a door closed), or the node ran out while walking to it.
+        if (!world.Player.Position.IsCardinallyAdjacentTo(action.Target.Position) || action.Target.IsDepleted)
         {
-            world.Character.Action = null; // The walk was cut short (a door closed, for example).
-            return;
-        }
-
-        if (action.Target.IsDepleted)
-        {
-            action.NextAttemptTick = null;
-            TryMoveToNextNode(world, action);
+            world.Character.Action = null;
             return;
         }
 
@@ -85,38 +75,17 @@ public sealed class GatheringSystem : ITickSystem
         if (Roll(definition.DepleteChance))
         {
             action.Target.Deplete(context.Tick);
-            action.NextAttemptTick = null;
+            character.Action = null; // Done with this one; the next click picks the next node.
             string depletedKey = GameTextKeys.GatherDepleted(definition.SkillId);
             if (world.Content.Texts.Contains(depletedKey))
                 context.Emit(GameTextMessage.Of(depletedKey));
+            return;
         }
 
         if (character.Inventory.IsFull)
         {
             context.Emit(GameTextMessage.Of(GameTextKeys.InventoryFull));
             character.Action = null;
-        }
-    }
-
-    /// <summary>Nearest available node of the same kind within reach; stays put (waiting) if there is none.</summary>
-    private static void TryMoveToNextNode(WorldState world, GatherAction action)
-    {
-        var player = world.Player;
-        var candidates = world.Objects.Nodes
-            .Where(n => n.Definition.Id == action.Target.Definition.Id && !n.IsDepleted)
-            .Where(n => player.Position.ChebyshevDistanceTo(n.Position) <= GatheringRules.AutoContinueRadius)
-            .OrderBy(n => player.Position.ChebyshevDistanceTo(n.Position))
-            .ThenBy(n => n.Position.Z)
-            .ThenBy(n => n.Position.X);
-
-        foreach (var node in candidates)
-        {
-            var path = Pathfinder.FindPathToCardinalNeighbour(world.Collision, player.Position, node.Position, MovementRules.MaxSearchNodes);
-            if (!path.ReachedGoal)
-                continue;
-            action.Target = node;
-            player.SetPath(path.Steps);
-            return;
         }
     }
 

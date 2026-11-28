@@ -21,21 +21,37 @@ public sealed class FiremakingTests
     private static readonly TilePosition Start = new(6, 1);
 
     [Fact]
-    public void OneClick_LightsEveryLogOfThatKind_SteppingWestEachTime()
+    public void OneClick_LightsOneFire_StepsWest_AndStops()
     {
         var simulation = New(TestSaves.Repeat("log_pine", 3));
         simulation.Enqueue(new LightFireCommand(0));
 
-        // Stop as soon as the action ends: fires only last 60 ticks.
-        var messages = new List<ServerMessage>();
-        for (int tick = 0; tick < 200 && (tick == 0 || simulation.World.Character.Action is not null); tick++)
-            messages.AddRange(simulation.ProcessTick());
+        var messages = Run(simulation, 60);
 
-        var fires = simulation.World.Objects.Fires.Select(f => f.Position).ToList();
-        Assert.Equal(new[] { new TilePosition(6, 1), new TilePosition(5, 1), new TilePosition(4, 1) }, fires.OrderByDescending(p => p.X));
-        Assert.Equal(0, simulation.World.Character.Inventory.Count("log_pine"));
-        Assert.Equal(90, simulation.World.Character.Skills.XpOf("survival"));
-        Assert.Equal(3, messages.Count(m => m is GameTextMessage { Key: GameTextKeys.FireLit }));
+        var fire = Assert.Single(simulation.World.Objects.Fires);
+        Assert.Equal(Start, fire.Position);
+        Assert.Equal(new TilePosition(5, 1), simulation.World.Player.Position);
+        Assert.Equal(2, simulation.World.Character.Inventory.Count("log_pine"));
+        Assert.Equal(30, simulation.World.Character.Skills.XpOf("survival"));
+        Assert.Single(messages, m => m is GameTextMessage { Key: GameTextKeys.FireLit });
+        Assert.Null(simulation.World.Character.Action);
+    }
+
+    [Fact]
+    public void StepAside_AvoidsAnOpenDoorway()
+    {
+        // West of the start is an open door: stepping into it would block the next fire.
+        string[] field = { "#####", "#.D.#", "#####" };
+        var start = new TilePosition(3, 1);
+        var save = TestSaves.Character(start, inventory: new[] { "log_pine" });
+        var simulation = TestWorlds.Simulation(TestWorlds.MapWithObjects(field, start), save);
+        simulation.World.Doors.SetOpen(new TilePosition(2, 1), true);
+        simulation.Enqueue(new LightFireCommand(0));
+
+        Run(simulation, 60);
+
+        // Only the doorway was free, so the player had to use it, and no tile was valid for another fire.
+        Assert.Single(simulation.World.Objects.Fires);
         Assert.Null(simulation.World.Character.Action);
     }
 
@@ -44,8 +60,9 @@ public sealed class FiremakingTests
     {
         var simulation = New(new[] { "log_pine" });
         simulation.Enqueue(new LightFireCommand(0));
-        while (!simulation.World.Objects.Fires.Any())
+        for (int tick = 0; tick < 200 && !simulation.World.Objects.Fires.Any(); tick++)
             simulation.ProcessTick();
+        Assert.NotEmpty(simulation.World.Objects.Fires);
 
         Assert.False(simulation.World.Collision.IsWalkable(Start));
         TestWorlds.RunTicks(simulation, 61);

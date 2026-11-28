@@ -66,7 +66,6 @@ public static class GatheringDataLoader
         Range(e.Level, 1, 99, where, "level"),
         Range(e.Xp, 1, 100_000, where, "xp"),
         Range(e.BurnTicks, 1, 10_000, where, "burnTicks"),
-        Range(e.AttemptTicks, 1, 20, where, "attemptTicks"),
         BuildChance(e.Success, $"{where}.success"));
 
     private static SuccessChance BuildChance(ChanceEntry? e, string where)
@@ -158,8 +157,6 @@ public static class GatheringDataLoader
         public int? Xp { get; set; }
 
         public int? BurnTicks { get; set; }
-
-        public int? AttemptTicks { get; set; }
 
         public ChanceEntry? Success { get; set; }
     }

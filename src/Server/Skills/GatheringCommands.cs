@@ -16,7 +16,7 @@ public static class GatheringCommands
         var character = world.Character;
 
         var node = world.Objects.NodeAt(target);
-        if (node is null)
+        if (node is null || node.IsDepleted)
         {
             context.Emit(new ActionRejectedMessage(ActionRejection.NothingToGather));
             return;

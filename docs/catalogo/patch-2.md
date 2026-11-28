@@ -4,11 +4,12 @@
 - Nomes **originais**. Os minérios seguem a `REFERENCIA_COMBATE.md` (D1). Depois de aprovado, vira dados em `data/`.
 - Os números de XP, níveis e tempos são **valores iniciais**. O subagente balanceador ajusta para o ritmo aprovado (~200 h até o 99).
 
-## Como a coleta funciona (decisão do dono)
+## Como a coleta funciona (decisão do dono, revisada em 2026-11-28)
 
-- **Um clique** na árvore ou rocha: o personagem anda até ela e trabalha sozinho, tentando a cada poucos ticks.
-- Quando o recurso esgota, ele **procura sozinho o próximo recurso igual** num raio curto e continua. Se não houver nenhum livre, espera o mais próximo renascer e continua.
-- Para quando: o inventário enche, o jogador clica em outro lugar ou não tem nível para aquele recurso.
+- **Um clique** na árvore ou rocha: o personagem anda até ela e trabalha sozinho, tentando a cada poucos ticks, **até aquele recurso acabar**.
+- Quando a árvore cai (ou a rocha esgota), **o personagem para**. Ele só volta a trabalhar quando o jogador clica em outro recurso. Clicar num toco ou rocha esgotada não faz nada.
+- Também para quando o inventário enche ou o jogador clica em outro lugar.
+- **Fogueira:** um clique numa tora acende **uma** fogueira; o personagem dá um passo para o lado e para.
 - **Sem botões, sem minijogo.** Botões e poderes existem só no combate.
 
 ## Habilidades do patch

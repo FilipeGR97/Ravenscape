@@ -80,19 +80,47 @@ public sealed class CharacterPersistenceTests : IDisposable
     }
 
     [Fact]
-    public void UnknownIdsInTheSave_AreSkippedAndLoggedAsErrors()
+    public void UnknownIdsInTheSave_RefuseTheLoad_AndNothingIsOverwritten()
     {
-        var logger = new RecordingLogger();
+        // Regression (review of Patch 2, P1): skipping unknown entries let the next autosave
+        // erase them for good. Now the load is refused and the save stays as it was.
         var saved = new CharacterSaveData(
             new Dictionary<string, long> { ["woodcutting"] = 100, ["dancing"] = 5 },
             new[] { new SavedInventorySlot(0, "log_pine", 1), new SavedInventorySlot(1, "log_magic", 1) },
             new[] { "tool_flint", "tool_wand" });
+        var repository = new InMemorySaveRepository(new SaveData(10, SavedAt, new TilePosition(1, 1), saved));
+        var logger = new RecordingLogger();
 
-        var character = CharacterSnapshots.FromSave(saved, TestWorlds.RealContent, logger);
+        var error = Assert.Throws<PersistenceException>(() => TestWorlds.Simulation(TestWorlds.OpenField(), repository, logger));
 
-        Assert.Equal(1, character.Inventory.Count("log_pine"));
-        Assert.Equal(3, logger.Errors.Count());
-        Assert.Contains(logger.Errors, e => e.Contains("log_magic"));
+        Assert.Contains("log_magic", error.Message);
+        Assert.Contains("dancing", error.Message);
+        Assert.Contains("tool_wand", error.Message);
+        Assert.Single(repository.Saves); // Only the original; no autosave ever ran.
+        Assert.NotEmpty(logger.Errors);
+    }
+
+    [Theory]
+    [InlineData("tool_flint", 0, 1)]
+    [InlineData("log_pine", 0, 3)]
+    [InlineData("log_pine", 0, 0)]
+    [InlineData("log_pine", 31, 1)]
+    public void ImpossibleInventoryRows_RefuseTheLoad(string item, int slot, int quantity)
+    {
+        var saved = new CharacterSaveData(
+            new Dictionary<string, long> { ["woodcutting"] = 0 },
+            new[] { new SavedInventorySlot(slot, item, quantity) },
+            TestSaves.AllTools);
+
+        Assert.Throws<PersistenceException>(() => CharacterSnapshots.FromSave(saved, TestWorlds.RealContent, new RecordingLogger()));
+    }
+
+    [Fact]
+    public void NonToolInTheToolBag_RefusesTheLoad()
+    {
+        var saved = new CharacterSaveData(new Dictionary<string, long>(), Array.Empty<SavedInventorySlot>(), new[] { "ore_tin" });
+
+        Assert.Throws<PersistenceException>(() => CharacterSnapshots.FromSave(saved, TestWorlds.RealContent, new RecordingLogger()));
     }
 
     private static CharacterSaveData Character(params (string Item, int Slot)[] items) => new(

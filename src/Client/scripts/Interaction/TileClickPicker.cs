@@ -24,8 +24,11 @@ public partial class TileClickPicker : Node
     /// <summary>Left click on a tile. The flag is true when Shift is held (examine).</summary>
     public event Action<TilePosition, bool>? TileClicked;
 
-    /// <summary>The tile under the mouse changed (null when off the map).</summary>
+    /// <summary>The tile under the mouse (null when off the map), reported on every mouse move.</summary>
     public event Action<TilePosition?>? HoverChanged;
+
+    /// <summary>Last tile under the mouse, so callers can refresh its text when the world changes.</summary>
+    public TilePosition? Hovered => _hovered;
 
     public void Configure(Camera3D camera, CollisionMap collision, Func<TilePosition, float> heightAt)
     {
@@ -43,13 +46,9 @@ public partial class TileClickPicker : Node
                 GetViewport().SetInputAsHandled();
                 break;
             case InputEventMouseMotion motion:
-                TilePosition? now = TryPick(motion.Position, out var hovered) ? hovered : null;
-                if (now != _hovered)
-                {
-                    _hovered = now;
-                    HoverChanged?.Invoke(now);
-                }
-
+                // Reported on every move (not only on change) so the action text comes back after the panel hid it.
+                _hovered = TryPick(motion.Position, out var hovered) ? hovered : null;
+                HoverChanged?.Invoke(_hovered);
                 break;
         }
     }

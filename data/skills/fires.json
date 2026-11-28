@@ -1,11 +1,12 @@
 {
   // Fogueira (Sobrevivência). Usar uma tora do inventário com a Pederneira na bolsa de ferramentas.
+  // O ritmo das tentativas vem da ferramenta (tool.attemptTicks da Pederneira em items.json).
   "fires": [
-    { "log": "log_pine", "level": 1, "xp": 30, "burnTicks": 60, "attemptTicks": 2,
+    { "log": "log_pine", "level": 1, "xp": 30, "burnTicks": 60,
       "success": { "atRequiredLevel": 0.5, "perLevel": 0.02, "max": 1 } },
-    { "log": "log_ash", "level": 15, "xp": 60, "burnTicks": 90, "attemptTicks": 2,
+    { "log": "log_ash", "level": 15, "xp": 60, "burnTicks": 90,
       "success": { "atRequiredLevel": 0.45, "perLevel": 0.02, "max": 1 } },
-    { "log": "log_red_cedar", "level": 30, "xp": 120, "burnTicks": 120, "attemptTicks": 2,
+    { "log": "log_red_cedar", "level": 30, "xp": 120, "burnTicks": 120,
       "success": { "atRequiredLevel": 0.4, "perLevel": 0.02, "max": 1 } }
   ]
 }

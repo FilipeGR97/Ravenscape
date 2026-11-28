@@ -60,35 +60,38 @@ public sealed class GatheringTests
     }
 
     [Fact]
-    public void TreeRunsOut_PlayerMovesToTheNextTreeByThemselves()
+    public void TreeRunsOut_PlayerStops_AndOnlyContinuesOnTheNextClick()
     {
+        // Owner's decision: one click works one tree; when it falls the player stops.
         var simulation = New(new MapObjectPlacement("tree_pine", Pine), new MapObjectPlacement("tree_pine", SecondPine));
         simulation.Enqueue(new GatherCommand(Pine));
-        bool reachedSecond = false;
-
-        for (int tick = 0; tick < 600 && !reachedSecond; tick++)
-        {
+        var first = simulation.World.Objects.NodeAt(Pine)!;
+        for (int tick = 0; tick < 2000 && !first.IsDepleted; tick++)
             simulation.ProcessTick();
-            reachedSecond = simulation.World.Player.Position.IsCardinallyAdjacentTo(SecondPine);
-        }
+        Assert.True(first.IsDepleted, "The pine never fell.");
+        Assert.Null(simulation.World.Character.Action);
+        int logs = simulation.World.Character.Inventory.Count("log_pine");
+        var standing = simulation.World.Player.Position;
 
-        Assert.True(reachedSecond, "Never moved on to the second tree.");
-        Assert.NotNull(simulation.World.Character.Action);
+        TestWorlds.RunTicks(simulation, 100);
+
+        Assert.Equal(standing, simulation.World.Player.Position);
+        Assert.Equal(logs, simulation.World.Character.Inventory.Count("log_pine"));
+
+        simulation.Enqueue(new GatherCommand(SecondPine));
+        TestWorlds.RunTicks(simulation, 300);
+        Assert.True(simulation.World.Character.Inventory.Count("log_pine") > logs, "The next click did not work the second tree.");
     }
 
     [Fact]
-    public void OnlyTree_RunsOut_PlayerWaitsAndContinuesAfterRespawn()
+    public void ClickingAStump_IsNothingToGather()
     {
         var simulation = New(new MapObjectPlacement("tree_pine", Pine));
+        simulation.World.Objects.NodeAt(Pine)!.Deplete(simulation.CurrentTick);
         simulation.Enqueue(new GatherCommand(Pine));
-        var node = simulation.World.Objects.NodeAt(Pine)!;
-        while (!node.IsDepleted)
-            simulation.ProcessTick();
-        int logsWhenDepleted = simulation.World.Character.Inventory.Count("log_pine");
 
-        Run(simulation, 300);
-
-        Assert.True(simulation.World.Character.Inventory.Count("log_pine") > logsWhenDepleted, "Did not continue after respawn.");
+        Assert.Contains(new ActionRejectedMessage(ActionRejection.NothingToGather), simulation.ProcessTick());
+        Assert.Null(simulation.World.Character.Action);
     }
 
     [Fact]
@@ -136,14 +139,36 @@ public sealed class GatheringTests
     {
         var save = TestSaves.Character(new TilePosition(1, 1), inventory: TestSaves.Repeat("ore_tin", 26));
         var simulation = New(save, new MapObjectPlacement("tree_pine", Pine));
-        simulation.Enqueue(new GatherCommand(Pine));
+        var tree = simulation.World.Objects.NodeAt(Pine)!;
+        var messages = new List<ServerMessage>();
 
-        var messages = Run(simulation, 600);
+        // Click again whenever the tree falls (and has grown back), like a player would.
+        for (int tick = 0; tick < 3000 && !simulation.World.Character.Inventory.IsFull; tick++)
+        {
+            if (simulation.World.Character.Action is null && !tree.IsDepleted)
+                simulation.Enqueue(new GatherCommand(Pine));
+            messages.AddRange(simulation.ProcessTick());
+        }
 
         Assert.True(simulation.World.Character.Inventory.IsFull);
         Assert.Equal(2, simulation.World.Character.Inventory.Count("log_pine"));
         Assert.Null(simulation.World.Character.Action);
         Assert.Contains(messages, m => m is GameTextMessage { Key: GameTextKeys.InventoryFull });
+    }
+
+    [Fact]
+    public void ClickFlood_OnlyTheLastGatherCounts()
+    {
+        var other = new TilePosition(8, 4);
+        var simulation = New(new MapObjectPlacement("tree_pine", Pine), new MapObjectPlacement("rock_copper", other));
+        for (int i = 0; i < 40; i++)
+            simulation.Enqueue(new GatherCommand(Pine));
+        simulation.Enqueue(new GatherCommand(other));
+
+        simulation.ProcessTick();
+
+        var action = Assert.IsType<Ravenscape.Server.Skills.GatherAction>(simulation.World.Character.Action);
+        Assert.Equal(other, action.Target.Position);
     }
 
     [Fact]
@@ -185,17 +210,27 @@ public sealed class GatheringTests
     }
 
     [Fact]
-    public void Mining_RockDepletesAfterEveryOre_AndRespawns()
+    public void Mining_OneOrePerClick_RockRespawns()
     {
         var rock = new TilePosition(4, 1);
         var simulation = New(new MapObjectPlacement("rock_copper", rock));
+        var node = simulation.World.Objects.NodeAt(rock)!;
         simulation.Enqueue(new GatherCommand(rock));
+        for (int tick = 0; tick < 500 && !node.IsDepleted; tick++)
+            simulation.ProcessTick();
 
-        Run(simulation, 300);
+        Assert.Equal(1, simulation.World.Character.Inventory.Count("ore_copper"));
+        Assert.Null(simulation.World.Character.Action);
 
-        int ores = simulation.World.Character.Inventory.Count("ore_copper");
-        Assert.True(ores >= 2, $"Only {ores} ore in 300 ticks; the rock should respawn.");
-        Assert.Equal(ores * 18, simulation.World.Character.Skills.XpOf("mining"));
+        for (int tick = 0; tick < 50 && node.IsDepleted; tick++)
+            simulation.ProcessTick();
+        Assert.False(node.IsDepleted, "The rock did not respawn.");
+        simulation.Enqueue(new GatherCommand(rock));
+        for (int tick = 0; tick < 500 && !node.IsDepleted; tick++)
+            simulation.ProcessTick();
+
+        Assert.Equal(2, simulation.World.Character.Inventory.Count("ore_copper"));
+        Assert.Equal(36, simulation.World.Character.Skills.XpOf("mining"));
     }
 
     private static GameSimulation New(params MapObjectPlacement[] objects) =>
