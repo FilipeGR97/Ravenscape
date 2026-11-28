@@ -9,8 +9,9 @@ namespace Ravenscape.Client.Rendering;
 /// </summary>
 public partial class WorldRenderer : Node3D
 {
-    public const float WallHeight = 1.6f;
-    public const float DoorHeight = 1.4f;
+    // Real-scale greybox (1 tile = 1 m) next to a 1.8 m character, per the art bible.
+    public const float WallHeight = 2.5f;
+    public const float DoorHeight = 2.1f;
 
     private const float FloorThickness = 0.1f;
     private const float DoorThickness = 0.15f;

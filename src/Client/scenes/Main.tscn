@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1_main"]
 [ext_resource type="Script" path="res://scripts/Networking/GameConnectionNode.cs" id="2_connection"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/Rendering/DestinationMarker.cs" id="6_marker"]
 [ext_resource type="Script" path="res://scripts/Camera/OrbitCamera.cs" id="7_camera"]
 [ext_resource type="Script" path="res://scripts/Interaction/TileClickPicker.cs" id="8_picker"]
+[ext_resource type="Script" path="res://scripts/Diagnostics/PerformanceOverlay.cs" id="9_perf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.55, 0.82, 1)
@@ -49,6 +50,8 @@ environment = SubResource("environment")
 transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 20, 0)
 light_energy = 1.1
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 70.0
 
 [node name="World" type="Node3D" parent="."]
 script = ExtResource("4_world")
@@ -67,6 +70,9 @@ script = ExtResource("8_picker")
 
 [node name="GameConnection" type="Node" parent="."]
 script = ExtResource("2_connection")
+
+[node name="PerformanceOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("9_perf")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
@@ -121,4 +127,4 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "Clique: andar / abrir porta    Setas, A/D ou botão do meio: girar    Roda: zoom"
+text = "Clique: andar / abrir porta    Botão direito + arrastar, setas ou A/D: girar    Roda ou W/S: zoom    F3: desempenho"

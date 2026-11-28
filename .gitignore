@@ -23,3 +23,6 @@ export_presets.cfg
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Referencias visuais: capturas de outros jogos, so uso interno (ver docs/art/references/REFERENCES.md)
+docs/art/references/*.png

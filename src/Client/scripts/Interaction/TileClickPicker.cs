@@ -12,7 +12,8 @@ namespace Ravenscape.Client.Interaction;
 public partial class TileClickPicker : Node
 {
     private const int RaySamples = 96;
-    private const float TopOfWorld = 2f;
+    /// <summary>Must be at least the tallest thing on a tile (walls).</summary>
+    private const float TopOfWorld = WorldRenderer.WallHeight + 0.5f;
 
     private Camera3D? _camera;
     private WorldRenderer? _world;

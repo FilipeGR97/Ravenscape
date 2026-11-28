@@ -9,7 +9,9 @@ Este arquivo é lido automaticamente pelo Claude Code. Siga estas regras em todo
 Leia antes de qualquer tarefa:
 - `docs/PLANO_DO_PROJETO.md` (decisões, arquitetura, roadmap por patch)
 - `README.md` (visão geral)
-- `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez)
+- `docs/HABILIDADES.md` (catálogo aprovado de habilidades e combate; **fonte de verdade** para habilidades, fórmulas e Nível de Combate)
+- `docs/art/ART_BIBLE.md`, `ART_PIPELINE.md` e `ART_ROADMAP.md` (direção de arte, produção de arte e arte por patch)
+- `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez). *Ainda não está no repositório.*
 
 Idioma: conversar e escrever textos de jogo, documentação e commits em **português do Brasil**. Código, nomes de classes, variáveis e comentários técnicos em **inglês**.
 
@@ -165,3 +167,18 @@ Coloque cada coisa na pasta do seu sistema. Se não houver pasta adequada, pergu
 Patches concluídos: **Patch 0 — Fundação** (2026-11-28).
 
 Atualize esta seção a cada patch concluído.
+
+## 14. Arte e desempenho
+
+Fonte: `docs/art/`. Decisões do dono do projeto, **não mudar sem pedir**:
+
+- **Estilo:** low-poly estilizado com aparência pintada à mão, medieval com **toque arcano discreto** (nunca sci-fi). Atlas de paleta + gradientes, **sem PBR pesado nem normal maps complexos**.
+- **Regra do Brilho:** nada que o jogador usa (armas, armaduras, ferramentas, joias) emite luz em repouso. Runas existem "apagadas" (máscara emissiva em 0) e acendem só ao usar poder, ataque especial ou feitiço, na `power_color` do item. Exceções: só fontes de luz do mundo (tochas, fogueiras, cristais de ambiente).
+- **Cartão de identidade:** todo item relevante tem, em `data/items/`, família/silhueta, material, 3 cores, detalhe assinatura, cor de poder e região. Item sem cartão não entra. Tiers se distinguem por silhueta + material, não só por cor.
+- **Orçamentos:** `docs/art/ART_BIBLE.md`, seção 12 (meta: 60 FPS numa GTX 1650, 1080p, preset Médio). Medições em `docs/PERFORMANCE.md`. Se um orçamento parecer irrealista, **não ajustar sozinho**: criar proposta em `docs/propostas/`.
+- **Técnicas obrigatórias:** MultiMesh/instancing para o que se repete, LOD, atlas de material, culling, pool de objetos, shaders simples, presets Baixo/Médio/Alto.
+- **Pipeline de arte com IA** (`docs/art/ART_PIPELINE.md`): cartão → conceito aprovado pelo dono → 3D → limpeza por script em `tools/art/` → validação automática (`tools/art/validate_assets`) → registro em `assets/manifest.json` e `docs/licencas.md`. **Asset que falha na validação não entra.**
+- **Nenhuma arte em volume antes do portão de qualidade do Patch 2.5.**
+- **Imagens de referência** (`docs/art/references/`): capturas de outros jogos, **só uso interno**. **Proibido** usá-las como textura, modelo, ícone, fundo de UI ou **entrada de ferramenta de IA**. Ficam fora do git (o repositório é público).
+- Antes de usar qualquer ferramenta de IA, registrar em `docs/licencas.md` os termos de uso comercial, a propriedade dos resultados e a data da verificação.
+- Escala: 1 unidade = 1 m; personagem ≈ 1,8 m. Nomes de asset `tipo_nome_variante_lodN` em `src/Client/assets/{props,items,characters,monsters,ui,vfx}/`.

@@ -12,8 +12,9 @@ namespace Ravenscape.Client.Rendering;
 public partial class EntityView : Node3D
 {
     private const float BodyRadius = 0.3f;
-    private const float BodyHeight = 1.5f;
-    private const float NameHeight = 2.0f;
+    /// <summary>Placeholder at real human scale (1.8 m), so greybox proportions are honest.</summary>
+    private const float BodyHeight = 1.8f;
+    private const float NameHeight = 2.3f;
     private const float TurnSharpness = 12f;
 
     /// <summary>Farther than this between two snapshots means a teleport or spawn: snap, do not glide.</summary>
