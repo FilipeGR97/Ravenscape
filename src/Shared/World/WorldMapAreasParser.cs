@@ -35,11 +35,18 @@ internal static class WorldMapAreasParser
         {
             string where = $"{source}: buildings[{index}]";
             var (x, z, width, height) = Rectangle(entry.X, entry.Z, entry.Width, entry.Height, collision, where);
-            result.Add(new BuildingFootprint(x, z, width, height, DataIds.Require(entry.Style, $"{where}.style")));
+            var building = new BuildingFootprint(x, z, width, height, DataIds.Require(entry.Style, $"{where}.style"));
+            // Overlapping footprints would make two roofs claim the same tile.
+            if (result.FirstOrDefault(other => Overlap(other, building)) is { } other)
+                throw new GameDataException($"{where}: overlaps the building at ({other.X}, {other.Z}).");
+            result.Add(building);
         }
 
         return result;
     }
+
+    private static bool Overlap(BuildingFootprint a, BuildingFootprint b) =>
+        a.X < b.X + b.Width && b.X < a.X + a.Width && a.Z < b.Z + b.Height && b.Z < a.Z + a.Height;
 
     private static (int X, int Z, int Width, int Height) Rectangle(int? x, int? z, int? width, int? height, CollisionMap collision, string where)
     {

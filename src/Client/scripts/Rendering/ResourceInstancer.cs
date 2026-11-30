@@ -96,11 +96,5 @@ public partial class ResourceInstancer : Node3D
     private static Vector2I ChunkOf(TilePosition tile) =>
         new(Mathf.FloorToInt(tile.X / (float)ChunkSize), Mathf.FloorToInt(tile.Z / (float)ChunkSize));
 
-    /// <summary>Deterministic noise in [0, 1).</summary>
-    private static float Hash(TilePosition tile, int salt)
-    {
-        uint h = (uint)(tile.X * 374761393) ^ (uint)(tile.Z * 668265263) ^ (uint)(salt * 2246822519);
-        h = (h ^ (h >> 13)) * 1274126177u;
-        return (h ^ (h >> 16)) / ((float)uint.MaxValue + 1f);
-    }
+    private static float Hash(TilePosition tile, int salt) => TileNoise.At(tile, salt);
 }

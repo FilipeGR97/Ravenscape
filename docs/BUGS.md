@@ -4,7 +4,9 @@ Prioridades e regras em `CLAUDE.md`, seção 9. Todo bug corrigido ganha teste d
 
 | Id | Prioridade | Descrição | Como reproduzir | Status |
 |---|---|---|---|---|
-| — | — | Nenhum bug registrado. | — | — |
+| B001 | P3 | Recusar a corrida (energia zerada) apagava a bandeira de destino, mas o personagem continuava andando até ela. | Andar para longe e clicar no orbe de corrida com a energia abaixo de 1%. | Corrigido (Patch 2.5). Só o cliente muda; sem teste automático porque o cliente ainda não tem projeto de testes. |
+| B002 | P3 | O ruído por tile podia devolver exatamente 1,0 por arredondamento de `float`, e um muro solto nesse tile estouraria o índice das variantes ao montar o mundo. O mapa atual não tem esse tile. | Latente: um muro novo num tile "azarado" (chance de ~3 em 100 milhões). | Corrigido (Patch 2.5): `TileNoise` único em `Shared`, sempre em [0, 1), com testes. |
+| B003 | P3 | O validador só lia `run_energy.json` quando todos os outros arquivos estavam sem erro. | Quebrar `atmosphere.json` e `run_energy.json` juntos: só o primeiro aparecia. | Corrigido (Patch 2.5), com teste de regressão. |
 
 ## Limitações conhecidas (não são bugs)
 
@@ -21,6 +23,10 @@ Prioridades e regras em `CLAUDE.md`, seção 9. Todo bug corrigido ganha teste d
 - **Bots não abrem portas.** Se o jogador fechar uma porta depois que um bot passou, o bot fica daquele lado até a porta ser aberta de novo.
 - **Caminho até porta pode sair 1 tile maior que o ótimo** (heurística do A\* mira a porta, não os vizinhos dela). Sem efeito na jogabilidade hoje.
 - **Parar o jogo pelo botão "Stop" do editor Godot encerra o processo sem o save final.** O progresso volta para o último autosave (no máximo 1 minuto). Fechar a janela do jogo salva normalmente.
+
+## Perguntas para o dono
+
+- **Energia de corrida enquanto coleta:** o comentário de `data/world/run_energy.json` diz que coletar recupera como andando (0 a 100% em 400 ticks), mas hoje recupera como parado (mais rápido), porque quem coleta não anda. Qual dos dois vale? Até a decisão, fica como está.
 
 ## Pedidos para patches futuros
 

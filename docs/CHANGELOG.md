@@ -129,6 +129,15 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Style Lock Sheet** em `docs/art/STYLE_LOCK.md`, com a paleta exata, a linguagem de forma e as regras de luz e de interface. O **Prompt Base** foi refinado (`ART_PIPELINE.md`). **Aguardando aprovação do dono** (portão de qualidade).
 - As ações do jogador (cliques no mundo, no minimapa e no inventário) saíram do `Main` para `PlayerActions`.
 
+### Corrigido (revisão do Patch 2.5)
+- Recusar a corrida por falta de energia não apaga mais a bandeira de destino (o personagem continua andando até ela).
+- O ruído visual por tile (`TileNoise`, com testes) nunca chega a 1,0. Antes, um muro num tile "azarado" travaria o carregamento do mundo.
+- O validador de dados confere `run_energy.json` mesmo quando outro arquivo tem erro.
+- **Prédios sobrepostos no mapa agora são recusados** na carga (dois telhados disputariam o mesmo tile). Ganharam testes as regiões e os prédios do mapa, e também estilo e atmosfera desconhecidos no validador.
+- Um nó do orçamento de luzes vazava ao fechar o jogo.
+- Trocar de mapa no futuro mantém o preset de gráficos. A atmosfera para de se atualizar a cada quadro depois que a transição termina.
+- A ajuda na tela cita o F4 (gráficos).
+
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
 - O projeto aberto xrsps (emulador de Old School RuneScape) foi estudado só pela técnica. Os modelos, o mapa e as fontes dele são da Jagex e **não** são usados nem consultados como base.

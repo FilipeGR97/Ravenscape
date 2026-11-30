@@ -14,6 +14,9 @@ public partial class AtmosphereController : Node
     /// <summary>Higher is faster; ~1.5 settles in about two to three seconds.</summary>
     private const float BlendSharpness = 1.5f;
 
+    /// <summary>After this long the blend is closer than the eye can tell: snap and stop updating every frame.</summary>
+    private const float SettleSeconds = 6f;
+
     private Godot.Environment? _environment;
     private DirectionalLight3D? _sun;
     private ProceduralSkyMaterial? _sky;
@@ -21,6 +24,7 @@ public partial class AtmosphereController : Node
     private Look _current;
     private Look _target;
     private bool _hasLook;
+    private float _blendingFor = SettleSeconds;
 
     public void Configure(GameContent content, WorldEnvironment world, DirectionalLight3D sun)
     {
@@ -40,7 +44,11 @@ public partial class AtmosphereController : Node
         if (_profiles is null || !_profiles.TryGet(profileId, out var profile))
             return;
 
-        _target = Look.From(profile);
+        var target = Look.From(profile);
+        if (_hasLook && target == _target)
+            return; // Same place: called every snapshot, nothing to restart.
+        _target = target;
+        _blendingFor = 0f;
         if (!_hasLook)
         {
             _current = _target;
@@ -51,8 +59,16 @@ public partial class AtmosphereController : Node
 
     public override void _Process(double delta)
     {
-        if (!_hasLook)
+        if (!_hasLook || _blendingFor >= SettleSeconds)
             return;
+        _blendingFor += (float)delta;
+        if (_blendingFor >= SettleSeconds)
+        {
+            _current = _target;
+            Apply(_current);
+            return;
+        }
+
         float t = 1f - Mathf.Exp(-BlendSharpness * (float)delta);
         _current = Look.Lerp(_current, _target, t);
         Apply(_current);

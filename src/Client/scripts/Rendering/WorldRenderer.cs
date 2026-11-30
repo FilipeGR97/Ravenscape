@@ -27,6 +27,7 @@ public partial class WorldRenderer : Node3D
 
     /// <summary>Decides which fires cast real light; the graphics preset sets its limit.</summary>
     private LightBudget? _lights;
+    private GraphicsSettings? _graphics;
 
     public CollisionMap? Collision { get; private set; }
 
@@ -63,6 +64,8 @@ public partial class WorldRenderer : Node3D
         AddChild(_lights);
         _grass = new GrassField { Name = "Grass" };
         AddChild(_grass);
+        if (_graphics is not null)
+            ApplyGraphics(_graphics); // A rebuilt world keeps the chosen preset.
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
             AddDoor(map.Collision, door);
     }
@@ -70,6 +73,7 @@ public partial class WorldRenderer : Node3D
     /// <summary>Replants the grass and sets the light budget for a graphics preset.</summary>
     public void ApplyGraphics(GraphicsSettings settings)
     {
+        _graphics = settings;
         if (_map is null || _grass is null || _lights is null)
             return;
         _grass.Plant(_map, settings.GrassPerTile, settings.GrassDistance);

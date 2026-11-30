@@ -43,7 +43,10 @@ public static class GameTextKeys
     public const string CompassTooltip = "ui_compass";
     public const string GraphicsChanged = "ui_graphics_changed";
 
-    /// <summary>"ui_graphics_low", "ui_graphics_medium", "ui_graphics_high": the preset names.</summary>
+    /// <summary>
+    /// "ui_graphics_low", "ui_graphics_medium", "ui_graphics_high": the preset names. Must list every
+    /// id of the client's GraphicsSettings.All, so each preset has its text checked at load.
+    /// </summary>
     public static string GraphicsPreset(string preset) => $"ui_graphics_{preset}";
 
     public static IReadOnlyList<string> GraphicsPresetNames { get; } = new[] { "low", "medium", "high" };

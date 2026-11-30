@@ -41,12 +41,7 @@ public sealed class BuildingPlan
     public bool IsWall(int x, int z) => TileAt(x, z) == TileKind.Wall;
 
     /// <summary>Deterministic noise in [0, 1) per building and spot, so every house differs a little.</summary>
-    public float Noise(int x, int z, int salt)
-    {
-        uint h = (uint)((_footprint.X + x) * 374761393) ^ (uint)((_footprint.Z + z) * 668265263) ^ (uint)(salt * 2246822519);
-        h = (h ^ (h >> 13)) * 1274126177u;
-        return (h ^ (h >> 16)) / ((float)uint.MaxValue + 1f);
-    }
+    public float Noise(int x, int z, int salt) => TileNoise.At(_footprint.X + x, _footprint.Z + z, salt);
 
     private TileKind TileAt(int x, int z) => _collision.GetTile(new TilePosition(_footprint.X + x, _footprint.Z + z));
 

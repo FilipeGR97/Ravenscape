@@ -97,11 +97,5 @@ public static class StoneWallBuilder
         return MeshMerger.MergeFlat(parts.Parts, 0.04f, SharedMaterial);
     }
 
-    /// <summary>Deterministic noise in [0, 1).</summary>
-    private static float Hash(TilePosition tile, int salt)
-    {
-        uint h = (uint)(tile.X * 374761393) ^ (uint)(tile.Z * 668265263) ^ (uint)(salt * 2246822519);
-        h = (h ^ (h >> 13)) * 1274126177u;
-        return (h ^ (h >> 16)) / ((float)uint.MaxValue + 1f);
-    }
+    private static float Hash(TilePosition tile, int salt) => TileNoise.At(tile, salt);
 }

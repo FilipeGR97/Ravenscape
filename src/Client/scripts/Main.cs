@@ -181,7 +181,9 @@ public partial class Main : Node3D
                     _sounds.Play(SoundBank.FireLit);
                 break;
             case ActionRejectedMessage rejected:
-                _marker.HideMarker();
+                // A refused run does not stop the walk under way, so its flag stays.
+                if (rejected.Reason != ActionRejection.NotEnoughRunEnergy)
+                    _marker.HideMarker();
                 _ui.AddChatLine(Text(GameTextKeys.Rejected(rejected.Reason)), RefusalColor);
                 break;
             case SaveResultMessage saveResult:

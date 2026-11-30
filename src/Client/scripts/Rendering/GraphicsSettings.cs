@@ -33,7 +33,7 @@ public sealed record GraphicsSettings(
         "high", ShadowSplits: 4, ShadowDistance: 90f, ShadowAtlasSize: 4096, Ssao: true, Bloom: true,
         Msaa: Viewport.Msaa.Msaa4X, RenderScale: 1f, GrassPerTile: 5f, GrassDistance: 45f, MaxFireLights: 6, DrawDistance: 300f);
 
-    /// <summary>In order from cheapest to finest; F4 walks through them.</summary>
+    /// <summary>In order from cheapest to finest; F4 walks through them. A new id needs its name in GameTextKeys.GraphicsPresetNames.</summary>
     public static IReadOnlyList<GraphicsSettings> All { get; } = new[] { Low, Medium, High };
 
     public static GraphicsSettings? Find(string id) => All.FirstOrDefault(p => p.Id == id);

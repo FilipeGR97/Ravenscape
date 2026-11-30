@@ -34,6 +34,7 @@ public static class DataValidator
         Collect(errors, () => GameTextCatalog.Load(dataDirectory));
         Collect(errors, () => StartingKitLoader.LoadTools(dataDirectory));
         Collect(errors, () => AtmosphereLoader.Load(dataDirectory));
+        Collect(errors, () => RunEnergyLoader.Load(dataDirectory));
 
         // Cross-references only make sense once every file loads on its own.
         if (errors.Count == 0)

@@ -52,6 +52,38 @@ public sealed class DataValidatorTests : IDisposable
     }
 
     [Fact]
+    public void BuildingOfUnknownStyle_IsReported()
+    {
+        Replace("world/mundo.json", "\"style\": \"stone_house\"", "\"style\": \"glass_tower\"");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("unknown style 'glass_tower'"));
+    }
+
+    [Fact]
+    public void RegionWithUnknownAtmosphere_IsReported()
+    {
+        Replace("world/mundo.json", "\"atmosphere\": \"city\"", "\"atmosphere\": \"neon\"");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("unknown atmosphere 'neon'"));
+    }
+
+    [Fact]
+    public void BrokenRunEnergy_IsReportedEvenWithOtherErrors()
+    {
+        // Another file broken on its own stops the full content check; run_energy must still be read.
+        File.WriteAllText(Path.Combine(_dataDirectory, "world", "atmosphere.json"), "{ not json");
+        File.WriteAllText(Path.Combine(_dataDirectory, "world", "run_energy.json"), "{ not json");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("run_energy"));
+    }
+
+    [Fact]
     public void ResourceWithUnknownProduct_IsReported()
     {
         Replace("world/resource_nodes.json", "\"product\": \"ore_tin\"", "\"product\": \"ore_tinn\"");
