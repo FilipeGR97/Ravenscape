@@ -5,7 +5,8 @@ namespace Ravenscape.Client.Rendering;
 
 /// <summary>
 /// Draws a map straight from its collision grid, so what the player sees can never disagree
-/// with what the simulation allows. Floor and walls are instanced (one draw call each).
+/// with what the simulation allows. Loose walls are instanced (one draw call); walls that belong to a
+/// building are drawn by its <see cref="BuildingView"/>, with its style and roof.
 /// </summary>
 public partial class WorldRenderer : Node3D
 {
@@ -23,6 +24,7 @@ public partial class WorldRenderer : Node3D
 
     private readonly Dictionary<TilePosition, Node3D> _doorHinges = new();
     private readonly HashSet<TilePosition> _openDoors = new();
+    private readonly List<BuildingView> _buildings = new();
 
     public CollisionMap? Collision { get; private set; }
 
@@ -33,12 +35,20 @@ public partial class WorldRenderer : Node3D
             child.QueueFree();
         _doorHinges.Clear();
         _openDoors.Clear();
+        _buildings.Clear();
         Collision = map.Collision;
 
         foreach (var chunk in TerrainBuilder.BuildChunks(map))
             AddChild(chunk);
         AddChild(BuildWater(map.Collision));
-        AddChild(BuildWalls(map.Collision));
+        foreach (var footprint in map.Buildings)
+        {
+            var building = BuildingView.Create(footprint, map.Collision);
+            AddChild(building);
+            _buildings.Add(building);
+        }
+
+        AddChild(BuildWalls(map.Collision, tile => _buildings.Any(b => b.Covers(tile))));
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
             AddDoor(map.Collision, door);
     }
@@ -54,16 +64,39 @@ public partial class WorldRenderer : Node3D
         }
     }
 
+    /// <summary>Roofs hide while the player is inside their building (classic), so the interior shows.</summary>
+    public void UpdateRoofs(TilePosition playerTile)
+    {
+        foreach (var building in _buildings)
+            building.ShowRoof(!building.Covers(playerTile));
+    }
+
     /// <summary>
     /// Visual height of whatever stands on a tile, used to pick what the mouse is over.
     /// An open doorway is flat: clicking just past it must walk through, not close the door.
+    /// A shown roof counts too (clicking it picks the tile under it), except over doors, which keep
+    /// their own height so the door stays clickable.
     /// </summary>
-    public float TileHeight(TilePosition tile) => Collision?.GetTile(tile) switch
+    public float TileHeight(TilePosition tile)
     {
-        TileKind.Wall => WallHeight,
-        TileKind.Door when !_openDoors.Contains(tile) => DoorHeight,
-        _ => 0f,
-    };
+        var kind = Collision?.GetTile(tile);
+        float own = kind switch
+        {
+            TileKind.Wall => WallHeight,
+            TileKind.Door when !_openDoors.Contains(tile) => DoorHeight,
+            _ => 0f,
+        };
+        if (kind == TileKind.Door)
+            return own;
+
+        foreach (var building in _buildings)
+        {
+            if (building.RoofShown && building.Covers(tile))
+                return Mathf.Max(own, building.RoofHeightAt(tile));
+        }
+
+        return own;
+    }
 
     /// <summary>Flat translucent surface over every water tile; the sunken riverbed shows through it.</summary>
     private static MultiMeshInstance3D BuildWater(CollisionMap collision)
@@ -92,9 +125,9 @@ public partial class WorldRenderer : Node3D
         };
     }
 
-    private static MultiMeshInstance3D BuildWalls(CollisionMap collision)
+    private static MultiMeshInstance3D BuildWalls(CollisionMap collision, Func<TilePosition, bool> drawnByBuilding)
     {
-        var walls = collision.FindTiles(TileKind.Wall).ToList();
+        var walls = collision.FindTiles(TileKind.Wall).Where(tile => !drawnByBuilding(tile)).ToList();
         var mesh = new BoxMesh { Size = new Vector3(1f, WallHeight, 1f) };
         return Instanced(mesh, walls, WallHeight / 2f, _ => WallColor);
     }

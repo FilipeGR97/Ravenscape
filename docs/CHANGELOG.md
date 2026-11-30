@@ -43,6 +43,17 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Desempenho:** árvores e rochas são desenhadas com MultiMesh, em pedaços de 32×32 tiles. Na floresta, draw calls caíram de 1338 para ~122 (36 do mundo 3D) e triângulos de 1,08M para ~183k (`docs/PERFORMANCE.md`).
 - **Modo foto** para look-dev e capturas: `--photo=X,Z,GIRO,INCLINAÇÃO,DISTÂNCIA` e `--photo-hide-ui`.
 
+### Etapa 3 — Casas medievais
+- Os 9 prédios da vila deixaram de ser caixas cinza. Seguem as regras do kit modular de referência:
+  - **Casa enxaimel:** base de pedra, reboco creme entre vigas escuras (postes, travessas e mãos-francesas), **andar de cima em balanço**, telhado de terracota a 45° em fileiras de telha, chaminé de tijolo.
+  - **Casa de pedra:** paredes em fiadas de pedra com cantoneiras mais claras, telhado de ardósia a 50°.
+  - **Casa de palha:** paredes enxaimel baixas e telhado de quatro águas em **camadas de palha** com beiral fundo.
+  - Janelas com moldura verde, cruz e peitoril; venezianas nas casas de madeira. Batente e verga nas portas. Oitões preenchidos (com vigas nas casas de madeira).
+- **O telhado e o andar de cima somem quando o jogador entra** na casa (clássico), e voltam ao sair.
+- Clicar num telhado escolhe o tile embaixo dele (anda para dentro da casa); a porta continua clicável.
+- As paredes continuam saindo da grade de colisão: o desenho nunca discorda do que a simulação permite.
+- Cada casa custa 2 draw calls. Vila: ~168 draw calls e ~244k triângulos, a 218 FPS (`docs/PERFORMANCE.md`).
+
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 
 ### Decisões do dono

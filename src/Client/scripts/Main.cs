@@ -298,6 +298,7 @@ public partial class Main : Node3D
 
         _hud.ShowPosition(player.Tile);
         UpdateRegion(_photoTile ?? player.Tile); // Photo mode lights the photographed place.
+        _world.UpdateRoofs(player.Tile);
         _stillTicks = player.Tile == _lastPlayerTile ? _stillTicks + 1 : 0;
         _lastPlayerTile = player.Tile;
 

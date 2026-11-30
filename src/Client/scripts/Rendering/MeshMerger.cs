@@ -2,9 +2,9 @@ using Godot;
 
 namespace Ravenscape.Client.Rendering;
 
-/// <summary>One piece of a procedural model: a primitive shape, its colour and where it sits.</summary>
+/// <summary>One piece of a procedural model: a shape (primitive or custom, indexed), its colour and where it sits.</summary>
 /// <param name="JitterScale">Share of the model's wobble this piece takes; small details want less.</param>
-public readonly record struct MeshPart(PrimitiveMesh Mesh, Color Color, Transform3D Transform, float JitterScale = 1f);
+public readonly record struct MeshPart(Mesh Mesh, Color Color, Transform3D Transform, float JitterScale = 1f);
 
 /// <summary>
 /// Bakes several primitive pieces into one flat-shaded mesh with the colours in the vertices, so a
@@ -64,7 +64,7 @@ public static class MeshMerger
     private static void CollectTriangles(
         MeshPart part, float jitter, List<(Vector3, Vector3, Vector3, Vector3, Color)> into)
     {
-        var arrays = part.Mesh.GetMeshArrays();
+        var arrays = part.Mesh.SurfaceGetArrays(0);
         var source = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var sourceNormals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();

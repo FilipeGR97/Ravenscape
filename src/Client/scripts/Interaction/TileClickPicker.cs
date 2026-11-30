@@ -11,10 +11,10 @@ namespace Ravenscape.Client.Interaction;
 /// </summary>
 public partial class TileClickPicker : Node
 {
-    private const int RaySamples = 96;
+    private const int RaySamples = 160;
 
-    /// <summary>Must be at least the tallest thing on a tile (trees).</summary>
-    private const float TopOfWorld = 4f;
+    /// <summary>Must be at least the tallest thing on a tile (roof ridges, trees).</summary>
+    private const float TopOfWorld = 11f;
 
     private Camera3D? _camera;
     private CollisionMap? _collision;
