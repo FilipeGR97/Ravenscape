@@ -5,8 +5,8 @@ namespace Ravenscape.Client.Rendering;
 
 /// <summary>
 /// Draws a map straight from its collision grid, so what the player sees can never disagree
-/// with what the simulation allows. Loose walls are instanced (one draw call); walls that belong to a
-/// building are drawn by its <see cref="BuildingView"/>, with its style and roof.
+/// with what the simulation allows. Loose walls are dry-stone walls (<see cref="StoneWallBuilder"/>);
+/// walls that belong to a building are drawn by its <see cref="BuildingView"/>, with its style and roof.
 /// </summary>
 public partial class WorldRenderer : Node3D
 {
@@ -17,14 +17,18 @@ public partial class WorldRenderer : Node3D
     private const float DoorThickness = 0.15f;
     private const float DoorOpenDegrees = 95f;
 
-    private static readonly Color WallColor = new(0.55f, 0.53f, 0.50f);
     private static readonly Color DoorColor = new(0.45f, 0.28f, 0.14f);
 
     private readonly Dictionary<TilePosition, Node3D> _doorHinges = new();
     private readonly HashSet<TilePosition> _openDoors = new();
     private readonly List<BuildingView> _buildings = new();
+    private WorldMap? _map;
+    private GrassField? _grass;
 
     public CollisionMap? Collision { get; private set; }
+
+    /// <summary>Decides which fires cast real light; the graphics preset sets its limit.</summary>
+    public LightBudget Lights { get; private set; } = new();
 
     public void Build(WorldMap map)
     {
@@ -35,10 +39,13 @@ public partial class WorldRenderer : Node3D
         _openDoors.Clear();
         _buildings.Clear();
         Collision = map.Collision;
+        _map = map;
 
         foreach (var chunk in TerrainBuilder.BuildChunks(map))
             AddChild(chunk);
         AddChild(WaterBuilder.Build(map.Collision));
+        if (BridgeBuilder.Build(map.Collision, map.Ground) is { } bridges)
+            AddChild(bridges);
         foreach (var footprint in map.Buildings)
         {
             var building = BuildingView.Create(footprint, map.Collision);
@@ -46,9 +53,27 @@ public partial class WorldRenderer : Node3D
             _buildings.Add(building);
         }
 
-        AddChild(BuildWalls(map.Collision, tile => _buildings.Any(b => b.Covers(tile))));
+        var lampTiles = map.Decorations.Where(DecorationBuilder.ReplacesWall).Select(d => d.Position).ToHashSet();
+        var looseWalls = map.Collision.FindTiles(TileKind.Wall)
+            .Where(tile => !lampTiles.Contains(tile) && !_buildings.Any(b => b.Covers(tile)))
+            .ToList();
+        AddChild(StoneWallBuilder.Build(map.Collision, looseWalls, map.Decorations.Select(d => d.Position).ToHashSet()));
+        AddChild(DecorationBuilder.Build(map.Decorations));
+        Lights = new LightBudget { Name = "LightBudget" };
+        AddChild(Lights);
+        _grass = new GrassField { Name = "Grass" };
+        AddChild(_grass);
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
             AddDoor(map.Collision, door);
+    }
+
+    /// <summary>Replants the grass and sets the light budget for a graphics preset.</summary>
+    public void ApplyGraphics(GraphicsSettings settings)
+    {
+        if (_map is null || _grass is null)
+            return;
+        _grass.Plant(_map, settings.GrassPerTile, settings.GrassDistance);
+        Lights.MaxLights = settings.MaxFireLights;
     }
 
     public void SetOpenDoors(IReadOnlyList<TilePosition> openDoors)
@@ -94,43 +119,6 @@ public partial class WorldRenderer : Node3D
         }
 
         return own;
-    }
-
-    private static MultiMeshInstance3D BuildWalls(CollisionMap collision, Func<TilePosition, bool> drawnByBuilding)
-    {
-        var walls = collision.FindTiles(TileKind.Wall).Where(tile => !drawnByBuilding(tile)).ToList();
-        var mesh = new BoxMesh { Size = new Vector3(1f, WallHeight, 1f) };
-        return Instanced(mesh, walls, WallHeight / 2f, _ => WallColor);
-    }
-
-    private static MultiMeshInstance3D Instanced(Mesh mesh, List<TilePosition> tiles, float y, Func<TilePosition, Color> color)
-    {
-        // UseColors must be set before InstanceCount, or Godot allocates no colour buffer.
-        var multiMesh = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseColors = true,
-            Mesh = mesh,
-        };
-        multiMesh.InstanceCount = tiles.Count;
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            multiMesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, TileSpace.Center(tiles[i]) + new Vector3(0f, y, 0f)));
-            multiMesh.SetInstanceColor(i, color(tiles[i]));
-        }
-
-        return new MultiMeshInstance3D
-        {
-            Multimesh = multiMesh,
-            // Instance colours are authored in sRGB like every other colour here; without this flag
-            // Godot treats them as linear and the whole map looks washed out.
-            MaterialOverride = new StandardMaterial3D
-            {
-                VertexColorUseAsAlbedo = true,
-                VertexColorIsSrgb = true,
-                Roughness = 0.9f,
-            },
-        };
     }
 
     private void AddDoor(CollisionMap collision, TilePosition door)

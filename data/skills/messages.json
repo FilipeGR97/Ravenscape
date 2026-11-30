@@ -45,6 +45,10 @@
     "ui_run_on": "ligado",
     "ui_run_off": "desligado",
     "ui_compass": "Clique para olhar para o norte.",
+    "ui_graphics_changed": "Gráficos: {preset} (F4 troca).",
+    "ui_graphics_low": "Baixo",
+    "ui_graphics_medium": "Médio",
+    "ui_graphics_high": "Alto",
     "ui_save_failed_title": "Falha ao salvar",
     "ui_save_failed_on_exit": "Não foi possível salvar o jogo ({error}). Se fechar agora, o progresso desde o último save será perdido. Fechar mesmo assim? (Cancelar volta ao jogo para tentar de novo.)",
 

@@ -41,6 +41,12 @@ public static class GameTextKeys
     public const string RunOn = "ui_run_on";
     public const string RunOff = "ui_run_off";
     public const string CompassTooltip = "ui_compass";
+    public const string GraphicsChanged = "ui_graphics_changed";
+
+    /// <summary>"ui_graphics_low", "ui_graphics_medium", "ui_graphics_high": the preset names.</summary>
+    public static string GraphicsPreset(string preset) => $"ui_graphics_{preset}";
+
+    public static IReadOnlyList<string> GraphicsPresetNames { get; } = new[] { "low", "medium", "high" };
 
     /// <summary>"rejected_too_far" for TooFar, and so on for every <see cref="Protocol.ActionRejection"/>.</summary>
     public static string Rejected(Protocol.ActionRejection reason) =>
@@ -52,8 +58,9 @@ public static class GameTextKeys
             LevelTooLow, InventoryFull, MissingTool, LevelUp, CannotLightHere, FireLit, FireStart, ItemDropped, RunEnergyDepleted,
             ActionWalk, ActionChop, ActionMine, ActionOpenDoor, ActionCloseDoor, FireName, FireExamine,
             TabInventory, TabSkills, ToolBag, SkillProgress, SkillMax, LevelsFooter, LevelBanner, SaveFailedTitle, SaveFailedOnExit,
-            RunOrbTooltip, RunOn, RunOff, CompassTooltip,
+            RunOrbTooltip, RunOn, RunOff, CompassTooltip, GraphicsChanged,
         }
         .Concat(Enum.GetValues<Protocol.ActionRejection>().Select(Rejected))
+        .Concat(GraphicsPresetNames.Select(GraphicsPreset))
         .ToArray();
 }
