@@ -15,6 +15,8 @@ public static class TerrainMaterial
         shader_type spatial;
         render_mode diffuse_burley;
 
+        uniform float detail_near = 14.0;
+        uniform float detail_far = 34.0;
         varying vec3 world_pos;
 
         vec3 srgb_to_linear(vec3 c) {
@@ -72,11 +74,12 @@ public static class TerrainMaterial
                     else if (d < d2) { d2 = d; }
                 }
             }
-            float joint = smoothstep(0.02, 0.09, d2 - d1);
-            float tint = 0.80 + 0.28 * hash(nearest + 5.0);
+            // Soft on purpose (owner, 2026-11-30): light joints and gentle tint, so a plaza reads calm.
+            float joint = smoothstep(0.02, 0.11, d2 - d1);
+            float tint = 0.91 + 0.13 * hash(nearest + 5.0);
             // Rounded tops: each stone is a little brighter in the middle than at its rim.
-            float dome = 1.0 - 0.14 * smoothstep(0.15, 0.55, d1);
-            return mix(0.68, tint * dome, joint) + patches(p) * 0.6;
+            float dome = 1.0 - 0.07 * smoothstep(0.15, 0.55, d1);
+            return mix(0.82, tint * dome, joint) + patches(p) * 0.6;
         }
 
         // Planks run along X, 25 cm wide, with staggered butt joints.
@@ -102,6 +105,9 @@ public static class TerrainMaterial
                 : pattern == 2 ? cobbles(p)
                 : pattern == 3 ? planks(p)
                 : natural(p);
+            // Fine detail fades into the soft patches far away, where it would only shimmer and look busy.
+            float far = smoothstep(detail_near, detail_far, distance(world_pos, CAMERA_POSITION_WORLD));
+            shade = mix(shade, 1.0 + patches(p) * 0.7, far * 0.8);
             ALBEDO = srgb_to_linear(clamp(COLOR.rgb * shade, 0.0, 1.0));
             ROUGHNESS = 0.95;
             SPECULAR = 0.15;
