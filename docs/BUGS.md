@@ -11,8 +11,9 @@ Prioridades e regras em `CLAUDE.md`, seção 9. Todo bug corrigido ganha teste d
 - **Jogo exportado ainda não acha a pasta `data/`:** em desenvolvimento ela é lida direto do repositório. Ao fazer o primeiro export (Patch 10), copiar `data/` junto do executável e ajustar `DataPaths`.
 - **Largar um item faz ele sumir.** Itens no chão chegam junto com o loot (Patch 4). Até lá, Ctrl+clique destrói o item; use com cuidado.
 - **Minério ainda não tem uso** (forja no Patch 6) e **não há banco** (Patch 3). Por enquanto, largue o minério para continuar minerando.
-- **Arte, ícones e sons são provisórios:** formas simples seguindo os cartões de identidade, e sons gerados em código. A arte de verdade vem depois do portão de qualidade do Patch 2.5.
-- **Orbes de vida e de ataque especial** entram no Patch 4, quando existirem vida e especial. O minimapa e o orbe de corrida entram no Patch 2.5.
+- **Sons são provisórios** (gerados em código). A arte do Patch 2.5 é procedural e segue a Style Lock Sheet; os ícones são **ícones-base** desenhados em código, até a arte de itens do Patch 3.
+- **Orbes de vida e de ataque especial e hit splats na tela** entram no Patch 4, quando existir combate. Os hit splats já estão desenhados (veja `-- --ui-sheet`).
+- **A grama não se abre quando alguém passa** e não é salva por tile: é só visual e sai igual em toda partida.
 - **Árvores, rochas e fogueiras não são salvas:** ao abrir o jogo, todas estão disponíveis e as fogueiras somem.
 - **Personagens existentes não recebem ferramentas novas do kit inicial.** O kit só vai para personagem novo. Se um patch futuro colocar uma ferramenta nova no kit, entregar por migração do save.
 - **Som e animação do golpe têm ritmo próprio no cliente** (um golpe a cada 1,2 s), sem acompanhar as tentativas reais da simulação (a cada 4 ticks). Sincronizar quando houver animações de verdade.

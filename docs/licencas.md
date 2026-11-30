@@ -27,6 +27,7 @@ Registrar **antes do primeiro uso**. Planos gratuitos às vezes proíbem uso com
 | Asset | Origem (ferramenta ou pacote) | Licença | Data | Onde é usado |
 |---|---|---|---|---|
 | `src/Client/icon.svg` | Ícone padrão gerado pela Godot | MIT | 2026-11-28 | Ícone provisório do projeto |
+| `docs/art/style-lock/*.jpg` | Capturas do próprio Ravenscape (arte procedural feita em código, ADR 0005) | Do projeto | 2026-11-30 | Style Lock Sheet (`docs/art/STYLE_LOCK.md`); podem servir de referência de estilo para a IA, pois são arte nossa |
 
 ## Material que NÃO é asset
 

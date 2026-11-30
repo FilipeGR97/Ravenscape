@@ -79,6 +79,56 @@ Notas de cada patch, do mais recente para o mais antigo.
 - 5 draw calls por personagem (corpo, 2 braços, 2 pernas); as malhas são compartilhadas entre quem tem a mesma aparência.
 - O modo foto aceita câmera bem perto (1,2 m), para retratos do personagem.
 
+### Etapa 3 — Luzes, grama, ponte e ruínas
+- **Calçamento mais suave** (pedido do dono): rejunte mais claro e menos variação entre as pedras. De longe, todo detalhe fino do chão se desfaz em manchas suaves, sem tremer nem "agitar".
+- **Lampiões e tochas:**
+  - 8 lampiões na praça e nas entradas da vila, uma tocha ao lado de cada porta e tochas nas ruínas da terra selvagem.
+  - Ficam no mapa como **decorações** em tiles de parede (`decorations` em `mundo.json`, com testes). Mudam só o desenho, nunca a colisão.
+- **Fogo com chama, halo e luz que oscila.** Só as fontes mais próximas da câmera acendem luz de verdade (2, 4 ou 6, conforme o preset), dentro do orçamento de 4–6 luzes. As outras mantêm chama e halo. A fogueira ganhou anel de pedras e entra no mesmo orçamento.
+- **Ponte de verdade:** guarda-corpo com postes, corrimão e travessa, viga na borda e estacas descendo no rio. Sai sozinha do mapa: assoalho de madeira com água do lado ganha corrimão (`BridgeEdges`, com testes).
+- **Muros de pedra seca:** ruínas, a linha de pedras da terra selvagem e a borda do mundo deixaram de ser caixas cinza. São blocos de pedra empilhados, tortos e com o topo quebrado. A borda do mundo fica inteira; parede com tocha também.
+- **Grama com vento:** tufos em MultiMesh no chão natural, da cor do chão embaixo, balançando na mesma brisa das árvores. Somem aos poucos com a distância, sem "pular". Grama seca e mais rala na terra selvagem; nenhuma em trilha, calçamento ou areia.
+- **Floresta do Norte mais densa e sombria:**
+  - Chão novo de **musgo e agulhas** (mais escuro que a grama), com borda irregular que se mistura com os campos.
+  - O dobro de pinheiros no miolo da floresta.
+  - Névoa verde-escura no lugar da névoa clara.
+  - O resto do mapa não mudou.
+
+### Etapa 4 — UI skin v1
+- **Moldura própria desenhada em código:**
+  - aro de ferro iluminado de cima à esquerda;
+  - faixa de madeira e filete de latão fosco;
+  - rebites nos cantos;
+  - **asas de corvo** no topo dos painéis grandes.
+- Vale para o painel lateral, o chat, as dicas (tooltips) e as janelas.
+- **Abas, botões e slots** no mesmo estilo: aba ativa em madeira com filete de latão, slots afundados.
+- **Ícones-base desenhados:**
+  - tora com anéis no corte;
+  - minério com pedaços da cor do metal;
+  - machadinha, picareta e pederneira.
+- Os ícones têm contorno escuro e luz de cima à esquerda; a quantidade aparece em amarelo no canto. O nome e o "Examinar" aparecem ao passar o mouse.
+- **Hit splats prontos para o combate (Patch 4)**, com forma e cor juntas e reaproveitados de um pool:
+  - dano: estrela vermelha;
+  - bloqueio: escudo azul com 0;
+  - cura: gota verde.
+- Folha de UI para revisão: `-- --ui-sheet`.
+
+### Etapa 5 — Presets, capturas e Style Lock Sheet
+- **Presets de gráficos Baixo, Médio e Alto.** **F4** troca, o chat avisa e a escolha fica salva. Para uma partida só: `-- --graphics=low|medium|high`.
+- **O que cada preset muda:**
+  - sombras (cascatas e alcance);
+  - densidade e distância da grama;
+  - SSAO (desligado no Baixo);
+  - bloom só em chama e vidro de lampião (desligado no Baixo);
+  - MSAA;
+  - escala 3D (80% no Baixo);
+  - distância de desenho;
+  - quantas tochas acendem luz real.
+- **Desempenho medido nos 3 presets** em vila, floresta e terra selvagem (`docs/PERFORMANCE.md`). No Médio, a GTX 1650 em 1080p fica entre 150 e 163 FPS, com 50 a 119 draw calls. Tudo dentro do orçamento.
+- **Capturas de herói** (cidade, floresta, selvagem), retrato do personagem e folha de UI em `docs/art/style-lock/`.
+- **Style Lock Sheet** em `docs/art/STYLE_LOCK.md`, com a paleta exata, a linguagem de forma e as regras de luz e de interface. O **Prompt Base** foi refinado (`ART_PIPELINE.md`). **Aguardando aprovação do dono** (portão de qualidade).
+- As ações do jogador (cliques no mundo, no minimapa e no inventário) saíram do `Main` para `PlayerActions`.
+
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
 - O projeto aberto xrsps (emulador de Old School RuneScape) foi estudado só pela técnica. Os modelos, o mapa e as fontes dele são da Jagex e **não** são usados nem consultados como base.

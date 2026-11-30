@@ -64,6 +64,8 @@ Entregas:
 9. **Tiro de herói:** uma cena montada com 3 capturas (cidade, floresta, selvagem) para o dono aprovar.
 10. Medição de desempenho dentro do orçamento, nos 3 presets.
 
+**Status (2026-11-30):** as 10 entregas estão feitas. Capturas e Style Lock Sheet em `docs/art/STYLE_LOCK.md`; medição nos 3 presets em `docs/PERFORMANCE.md`. **Aguardando a aprovação do dono.**
+
 **Portão:** o dono aprova as 3 capturas e a medição de desempenho. **Só então** entra a produção em volume.
 
 ---

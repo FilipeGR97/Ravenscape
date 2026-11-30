@@ -65,20 +65,25 @@
 
 **Problema:** IA gera cada imagem num estilo ligeiramente diferente. A solução é **travar o estilo** com material nosso.
 
-**Style Lock Sheet** (criar no Patch 2.5, **com arte original gerada por nós e curada pelo dono**):
-- Uma folha com 6–10 conceitos **aprovados** que definem o estilo (prop, árvore, arma, armadura, monstro, ícone, interface).
-- Paleta por região (cores exatas).
-- A partir daí, as gerações seguintes usam **a folha aprovada** como referência de estilo (isso é arte nossa, não de terceiros).
+**Style Lock Sheet:** criada no Patch 2.5 em [`STYLE_LOCK.md`](STYLE_LOCK.md), com capturas do próprio jogo (arte procedural nossa) e a paleta exata. Status: aguardando aprovação do dono.
+- **Capturas de herói:** cidade, floresta e selvagem, mais o corpo base do personagem e a UI skin v1.
+- **Paleta:** do chão, dos prédios, do personagem e da interface, e a luz por lugar.
+- **Uso:** as gerações seguintes usam **a folha aprovada** como referência de estilo (é arte nossa, não de terceiros).
+- **Ainda falta:** conceitos de arma, armadura e monstro. Eles entram na folha quando forem aprovados (Patches 4 e 5).
 
-**Prompt Base (texto):** descrição fixa do estilo, a ser refinada no Patch 2.5. Estrutura:
+**Prompt Base (texto)**, refinado no Patch 2.5 a partir das capturas:
 ```
 [tipo de asset], [descrição específica do cartão de identidade],
-estilo: low-poly estilizado pintado à mão, formas simples e arredondadas,
-silhueta forte, cores chapadas com gradiente suave, sem fotorrealismo,
-paleta: [cores do cartão], fundo neutro cinza, vista 3/4, iluminação de cima-esquerda,
-sem brilho/emissão, sem texto, sem marca d'água
+estilo: low-poly facetado de faces planas, poucos polígonos, levemente irregular
+(nada perfeito de fábrica), aparência pintada à mão por cor chapada com gradiente
+suave de baixo para cima, silhueta forte e legível de cima a 15 metros,
+proporções levemente exageradas (cabeça e ombros um pouco maiores em pessoas),
+medieval rústico com toque arcano discreto, materiais foscos,
+paleta: [3 cores do cartão] sobre tons terrosos (terracota, creme, pedra cinza-areia,
+verde-musgo, madeira marrom), fundo neutro cinza, vista 3/4,
+iluminação de cima-esquerda, sem brilho/emissão, sem texto, sem marca d'água
 ```
-**Prompt negativo fixo:** fotorrealista, PBR, texturas ruidosas, neon, tecnologia futurista, plástico, símbolos ou logos de marcas, personagens de jogos existentes.
+**Prompt negativo fixo:** fotorrealista, PBR, texturas ruidosas, normal map detalhado, superfície lisa e perfeita, saturação de plástico, neon, brilho em equipamento, tecnologia futurista, símbolos ou logos de marcas, personagens ou interfaces de jogos existentes.
 
 > **Proibido** usar capturas de tela de outros jogos como imagem de referência/entrada em qualquer ferramenta de IA.
 
