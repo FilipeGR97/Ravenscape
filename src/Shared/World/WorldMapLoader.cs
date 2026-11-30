@@ -91,8 +91,9 @@ public static partial class WorldMapLoader
 
         var regions = WorldMapAreasParser.ParseRegions(model.Regions, collision, source);
         var buildings = WorldMapAreasParser.ParseBuildings(model.Buildings, collision, source);
+        var decorations = WorldMapDecorationsParser.Parse(model.Decorations, collision, source);
         string defaultAtmosphere = model.DefaultAtmosphere is null ? "fields" : RequireId(model.DefaultAtmosphere, source, "defaultAtmosphere");
-        return new WorldMap(id, name, collision, spawn, bots, objects, ground, regions, buildings, defaultAtmosphere);
+        return new WorldMap(id, name, collision, spawn, bots, objects, ground, regions, buildings, defaultAtmosphere, decorations);
     }
 
     /// <summary>Objects stand on floor tiles, one per tile. Whether the type exists is checked by the data validator.</summary>

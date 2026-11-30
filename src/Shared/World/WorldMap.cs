@@ -13,7 +13,8 @@ public sealed class WorldMap
         GroundMap? ground = null,
         IReadOnlyList<MapRegion>? regions = null,
         IReadOnlyList<BuildingFootprint>? buildings = null,
-        string defaultAtmosphere = "fields")
+        string defaultAtmosphere = "fields",
+        IReadOnlyList<MapDecoration>? decorations = null)
     {
         Id = id;
         Name = name;
@@ -25,6 +26,7 @@ public sealed class WorldMap
         Regions = regions ?? Array.Empty<MapRegion>();
         Buildings = buildings ?? Array.Empty<BuildingFootprint>();
         DefaultAtmosphere = defaultAtmosphere;
+        Decorations = decorations ?? Array.Empty<MapDecoration>();
     }
 
     public string Id { get; }
@@ -45,6 +47,9 @@ public sealed class WorldMap
     public IReadOnlyList<MapRegion> Regions { get; }
 
     public IReadOnlyList<BuildingFootprint> Buildings { get; }
+
+    /// <summary>Lamp posts and wall torches: looks only, on wall tiles.</summary>
+    public IReadOnlyList<MapDecoration> Decorations { get; }
 
     /// <summary>Atmosphere used where no region applies (open fields).</summary>
     public string DefaultAtmosphere { get; }

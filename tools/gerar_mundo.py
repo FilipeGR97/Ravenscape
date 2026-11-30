@@ -24,6 +24,7 @@ grid = [["." for _ in range(SIZE)] for _ in range(SIZE)]
 objects = []
 taken = set()
 buildings = []
+decorations = []
 
 
 def set_tile(x, z, symbol):
@@ -62,6 +63,15 @@ def house(x, z, w, h, door_side, style):
         "E": (x + w - 1, z + h // 2),
     }[door_side]
     set_tile(*door, "D")
+    # A torch on the wall beside the door, hanging outwards.
+    dx, dz = door
+    torch, facing = {
+        "N": ((dx - 1, dz), "north"),
+        "S": ((dx - 1, dz), "south"),
+        "W": ((dx, dz - 1), "west"),
+        "E": ((dx, dz - 1), "east"),
+    }[door_side]
+    decorations.append({"type": "wall_torch", "x": torch[0], "z": torch[1], "facing": facing})
     buildings.append({"x": x, "z": z, "width": w, "height": h, "style": style})
 
 
@@ -105,6 +115,13 @@ house(103, 136, 10, 8, "N", "thatched_cottage")
 house(132, 145, 9, 8, "N", "timber_house")
 house(146, 136, 10, 9, "N", "timber_house")
 
+# Lamp posts: the four corners of the square and one by each road into it. A post blocks its
+# tile like any wall (decorations only change the look).
+for x, z in [(115, 113), (141, 113), (115, 141), (141, 141),
+             (126, 111), (130, 143), (113, 126), (143, 130)]:
+    set_tile(x, z, "#")
+    decorations.append({"type": "lamp_post", "x": x, "z": z})
+
 # --- Wilderness border: a broken line of standing stones ------------------
 for x in range(1, SIZE - 1):
     if x % 9 not in (0, 1, 2):  # Gaps let players (and later bots) cross on purpose.
@@ -114,6 +131,8 @@ fill(126, 205, 130, 205, ",")  # The main road always crosses.
 for x0, z0 in [(40, 222), (90, 235), (170, 220), (210, 240)]:
     for i in range(rng.randint(3, 6)):
         set_tile(x0 + i, z0, "#")
+    # Someone keeps a torch burning on each ruin.
+    decorations.append({"type": "wall_torch", "x": x0, "z": z0, "facing": "south"})
 
 # --- Objects ---------------------------------------------------------------
 def scatter(type_id, x0, z0, x1, z1, chance):
@@ -174,6 +193,7 @@ data = {
     ],
     "rows": ["".join(row) for row in grid],
     "buildings": buildings,
+    "decorations": decorations,
     "objects": objects,
 }
 
@@ -182,4 +202,4 @@ out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="
 counts = {}
 for o in objects:
     counts[o["type"]] = counts.get(o["type"], 0) + 1
-print(f"Wrote {out} ({SIZE}x{SIZE}, {len(buildings)} buildings, objects: {counts})")
+print(f"Wrote {out} ({SIZE}x{SIZE}, {len(buildings)} buildings, {len(decorations)} decorations, objects: {counts})")

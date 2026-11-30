@@ -42,6 +42,16 @@ public sealed class DataValidatorTests : IDisposable
     }
 
     [Fact]
+    public void DecorationOfUnknownType_IsReported()
+    {
+        Replace("world/mundo.json", "\"type\": \"lamp_post\"", "\"type\": \"lamp_neon\"");
+
+        var errors = DataValidator.DataValidator.Validate(_dataDirectory);
+
+        Assert.Contains(errors, e => e.Contains("unknown type 'lamp_neon'"));
+    }
+
+    [Fact]
     public void ResourceWithUnknownProduct_IsReported()
     {
         Replace("world/resource_nodes.json", "\"product\": \"ore_tin\"", "\"product\": \"ore_tinn\"");

@@ -23,6 +23,8 @@ internal sealed class WorldMapFileModel
 
     public List<BuildingFileModel>? Buildings { get; set; }
 
+    public List<DecorationFileModel>? Decorations { get; set; }
+
     public string? DefaultAtmosphere { get; set; }
 }
 
@@ -56,6 +58,17 @@ internal sealed class BuildingFileModel
     public int? Height { get; set; }
 
     public string? Style { get; set; }
+}
+
+internal sealed class DecorationFileModel
+{
+    public string? Type { get; set; }
+
+    public int? X { get; set; }
+
+    public int? Z { get; set; }
+
+    public string? Facing { get; set; }
 }
 
 internal sealed class ObjectFileModel

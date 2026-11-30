@@ -105,6 +105,12 @@ public sealed class GameContent
                 yield return $"map '{Map.Id}': building at ({building.X}, {building.Z}) has unknown style '{building.Style}'. Known: {string.Join(", ", BuildingStyles.All)}.";
         }
 
+        foreach (var decoration in Map.Decorations)
+        {
+            if (!DecorationKinds.All.Contains(decoration.Kind))
+                yield return $"map '{Map.Id}': decoration at {decoration.Position} has unknown type '{decoration.Kind}'. Known: {string.Join(", ", DecorationKinds.All)}.";
+        }
+
         foreach (var node in ResourceNodes.Entries)
         {
             if (!Skills.TryGet(node.SkillId, out _))
