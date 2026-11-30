@@ -9,8 +9,9 @@ namespace Ravenscape.Client.UI;
 public partial class InventoryPanel : VBoxContainer
 {
     private const int Columns = 4;
-    private static readonly Vector2 SlotSize = new(64, 40);
-    private static readonly Color EmptySlot = new(1f, 1f, 1f, 0.06f);
+    private static readonly Vector2 SlotSize = new(64, 44);
+    private static readonly Color SlotFill = new(0.10f, 0.09f, 0.09f, 0.85f);
+    private static readonly Color SlotHover = new(0.18f, 0.15f, 0.12f, 0.9f);
 
     private readonly List<Button> _slots = new();
     private Catalog<ItemDefinition>? _items;
@@ -31,18 +32,10 @@ public partial class InventoryPanel : VBoxContainer
         for (int i = 0; i < InventoryRules.SlotCount; i++)
         {
             int slot = i;
-            var button = new Button
-            {
-                CustomMinimumSize = SlotSize,
-                FocusMode = FocusModeEnum.None,
-                ClipText = true,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            };
-            button.AddThemeFontSizeOverride("font_size", 11);
+            var button = SlotButton(SlotSize);
             button.Pressed += () => SlotClicked?.Invoke(slot, Input.IsKeyPressed(Key.Shift), Input.IsKeyPressed(Key.Ctrl));
             grid.AddChild(button);
             _slots.Add(button);
-            ShowEmpty(button);
         }
 
         // Tool bag: separate row, outside the 28 slots, so tools never take inventory space.
@@ -67,19 +60,10 @@ public partial class InventoryPanel : VBoxContainer
         for (int i = 0; i < _slots.Count; i++)
         {
             var stack = i < inventory.Count ? inventory[i] : null;
-            if (stack is null || _items is null || !_items.TryGet(stack.ItemId, out var item))
-            {
-                ShowEmpty(_slots[i]);
-                continue;
-            }
-
-            var button = _slots[i];
-            button.Text = stack.Quantity > 1 ? $"{item.Name}\n×{stack.Quantity}" : item.Name;
-            button.TooltipText = $"{item.Name}\n{item.Examine}";
-            var style = UiStyle.Slot(ItemIcons.ColorOf(item.Id));
-            button.AddThemeStyleboxOverride("normal", style);
-            button.AddThemeStyleboxOverride("hover", UiStyle.Slot(ItemIcons.ColorOf(item.Id).Lightened(0.2f)));
-            button.AddThemeStyleboxOverride("pressed", style);
+            ItemDefinition? item = null;
+            if (stack is not null && _items is not null && !_items.TryGet(stack.ItemId, out item))
+                item = null;
+            Fill(_slots[i], item, stack?.Quantity ?? 0);
         }
 
         _toolsLabel.Text = _texts?.Format(GameTextKeys.ToolBag) ?? string.Empty;
@@ -95,31 +79,26 @@ public partial class InventoryPanel : VBoxContainer
         {
             if (_items is null || !_items.TryGet(id, out var tool))
                 continue;
-            var slot = new Button
-            {
-                Text = tool.Name,
-                TooltipText = $"{tool.Name}\n{tool.Examine}",
-                CustomMinimumSize = new Vector2(88, 40),
-                FocusMode = FocusModeEnum.None,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ClipText = true,
-            };
-            slot.AddThemeFontSizeOverride("font_size", 10);
-            var style = UiStyle.Slot(ItemIcons.ColorOf(tool.Id));
-            slot.AddThemeStyleboxOverride("normal", style);
-            slot.AddThemeStyleboxOverride("hover", UiStyle.Slot(ItemIcons.ColorOf(tool.Id).Lightened(0.2f)));
-            slot.AddThemeStyleboxOverride("pressed", style);
+            var slot = SlotButton(SlotSize);
+            Fill(slot, tool, 1);
             _toolRow.AddChild(slot);
         }
     }
 
-    private static void ShowEmpty(Button button)
+    /// <summary>A recessed slot holding a drawn icon; the name and description show on hover.</summary>
+    public static Button SlotButton(Vector2 size)
     {
-        button.Text = string.Empty;
-        button.TooltipText = string.Empty;
-        var style = UiStyle.Slot(EmptySlot);
-        button.AddThemeStyleboxOverride("normal", style);
-        button.AddThemeStyleboxOverride("hover", style);
-        button.AddThemeStyleboxOverride("pressed", style);
+        var button = new Button { CustomMinimumSize = size, FocusMode = FocusModeEnum.None };
+        button.AddThemeStyleboxOverride("normal", UiStyle.Slot(SlotFill));
+        button.AddThemeStyleboxOverride("hover", UiStyle.Slot(SlotHover));
+        button.AddThemeStyleboxOverride("pressed", UiStyle.Slot(SlotFill.Darkened(0.3f)));
+        button.AddChild(new ItemIcon { Name = "Icon" });
+        return button;
+    }
+
+    public static void Fill(Button slot, ItemDefinition? item, int quantity)
+    {
+        slot.GetNode<ItemIcon>("Icon").Show(item, quantity);
+        slot.TooltipText = item is null ? string.Empty : $"{item.Name}\n{item.Examine}";
     }
 }

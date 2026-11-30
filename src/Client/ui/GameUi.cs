@@ -20,6 +20,7 @@ public partial class GameUi : Control
     private SkillsPanel _skills = null!;
     private ChatBox _chat = null!;
     private FeedbackLayer _feedback = null!;
+    private HitSplatLayer _splats = null!;
     private Label _hover = null!;
     private GameTextCatalog? _texts;
 
@@ -33,9 +34,12 @@ public partial class GameUi : Control
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
+        Theme = UiTheme.Build();
 
         _feedback = new FeedbackLayer();
         AddChild(_feedback);
+        _splats = new HitSplatLayer();
+        AddChild(_splats);
 
         _chat = new ChatBox();
         AddChild(_chat);
@@ -89,6 +93,13 @@ public partial class GameUi : Control
         Map.Configure(content);
         _inventory.Configure(content.Items, content.Texts);
         _skills.Configure(content.Skills, content.Combat.CombatLevel, content.Texts);
+        if (UiSheet.Requested)
+        {
+            var sheet = new UiSheet();
+            AddChild(sheet);
+            sheet.Fill(content.Items.Entries, _splats);
+            MoveChild(_splats, -1); // On the sheet the splats sit over the panel.
+        }
     }
 
     public void ShowPlayerState(PlayerStateMessage state)

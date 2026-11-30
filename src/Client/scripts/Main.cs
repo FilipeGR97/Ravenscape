@@ -25,9 +25,7 @@ namespace Ravenscape.Client;
 /// </summary>
 public partial class Main : Node3D
 {
-    private const int StillTicksToHideMarker = 2;
     private static readonly Color RefusalColor = new(1f, 0.8f, 0.45f);
-    private static readonly Color ExamineColor = new(0.75f, 0.85f, 1f);
 
     private GameConnectionNode _connection = null!;
     private DebugHud _hud = null!;
@@ -40,15 +38,15 @@ public partial class Main : Node3D
     private DestinationMarker _marker = null!;
     private SoundPlayer _sounds = null!;
     private AtmosphereController _atmosphere = null!;
+    private GraphicsController _graphics = null!;
     private string? _currentRegionId;
     private GameContent? _content;
     private PlayerStateMessage? _playerState;
     private HashSet<TilePosition> _openDoors = new();
     private int? _playerEntityId;
     private bool _cameraFollowsPlayer;
-    private TilePosition? _lastPlayerTile;
-    private int _stillTicks;
     private TilePosition? _photoTile;
+    private PlayerActions? _actions;
 
     public override void _Ready()
     {
@@ -65,6 +63,8 @@ public partial class Main : Node3D
         _sounds = GetNode<SoundPlayer>("Sounds");
         _atmosphere = new AtmosphereController();
         AddChild(_atmosphere);
+        _graphics = new GraphicsController();
+        AddChild(_graphics);
 
         _connection.MessageReceived += OnMessageReceived;
         _connection.ConnectionFailed += _hud.ShowError;
@@ -78,6 +78,7 @@ public partial class Main : Node3D
         _ui.Map.WalkRequested += OnMinimapWalk;
         _ui.Map.RunToggleRequested += OnRunToggle;
         _ui.Map.CompassClicked += _camera.FaceNorth;
+        _graphics.Changed += OnGraphicsChanged;
 
         if (!TryLoadContent())
             return;
@@ -97,6 +98,7 @@ public partial class Main : Node3D
         _ui.Map.WalkRequested -= OnMinimapWalk;
         _ui.Map.RunToggleRequested -= OnRunToggle;
         _ui.Map.CompassClicked -= _camera.FaceNorth;
+        _graphics.Changed -= OnGraphicsChanged;
     }
 
     private bool TryLoadContent()
@@ -114,6 +116,8 @@ public partial class Main : Node3D
         }
 
         _world.Build(_content.Map);
+        _actions = new PlayerActions(_connection, _content, _objects, _marker, _ui);
+        _graphics.Configure(GetNode<WorldEnvironment>("WorldEnvironment"), GetNode<DirectionalLight3D>("Sun"), _camera, _world);
         _picker.Configure(_camera.Camera, _content.Map.Collision, tile => Mathf.Max(_world.TileHeight(tile), _objects.HeightAt(tile)));
         _ui.Configure(_content);
         _atmosphere.Configure(_content, GetNode<WorldEnvironment>("WorldEnvironment"), GetNode<DirectionalLight3D>("Sun"));
@@ -126,75 +130,24 @@ public partial class Main : Node3D
     private string Text(string key, params (string Name, string Value)[] args) =>
         _content!.Texts.Format(key, args.ToDictionary(a => a.Name, a => a.Value));
 
+    private void OnGraphicsChanged(GraphicsSettings preset) =>
+        _ui.AddChatLine(Text(GameTextKeys.GraphicsChanged, ("preset", Text(GameTextKeys.GraphicsPreset(preset.Id)))));
+
     private void OnSaveRequested() => _connection.Send(new RequestSaveCommand());
 
     private void OnSaveFailedOnExit(string error) => _ui.AskToQuitWithoutSaving(error, _connection.Quit);
 
-    private void OnTileClicked(TilePosition tile, bool examine)
-    {
-        if (_content is null)
-            return;
-        if (examine)
-        {
-            Examine(tile);
-            return;
-        }
+    private void OnTileClicked(TilePosition tile, bool examine) => _actions?.ClickTile(tile, examine);
 
-        // A snapshot from before this click must not count toward "player stopped".
-        _stillTicks = 0;
-        if (_objects.TryGet(tile, out var obj) && obj.Kind == WorldObjectKind.ResourceNode)
-        {
-            _marker.HideMarker();
-            _connection.Send(new GatherCommand(tile));
-        }
-        else if (_content.Map.Collision.GetTile(tile) == TileKind.Door)
-        {
-            _marker.HideMarker();
-            _connection.Send(new InteractDoorCommand(tile));
-        }
-        else
-        {
-            _marker.ShowAt(tile);
-            _connection.Send(new MoveToCommand(tile));
-        }
-    }
-
-    private void OnMinimapWalk(TilePosition tile)
-    {
-        _stillTicks = 0;
-        _marker.ShowAt(tile);
-        _connection.Send(new MoveToCommand(tile));
-    }
+    private void OnMinimapWalk(TilePosition tile) => _actions?.WalkTo(tile);
 
     private void OnRunToggle(bool running) => _connection.Send(new SetRunCommand(running));
 
     private void OnHoverChanged(TilePosition? tile) =>
         _ui.SetHoverText(tile is { } t && _content is not null ? WorldDescriptions.ActionText(_content, _objects, _openDoors, t) : null);
 
-    private void Examine(TilePosition tile)
-    {
-        if (_content is not null && WorldDescriptions.ExamineText(_content, _objects, tile) is { } text)
-            _ui.AddChatLine(text, ExamineColor);
-    }
-
-    private void OnInventorySlotClicked(int slot, bool examine, bool drop)
-    {
-        if (_content is null || _playerState?.Inventory.ElementAtOrDefault(slot) is not { } stack
-            || !_content.Items.TryGet(stack.ItemId, out var item))
-            return;
-
-        if (drop)
-        {
-            _connection.Send(new DropItemCommand(slot));
-            return;
-        }
-
-        // Logs light a fire; anything else (for now) just shows its description.
-        if (!examine && _content.Fires.Contains(item.Id))
-            _connection.Send(new LightFireCommand(slot));
-        else
-            _ui.AddChatLine(item.Examine, ExamineColor);
-    }
+    private void OnInventorySlotClicked(int slot, bool examine, bool drop) =>
+        _actions?.ClickInventorySlot(slot, examine, drop, _playerState?.Inventory.ElementAtOrDefault(slot));
 
     private void OnToolStrike(int entityId, EntityActivity activity)
     {
@@ -299,11 +252,6 @@ public partial class Main : Node3D
         _hud.ShowPosition(player.Tile);
         UpdateRegion(_photoTile ?? player.Tile); // Photo mode lights the photographed place.
         _world.UpdateRoofs(player.Tile);
-        _stillTicks = player.Tile == _lastPlayerTile ? _stillTicks + 1 : 0;
-        _lastPlayerTile = player.Tile;
-
-        // Arrived, or stopped short (wall target, blocked path): either way the walk is over.
-        if (_marker.Tile == player.Tile || _stillTicks >= StillTicksToHideMarker)
-            _marker.HideMarker();
+        _actions?.TrackPlayer(player.Tile);
     }
 }
