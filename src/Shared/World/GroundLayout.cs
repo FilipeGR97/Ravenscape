@@ -48,7 +48,7 @@ public sealed class GroundLayout
         var own = _ground.At(tile);
         if (IsOverlay(own))
         {
-            var cut = SingleCorner(corner => Differs(tile, corner, own));
+            var cut = SingleCorner(corner => Differs(tile, corner));
             return cut is { } corner
                 ? new TileSurface(WornGround, own, OverlayShape.CutCorner, corner)
                 : new TileSurface(WornGround, own, OverlayShape.Full, TileCorner.NorthWest);
@@ -84,11 +84,14 @@ public sealed class GroundLayout
         return found;
     }
 
-    /// <summary>A paved corner is cut when all three tiles around it are different ground.</summary>
-    private bool Differs(TilePosition tile, TileCorner corner, GroundKind kind)
+    /// <summary>
+    /// A paved corner is cut when all three tiles around it are natural ground. Where two pavings
+    /// meet (a path onto a bridge, a road into a square) the joint stays square.
+    /// </summary>
+    private bool Differs(TilePosition tile, TileCorner corner)
     {
         var (side, front, diagonal) = Around(tile, corner);
-        return IsDifferent(side, kind) && IsDifferent(front, kind) && IsDifferent(diagonal, kind);
+        return IsNatural(side) && IsNatural(front) && IsNatural(diagonal);
     }
 
     /// <summary>A natural corner is filled when both tiles beside it carry the same paving.</summary>
@@ -107,8 +110,8 @@ public sealed class GroundLayout
         return (new TilePosition(tile.X + toward.DX, tile.Z), new TilePosition(tile.X, tile.Z + toward.DZ), tile.Step(toward));
     }
 
-    private bool IsDifferent(TilePosition neighbour, GroundKind kind) =>
-        !IsNeutral(neighbour) && _ground.At(neighbour) != kind;
+    private bool IsNatural(TilePosition neighbour) =>
+        !IsNeutral(neighbour) && !IsOverlay(_ground.At(neighbour));
 
     /// <summary>
     /// Walls and the map edge neither cut nor fill: buildings hide the ground under their walls, and

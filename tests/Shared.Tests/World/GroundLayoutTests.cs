@@ -113,6 +113,19 @@ public sealed class GroundLayoutTests
     }
 
     [Fact]
+    public void PathMeetingAnotherPaving_StaysSquare()
+    {
+        // A path running into a stone square: the square's north-west corner touches the path,
+        // so it is not rounded off even though grass lies to its north.
+        var layout = Layout(
+            "....",
+            ".,::",
+            "..::");
+
+        Assert.Equal(OverlayShape.Full, layout.At(new TilePosition(2, 1)).Shape);
+    }
+
+    [Fact]
     public void WallsAndTheMapEdge_NeitherCutNorFill()
     {
         // A paved courtyard corner against walls stays square, as does a road at the map edge.

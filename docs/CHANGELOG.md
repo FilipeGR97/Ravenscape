@@ -60,7 +60,14 @@ Notas de cada patch, do mais recente para o mais antigo.
   - **Chão feito pelo homem** (trilha, calçamento, assoalho) fica por cima com **borda nítida**. Em volta dele a grama fica levemente gasta, puxando para terra.
 - **Curvas e diagonais arredondadas sozinhas:** onde a borda vira, o tile é cortado na diagonal (canto de fora cortado, canto de dentro preenchido). Uma escada de tiles vira uma estrada diagonal lisa. Ninguém precisa desenhar esses formatos no mapa: saem dos vizinhos (`GroundLayout`, com testes).
 - **Detalhe pintado sem textura de imagem** (shader procedural): manchas e tufos na grama, pedrinhas na trilha, **calçamento de pedras com rejunte** e tábuas com emendas no assoalho. O calçamento escurece um pouco na beirada, como meio-fio gasto.
+- Onde dois chãos feitos se encontram (trilha e ponte, estrada e praça), a junção fica reta. O arredondamento só acontece contra chão natural.
 - **Desempenho:** mesmo número de draw calls (vila: 168).
+
+### Etapa 3 — Água com espuma
+- **A água sabe a distância até a margem** (`WaterDepthMap`, com testes): é clara e rasa junto à margem e escurece no meio do rio.
+- **Espuma na beira:** uma faixa branca ondulada que "respira" (avança e recua devagar), com bolhas e uma segunda linha mais fina por fora.
+- **Ondulação** lenta que se desloca na superfície, e um leve sobe-e-desce da água.
+- Toda a água é uma malha só (1 draw call), sem textura de imagem.
 
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
