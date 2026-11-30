@@ -54,7 +54,7 @@ public partial class OrbitCamera : Node3D
 
     /// <summary>
     /// Fixes the view on a spot and stops following anyone (dev photo mode). The distance may go
-    /// past the player's zoom limit, for wide establishing shots.
+    /// past the player's zoom limits both ways: wide establishing shots and close character portraits.
     /// </summary>
     public void Park(Vector3 focus, float yawDegrees, float pitchDegrees, float distance)
     {
@@ -63,8 +63,10 @@ public partial class OrbitCamera : Node3D
         _focus = focus;
         _yaw = yawDegrees;
         _pitch = ClampPitch(pitchDegrees);
-        _distance = Mathf.Max(distance, MinDistance);
+        _distance = Mathf.Max(distance, PortraitDistance);
     }
+
+    private const float PortraitDistance = 1.2f;
 
     public void FocusOn(Vector3 point) => _focus = point;
 

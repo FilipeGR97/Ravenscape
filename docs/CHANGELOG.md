@@ -69,6 +69,16 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Ondulação** lenta que se desloca na superfície, e um leve sobe-e-desce da água.
 - Toda a água é uma malha só (1 draw call), sem textura de imagem.
 
+### Etapa 3 — Corpo base do personagem
+- **A cápsula virou gente:** um corpo low-poly facetado, nosso, em escala real (1,8 m), com cabeça levemente maior e ombros marcados para ler bem com a câmera alta.
+- **Estrutura clássica de 7 partes:** cabeça e cabelo, barba, tronco, braços, mãos, pernas e pés. Mais **5 cores trocáveis**: cabelo, túnica, calça, botas e pele (`CharacterAppearance`, com testes). Estilos: cabelo curto, longo ou careca; sem barba, barba cheia ou bigode.
+- Túnica com barra, cinto de couro com fivela de latão (fosca, Regra do Brilho), gola, rosto com olhos, sobrancelhas, nariz e orelhas.
+- **Animação em código:** ao andar, pernas e braços balançam em oposição e o corpo sobe e desce. O passo acompanha a distância percorrida, então o pé não desliza. Correndo, o passo é mais largo e o corpo inclina para a frente. Parado, ele respira de leve.
+- **A ferramenta vai na mão direita** e o braço inteiro faz o golpe: sobe devagar por cima da cabeça e desce rápido.
+- Cada bot tem um visual próprio e estável (o mesmo bot sempre tem a mesma aparência). Escolher e salvar a aparência fica para o Patch 4, junto com o equipamento.
+- 5 draw calls por personagem (corpo, 2 braços, 2 pernas); as malhas são compartilhadas entre quem tem a mesma aparência.
+- O modo foto aceita câmera bem perto (1,2 m), para retratos do personagem.
+
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
 - O projeto aberto xrsps (emulador de Old School RuneScape) foi estudado só pela técnica. Os modelos, o mapa e as fontes dele são da Jagex e **não** são usados nem consultados como base.

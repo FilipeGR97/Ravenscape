@@ -17,15 +17,21 @@ public static class MeshMerger
     private const float TopShade = 1.08f;
 
     /// <param name="jitter">How far (in metres) vertices wobble, so shapes look hand-made, not perfect.</param>
-    public static ArrayMesh MergeFlat(IReadOnlyList<MeshPart> parts, float jitter, Material material)
+    /// <param name="shadeSpan">
+    /// Heights the bottom-to-top shade runs between. By default the mesh's own; a jointed model
+    /// passes the whole body's, so its limbs and torso shade as one figure with no seam at the joints.
+    /// </param>
+    /// <param name="origin">Subtracted from every vertex: pieces modelled in place, pivoting at a joint.</param>
+    public static ArrayMesh MergeFlat(
+        IReadOnlyList<MeshPart> parts, float jitter, Material material, Vector2? shadeSpan = null, Vector3 origin = default)
     {
         ArgumentNullException.ThrowIfNull(parts);
         var triangles = new List<(Vector3 A, Vector3 B, Vector3 C, Vector3 Outward, Color Color)>();
         foreach (var part in parts)
             CollectTriangles(part, jitter, triangles);
 
-        float minY = triangles.Count == 0 ? 0f : triangles.Min(t => Mathf.Min(t.A.Y, Mathf.Min(t.B.Y, t.C.Y)));
-        float maxY = triangles.Count == 0 ? 1f : triangles.Max(t => Mathf.Max(t.A.Y, Mathf.Max(t.B.Y, t.C.Y)));
+        float minY = shadeSpan?.X ?? (triangles.Count == 0 ? 0f : triangles.Min(t => Mathf.Min(t.A.Y, Mathf.Min(t.B.Y, t.C.Y))));
+        float maxY = shadeSpan?.Y ?? (triangles.Count == 0 ? 1f : triangles.Max(t => Mathf.Max(t.A.Y, Mathf.Max(t.B.Y, t.C.Y))));
         float span = Mathf.Max(maxY - minY, 0.01f);
 
         var vertices = new Vector3[triangles.Count * 3];
@@ -40,11 +46,11 @@ public static class MeshMerger
                 (b, c) = (c, b);
             var normal = -(b - a).Cross(c - a).Normalized();
 
-            float height = ((a.Y + b.Y + c.Y) / 3f - minY) / span;
+            float height = Mathf.Clamp(((a.Y + b.Y + c.Y) / 3f - minY) / span, 0f, 1f);
             var shaded = color * Mathf.Lerp(BottomShade, TopShade, height);
             shaded.A = 1f;
             int v = i * 3;
-            (vertices[v], vertices[v + 1], vertices[v + 2]) = (a, b, c);
+            (vertices[v], vertices[v + 1], vertices[v + 2]) = (a - origin, b - origin, c - origin);
             normals[v] = normals[v + 1] = normals[v + 2] = normal;
             colors[v] = colors[v + 1] = colors[v + 2] = shaded;
         }

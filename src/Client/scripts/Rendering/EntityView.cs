@@ -6,24 +6,20 @@ using Ravenscape.Shared.World;
 namespace Ravenscape.Client.Rendering;
 
 /// <summary>
-/// Placeholder body for a player or bot. The simulation moves it one tile per tick (two when
-/// running); this view glides between those tiles over one tick so movement looks smooth, never
-/// ahead of the server. A run passes through the tile in between, so it follows the real path.
+/// A player or bot on screen. The simulation moves it one tile per tick (two when running); this
+/// view glides between those tiles over one tick so movement looks smooth, never ahead of the
+/// server. A run passes through the tile in between, so it follows the real path.
 /// </summary>
 public partial class EntityView : Node3D
 {
-    private const float BodyRadius = 0.3f;
-    /// <summary>Placeholder at real human scale (1.8 m), so greybox proportions are honest.</summary>
-    private const float BodyHeight = 1.8f;
     private const float NameHeight = 2.3f;
     private const float TurnSharpness = 12f;
 
     /// <summary>Farther than this between two snapshots means a teleport or spawn: snap, do not glide.</summary>
     private const int SnapDistanceTiles = 2;
 
-    private static readonly Color PlayerColor = new(0.25f, 0.45f, 0.85f);
-    private static readonly Color BotColor = new(0.85f, 0.55f, 0.2f);
-
+    private CharacterModel _model = null!;
+    private Vector3 _lastPosition;
     private Vector3 _from;
     private Vector3? _via;
     private Vector3 _to;
@@ -40,23 +36,13 @@ public partial class EntityView : Node3D
     {
         EntityId = snapshot.EntityId;
         Name = $"Entity_{snapshot.EntityId}";
-        var color = snapshot.Kind == EntityKind.Player ? PlayerColor : BotColor;
-        var material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.6f };
 
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new CapsuleMesh { Radius = BodyRadius, Height = BodyHeight },
-            Position = new Vector3(0f, BodyHeight / 2f, 0f),
-            MaterialOverride = material,
-        });
-
-        // Small "nose" shows which way the entity faces.
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.15f, 0.15f, 0.25f) },
-            Position = new Vector3(0f, BodyHeight * 0.75f, BodyRadius),
-            MaterialOverride = material,
-        });
+        // Until characters are created and saved (Patch 4), bots get a stable look from their id.
+        var look = snapshot.Kind == EntityKind.Player
+            ? CharacterAppearance.Default
+            : CharacterAppearance.Varied(snapshot.EntityId);
+        _model = CharacterModel.Create(look);
+        AddChild(_model);
 
         AddChild(new Label3D
         {
@@ -92,7 +78,10 @@ public partial class EntityView : Node3D
         if (direction.LengthSquared() > 0.0001f)
             _targetYaw = Mathf.Atan2(direction.X, direction.Z);
         if (snap)
+        {
             Position = target;
+            _lastPosition = target; // A teleport is not a sprint: no burst of leg swing.
+        }
     }
 
     public override void _Process(double delta)
@@ -108,7 +97,11 @@ public partial class EntityView : Node3D
             ? (t < 0.5f ? _from.Lerp(via, t * 2f) : via.Lerp(_to, (t * 2f) - 1f))
             : _from.Lerp(_to, t);
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, 1f - Mathf.Exp(-TurnSharpness * step)), 0f);
+
+        float speed = step > 0f ? Position.DistanceTo(_lastPosition) / step : 0f;
+        _lastPosition = Position;
         AnimateWork(step);
+        _model.Animate(step, speed);
     }
 
     /// <summary>Raised at the bottom of each tool swing, so the scene can play the matching sound.</summary>
@@ -132,8 +125,7 @@ public partial class EntityView : Node3D
         _pickaxe ??= CreateTool(isPickaxe: true);
         _hatchet.Visible = activity == EntityActivity.Woodcutting;
         _pickaxe.Visible = activity == EntityActivity.Mining;
-        _hatchet.RotationDegrees = Vector3.Zero;
-        _pickaxe.RotationDegrees = Vector3.Zero;
+        _model.HoldWorkArm(null);
         Scale = Vector3.One;
     }
 
@@ -161,33 +153,37 @@ public partial class EntityView : Node3D
             return;
         }
 
-        // Raise slowly, strike fast: reads as effort from far away.
-        float angle = phase < 0.7f ? Mathf.Lerp(0f, -120f, phase / 0.7f) : Mathf.Lerp(-120f, 10f, (phase - 0.7f) / 0.3f);
-        _tool.RotationDegrees = new Vector3(angle, 0f, 0f);
+        // The whole arm swings the tool: raise slowly over the head, strike fast to the front.
+        // Reads as effort from far away.
+        float angle = phase < 0.7f ? Mathf.Lerp(-25f, -165f, phase / 0.7f) : Mathf.Lerp(-165f, -70f, (phase - 0.7f) / 0.3f);
+        _model.HoldWorkArm(angle);
         if (Mathf.FloorToInt(before / SwingSeconds) != Mathf.FloorToInt(_swingTime / SwingSeconds))
             ToolStrike?.Invoke(Activity);
     }
 
-    /// <summary>Placeholder tools: a hatchet has a flat blade, a pickaxe a long pointed head across the handle.</summary>
+    /// <summary>
+    /// Placeholder tools held in the right hand, the handle continuing the arm's line: a hatchet has
+    /// a flat blade, a pickaxe a long pointed head across the handle.
+    /// </summary>
     private Node3D CreateTool(bool isPickaxe)
     {
-        var pivot = new Node3D { Position = new Vector3(0.28f, BodyHeight * 0.62f, 0.1f), Visible = false };
-        pivot.AddChild(new MeshInstance3D
+        var grip = new Node3D { Position = CharacterModel.HandInArm, Visible = false };
+        grip.AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.05f, 0.6f) },
-            Position = new Vector3(0f, 0f, 0.3f),
+            Mesh = new BoxMesh { Size = new Vector3(0.045f, 0.6f, 0.045f) },
+            Position = new Vector3(0f, -0.24f, 0f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHandleColor },
         });
-        pivot.AddChild(new MeshInstance3D
+        grip.AddChild(new MeshInstance3D
         {
             Mesh = isPickaxe
-                ? new BoxMesh { Size = new Vector3(0.05f, 0.46f, 0.06f) }
-                : new BoxMesh { Size = new Vector3(0.03f, 0.2f, 0.14f) },
-            Position = isPickaxe ? new Vector3(0f, 0f, 0.58f) : new Vector3(0f, 0.08f, 0.55f),
+                ? new BoxMesh { Size = new Vector3(0.05f, 0.06f, 0.46f) }
+                : new BoxMesh { Size = new Vector3(0.03f, 0.14f, 0.18f) },
+            Position = isPickaxe ? new Vector3(0f, -0.5f, 0f) : new Vector3(0f, -0.47f, 0.08f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = ToolHeadColor },
         });
-        AddChild(pivot);
-        return pivot;
+        _model.ToolArm.AddChild(grip);
+        return grip;
     }
 
     private const float SwingSeconds = 1.2f;
