@@ -36,6 +36,13 @@ Notas de cada patch, do mais recente para o mais antigo.
 - Save no schema v4 (energia e estado da corrida); saves antigos ganham backup e começam descansados.
 - Painel lateral passou para o canto inferior direito (layout clássico) e cabe em telas de 648 px de altura.
 
+### Etapa 3 — Vegetação e rochas
+- **Árvores e rochas novas, low-poly facetadas:** pinheiro em quatro camadas, freixo de copa redonda com galho, cedro em andares achatados sobre tronco vermelho, toco com raiz, pedras com pedrinha ao lado e **veios de minério na superfície** (foscos, Regra do Brilho).
+- Cada árvore e rocha tem **giro, tamanho e tom próprios** (fixos por tile), então nenhuma vizinha é igual.
+- **Vento leve nas copas:** a base fica parada, o topo balança; cada árvore no seu ritmo, todas na mesma direção.
+- **Desempenho:** árvores e rochas são desenhadas com MultiMesh, em pedaços de 32×32 tiles. Na floresta, draw calls caíram de 1338 para ~122 (36 do mundo 3D) e triângulos de 1,08M para ~183k (`docs/PERFORMANCE.md`).
+- **Modo foto** para look-dev e capturas: `--photo=X,Z,GIRO,INCLINAÇÃO,DISTÂNCIA` e `--photo-hide-ui`.
+
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 
 ### Decisões do dono

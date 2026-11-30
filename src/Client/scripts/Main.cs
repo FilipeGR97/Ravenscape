@@ -2,6 +2,7 @@ using Godot;
 using Ravenscape.Client.Audio;
 using Ravenscape.Client.CameraControl;
 using Ravenscape.Client.Data;
+using Ravenscape.Client.Diagnostics;
 using Ravenscape.Client.Interaction;
 using Ravenscape.Client.Networking;
 using Ravenscape.Client.Rendering;
@@ -47,6 +48,7 @@ public partial class Main : Node3D
     private bool _cameraFollowsPlayer;
     private TilePosition? _lastPlayerTile;
     private int _stillTicks;
+    private TilePosition? _photoTile;
 
     public override void _Ready()
     {
@@ -117,6 +119,7 @@ public partial class Main : Node3D
         _atmosphere.Configure(_content, GetNode<WorldEnvironment>("WorldEnvironment"), GetNode<DirectionalLight3D>("Sun"));
         _atmosphere.SetAtmosphere(_content.Map.AtmosphereAt(_content.Map.PlayerSpawn));
         _camera.FocusOn(TileSpace.Center(_content.Map.PlayerSpawn));
+        _photoTile = PhotoMode.Apply(_camera, new[] { GetNode<CanvasLayer>("Ui"), GetNode<CanvasLayer>("Hud"), GetNode<CanvasLayer>("PerformanceOverlay") });
         return true;
     }
 
@@ -294,7 +297,7 @@ public partial class Main : Node3D
         }
 
         _hud.ShowPosition(player.Tile);
-        UpdateRegion(player.Tile);
+        UpdateRegion(_photoTile ?? player.Tile); // Photo mode lights the photographed place.
         _stillTicks = player.Tile == _lastPlayerTile ? _stillTicks + 1 : 0;
         _lastPlayerTile = player.Tile;
 

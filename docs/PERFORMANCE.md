@@ -12,6 +12,7 @@ Orçamentos e medições. Os orçamentos vêm de [`art/ART_BIBLE.md`](art/ART_BI
    tools\jogar.cmd --resolution 1920x1080 --disable-vsync -- --perf-report=10
    ```
    As linhas `[Perf]` saem no terminal. Copie o resultado para a tabela de medições abaixo.
+3. Para medir sempre do mesmo lugar, use o **modo foto**: `--photo=X,Z,GIRO,INCLINAÇÃO,DISTÂNCIA` para a câmera no tile (X, Z) em vez de seguir o jogador (giro 0 = olhando para o norte). Com `--photo-hide-ui` a interface some (para as capturas de herói). Exemplo: `-- --perf-report=10 --photo=40,24,30,35,22`.
 
 ## Orçamentos
 
@@ -37,6 +38,7 @@ Orçamentos e medições. Os orçamentos vêm de [`art/ART_BIBLE.md`](art/ART_BI
 
 | Data | Patch | Cena | Máquina | Resolução | FPS médio | 1% baixo | Draw calls (méd/máx) | Triângulos (méd/máx) | VRAM | Observações |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-30 | 2.5 (etapa 3a) | Região 1, floresta do norte (`--photo=40,24,30,35,22`), 811 objetos em MultiMesh por chunk 32×32 | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 245 | 220 | 122 / 124 (36 sem a interface) | 183k / 183k | 237 MB | **Dentro de todos os orçamentos.** Árvores e rochas viraram uma malha low-poly por tipo, repetida por MultiMesh; esferas e cones deixaram de usar 64 segmentos. ~90 draw calls são da interface (slots do inventário, minimapa). |
 | 2026-11-28 | 2.5 (etapa 1) | Região 1 256×256, floresta do norte, 811 objetos, terreno em malha por chunk | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 296 | 284 | 1338 / 1338 | 1,08M / 1,08M | 964 MB | **Acima do teto de draw calls** (1000) e do alvo de triângulos: cada árvore/rocha ainda é desenhada como nós separados. Corrigir na etapa 3 (MultiMesh por tipo de objeto). |
 | 2026-11-28 | 1 | Campo de testes 64×64, câmera padrão no spawn, jogador + 3 bots | GTX 1650, i5-10300H, D3D12 | 1920×1067 (janela) | 357 | 330 | 49 / 54 | 184k / 192k | 193 MB | **Baseline.** VSync desligado. Greybox em escala real, sol com sombra (PSSM 2 cascatas, 70 m), névoa e céu procedural. |
 

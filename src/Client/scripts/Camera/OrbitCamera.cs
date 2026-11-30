@@ -33,6 +33,7 @@ public partial class OrbitCamera : Node3D
     private float _pitch = 50f;
     private float _distance = 14f;
     private bool _turningNorth;
+    private bool _parked;
 
     public Camera3D Camera => _camera;
 
@@ -45,8 +46,24 @@ public partial class OrbitCamera : Node3D
 
     public void Follow(Node3D target)
     {
+        if (_parked)
+            return;
         _target = target;
         _focus = target.GlobalPosition;
+    }
+
+    /// <summary>
+    /// Fixes the view on a spot and stops following anyone (dev photo mode). The distance may go
+    /// past the player's zoom limit, for wide establishing shots.
+    /// </summary>
+    public void Park(Vector3 focus, float yawDegrees, float pitchDegrees, float distance)
+    {
+        _parked = true;
+        _target = null;
+        _focus = focus;
+        _yaw = yawDegrees;
+        _pitch = ClampPitch(pitchDegrees);
+        _distance = Mathf.Max(distance, MinDistance);
     }
 
     public void FocusOn(Vector3 point) => _focus = point;
@@ -135,7 +152,11 @@ public partial class OrbitCamera : Node3D
         _yaw = remaining * Mathf.Exp(-FaceNorthSharpness * dt);
     }
 
-    private void Zoom(float amount) => _distance = Mathf.Clamp(_distance + amount, MinDistance, MaxDistance);
+    private void Zoom(float amount)
+    {
+        if (amount != 0f) // Called every frame: no key held must not undo a photo-mode distance.
+            _distance = Mathf.Clamp(_distance + amount, MinDistance, MaxDistance);
+    }
 
     private float ClampPitch(float pitch) => Mathf.Clamp(pitch, MinPitchDegrees, MaxPitchDegrees);
 
