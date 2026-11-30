@@ -11,4 +11,7 @@ public enum GroundKind
     WildGround = 5,
     Wood = 6,
     Riverbed = 7,
+
+    /// <summary>Moss and needles under the trees of the northern forest: darker than open grass.</summary>
+    ForestFloor = 8,
 }

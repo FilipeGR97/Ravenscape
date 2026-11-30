@@ -8,6 +8,7 @@
   ":": "floor:stone",
   "s": "floor:sand",
   "d": "floor:dirt",
+  "f": "floor:forest",
   "w": "floor:wild",
   "=": "floor:wood",
   "#": "wall",
@@ -88,87 +89,87 @@
  ],
  "rows": [
   "################################################################################################################################################################################################################################################################",
-  "#..............................................................................................................................................................................................................................................................#",
-  "#..............................................................................................................................................................................................................................................................#",
-  "#..............................................................................................................................................................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
-  "#..............................................................................................................................,,,.............................................................................................................................#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,,,fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff#",
+  "#ffff.fffffff.fffffffff.ffffffffffffffff.fffffffffffffffffffffffffffffff.fff.ffffffffffffffffffffffffffffff.fffffffffffffffffff,,,fffffffffffffffff.ffffffffffffffffffffffff.ffffff.ff.ffffff.f.ffff.ffffff.ffffffff.ffffffff.fffffff..fffffffff.ffffffffffffff#",
+  "#f.fffffffffffffff.ffff...ffffffff.ffff.ffffffffffffffffffff.f.fff.fffffff.f.ff.f.ff..ff.fffffffffffffffff.ffffff..ffffffffffff,,,fff.f.ffffffff.fffff.fffff.fffff..fffffffffffffffffffff..ffff.fff.ffffff.f..ffffffffff.ffff.ffffffffff.fffff.ffff.fffffff.f.f#",
+  "#.ff.f.fffff.ffff.f.f.ff.fffff.f.fff.fffff.ff.ff.fffffff.fffffffffff.ffff..f.fffffffff.ff.ffffffffff.ff.ff.ffffff.fff.fffffffff,,,ff.ffffffff.ff..ffff.ff.fff.f..fff.fff..ffffff.ffffffffffff..f.f.fff.f.ffffff..fffffffffffffffff.f..f..f.f.ff.fffffffffff..f.#",
+  "#.....f.f..f....f.f..fffff.f.f.fff.fff.ffff.ff.f.fffff.f......fffffff....ffff.f..ffff..fff....ffff.f.ffff..ffffffff..f.f..fffff,,,.ff.f.f.ffffff..ffffff...f.fff.ffffff...f.fffffffff.ff.ffff.fff.ff..f..f.ffffffffffff.f.ffffffff....f..fff..fff.ff.fff..fff.f#",
+  "#..f.f..f.ff.f.f...ffff.f.fff.ff..f.fff.fff....f..ffff.f..f.f...ffff.ff.....f.fffff..fff.f...ffff.f.f...f..fffff...f..ff...f.ff,,,.f.ff...f.f........f..f.ff.....f.fff.f.fff..fff.fff.f..f...fff.f.fff.fffffffffff..ff.ffff.fffffffff..f.ff.f.ff.fff.f.f..fff.f#",
+  "#fff.ff...ff.ff.ff.f.fffff.ff.....f...ffff.ff...f.....f.f..fff..f.f.f.ff.ff.ff.ffffff.f..f....fff.ff.f.....f.f.........ffff....,,,.fff.fff...ffff.ffffff..ffffff.f...fff.fffff......f...f..f.fff....f...f.ffffffff.ff.f...ff.f...fffffff......ff.f..f..f.f.f...#",
+  "#..fff.....ffff.f..........f.f.f.....f..f..ff..f.f......fff......ff..ff...ff...ff.f....ffff...f...f..f..f.ff..f.f..f..f.f...f.f,,,.f..f.f....f...f.f..f.f...f..f.f.ff.....ffff..fff...f...ffff....f........f..ffff.f.f.....ff.....f.f..fff..fff...f.f..f..ff.f.#",
+  "#........fff....f..f.f...f..........f..f.ff..f.f.......f.fff...ff..f...f..........f.ff.f.........f...f.f..ff.ff...fff.ff.......,,,.f.f........fff..f.ff....ff.f.f..f..f..f..f......f..f.f......f.ff...ff...f...f..f...f.f..ff.ff............f....f..f.ff......f#",
+  "#.f..fff..f........f..ff...f...f.f.....f..f.ff...f........f.f...f...f...........f....ff...f..f.......ff.....fff............f...,,,.ff.ff...f........f..f............f......ff............f.....f.f.....f.........f.f........f......f.f...f.ff..f.f..f.f........#",
+  "#f.ff......ff.f......f.f.ff.....f........f........f..............f......f..f.ff.f................f...f...................ff....,,,..ff.........ff.......................f......f.....f..........f...ff.....ff....ff.f...f.......f......ff..f...f....f....f..f..#",
+  "#.f...f..f.f.....f..f......f.......f..............................f.........................f...........ff.................f...,,,.f........f.......f...f.....ff..........................f..................f...f...............f.............................#",
   "#..............................................................................................................................,,,.............................................................................................................................#",
   "#..............................................................................................................................,,,.............................................................................................................................#",
   "#..............................................................................................................................,,,.............................................................................................................................#",
@@ -4584,6 +4585,1936 @@
    "type": "tree_pine",
    "x": 149,
    "z": 203
+  },
+  {
+   "type": "tree_pine",
+   "x": 4,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 9,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 45,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 68,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 85,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 104,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 119,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 130,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 140,
+   "z": 4
+  },
+  {
+   "type": "tree_pine",
+   "x": 105,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 110,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 153,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 162,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 197,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 249,
+   "z": 5
+  },
+  {
+   "type": "tree_pine",
+   "x": 69,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 99,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 104,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 144,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 165,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 189,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 194,
+   "z": 6
+  },
+  {
+   "type": "tree_pine",
+   "x": 96,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 125,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 130,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 195,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 198,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 204,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 220,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 223,
+   "z": 7
+  },
+  {
+   "type": "tree_pine",
+   "x": 27,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 29,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 46,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 88,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 114,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 141,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 152,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 172,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 183,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 194,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 234,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 235,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 237,
+   "z": 8
+  },
+  {
+   "type": "tree_pine",
+   "x": 24,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 86,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 133,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 173,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 181,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 211,
+   "z": 9
+  },
+  {
+   "type": "tree_pine",
+   "x": 53,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 62,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 86,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 98,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 135,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 155,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 168,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 169,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 233,
+   "z": 10
+  },
+  {
+   "type": "tree_pine",
+   "x": 7,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 28,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 67,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 77,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 100,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 124,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 138,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 167,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 202,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 209,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 217,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 223,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 227,
+   "z": 11
+  },
+  {
+   "type": "tree_pine",
+   "x": 52,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 60,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 118,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 135,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 169,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 172,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 178,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 203,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 219,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 229,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 231,
+   "z": 12
+  },
+  {
+   "type": "tree_pine",
+   "x": 16,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 26,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 65,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 76,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 99,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 148,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 166,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 223,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 224,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 226,
+   "z": 13
+  },
+  {
+   "type": "tree_pine",
+   "x": 189,
+   "z": 14
+  },
+  {
+   "type": "tree_pine",
+   "x": 194,
+   "z": 14
+  },
+  {
+   "type": "tree_pine",
+   "x": 204,
+   "z": 14
+  },
+  {
+   "type": "tree_pine",
+   "x": 243,
+   "z": 14
+  },
+  {
+   "type": "tree_pine",
+   "x": 246,
+   "z": 14
+  },
+  {
+   "type": "tree_pine",
+   "x": 25,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 68,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 75,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 161,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 168,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 188,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 198,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 233,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 238,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 247,
+   "z": 15
+  },
+  {
+   "type": "tree_pine",
+   "x": 102,
+   "z": 16
+  },
+  {
+   "type": "tree_pine",
+   "x": 141,
+   "z": 16
+  },
+  {
+   "type": "tree_pine",
+   "x": 160,
+   "z": 16
+  },
+  {
+   "type": "tree_pine",
+   "x": 78,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 99,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 122,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 152,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 165,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 166,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 215,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 225,
+   "z": 17
+  },
+  {
+   "type": "tree_pine",
+   "x": 59,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 103,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 108,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 171,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 190,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 218,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 231,
+   "z": 18
+  },
+  {
+   "type": "tree_pine",
+   "x": 72,
+   "z": 19
+  },
+  {
+   "type": "tree_pine",
+   "x": 108,
+   "z": 19
+  },
+  {
+   "type": "tree_pine",
+   "x": 154,
+   "z": 19
+  },
+  {
+   "type": "tree_pine",
+   "x": 231,
+   "z": 19
+  },
+  {
+   "type": "tree_pine",
+   "x": 6,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 44,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 55,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 173,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 175,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 193,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 208,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 210,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 211,
+   "z": 20
+  },
+  {
+   "type": "tree_pine",
+   "x": 32,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 66,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 108,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 139,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 173,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 239,
+   "z": 21
+  },
+  {
+   "type": "tree_pine",
+   "x": 6,
+   "z": 22
+  },
+  {
+   "type": "tree_pine",
+   "x": 11,
+   "z": 22
+  },
+  {
+   "type": "tree_pine",
+   "x": 40,
+   "z": 22
+  },
+  {
+   "type": "tree_pine",
+   "x": 72,
+   "z": 22
+  },
+  {
+   "type": "tree_pine",
+   "x": 208,
+   "z": 22
+  },
+  {
+   "type": "tree_pine",
+   "x": 59,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 68,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 87,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 109,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 123,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 158,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 221,
+   "z": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 14,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 17,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 121,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 130,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 139,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 166,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 174,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 186,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 230,
+   "z": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 12,
+   "z": 25
+  },
+  {
+   "type": "tree_pine",
+   "x": 80,
+   "z": 25
+  },
+  {
+   "type": "tree_pine",
+   "x": 97,
+   "z": 25
+  },
+  {
+   "type": "tree_pine",
+   "x": 147,
+   "z": 25
+  },
+  {
+   "type": "tree_pine",
+   "x": 10,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 12,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 39,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 73,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 78,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 132,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 153,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 191,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 222,
+   "z": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 14,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 32,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 39,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 48,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 67,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 121,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 130,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 162,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 214,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 221,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 232,
+   "z": 27
+  },
+  {
+   "type": "tree_pine",
+   "x": 58,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 74,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 99,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 169,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 172,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 184,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 191,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 198,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 211,
+   "z": 28
+  },
+  {
+   "type": "tree_pine",
+   "x": 118,
+   "z": 29
+  },
+  {
+   "type": "tree_pine",
+   "x": 130,
+   "z": 29
+  },
+  {
+   "type": "tree_pine",
+   "x": 168,
+   "z": 29
+  },
+  {
+   "type": "tree_pine",
+   "x": 184,
+   "z": 29
+  },
+  {
+   "type": "tree_pine",
+   "x": 226,
+   "z": 29
+  },
+  {
+   "type": "tree_pine",
+   "x": 14,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 16,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 82,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 149,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 173,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 183,
+   "z": 30
+  },
+  {
+   "type": "tree_pine",
+   "x": 38,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 98,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 141,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 180,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 248,
+   "z": 31
+  },
+  {
+   "type": "tree_pine",
+   "x": 11,
+   "z": 32
+  },
+  {
+   "type": "tree_pine",
+   "x": 39,
+   "z": 32
+  },
+  {
+   "type": "tree_pine",
+   "x": 117,
+   "z": 32
+  },
+  {
+   "type": "tree_pine",
+   "x": 173,
+   "z": 32
+  },
+  {
+   "type": "tree_pine",
+   "x": 235,
+   "z": 32
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 50,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 53,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 58,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 77,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 78,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 86,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 107,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 207,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 228,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 240,
+   "z": 33
+  },
+  {
+   "type": "tree_pine",
+   "x": 97,
+   "z": 34
+  },
+  {
+   "type": "tree_pine",
+   "x": 126,
+   "z": 34
+  },
+  {
+   "type": "tree_pine",
+   "x": 156,
+   "z": 34
+  },
+  {
+   "type": "tree_pine",
+   "x": 245,
+   "z": 34
+  },
+  {
+   "type": "tree_pine",
+   "x": 16,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 35,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 113,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 114,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 176,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 219,
+   "z": 35
+  },
+  {
+   "type": "tree_pine",
+   "x": 23,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 64,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 101,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 118,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 132,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 227,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 240,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 249,
+   "z": 36
+  },
+  {
+   "type": "tree_pine",
+   "x": 66,
+   "z": 37
+  },
+  {
+   "type": "tree_pine",
+   "x": 69,
+   "z": 37
+  },
+  {
+   "type": "tree_pine",
+   "x": 73,
+   "z": 37
+  },
+  {
+   "type": "tree_pine",
+   "x": 141,
+   "z": 37
+  },
+  {
+   "type": "tree_pine",
+   "x": 160,
+   "z": 37
+  },
+  {
+   "type": "tree_pine",
+   "x": 42,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 79,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 88,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 162,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 196,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 215,
+   "z": 38
+  },
+  {
+   "type": "tree_pine",
+   "x": 98,
+   "z": 39
+  },
+  {
+   "type": "tree_pine",
+   "x": 113,
+   "z": 39
+  },
+  {
+   "type": "tree_pine",
+   "x": 138,
+   "z": 39
+  },
+  {
+   "type": "tree_pine",
+   "x": 169,
+   "z": 39
+  },
+  {
+   "type": "tree_pine",
+   "x": 7,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 21,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 44,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 61,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 68,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 78,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 189,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 199,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 215,
+   "z": 40
+  },
+  {
+   "type": "tree_pine",
+   "x": 13,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 27,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 64,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 81,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 101,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 118,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 163,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 216,
+   "z": 41
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 98,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 121,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 123,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 142,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 167,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 200,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 214,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 217,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 236,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 247,
+   "z": 42
+  },
+  {
+   "type": "tree_pine",
+   "x": 34,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 50,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 98,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 131,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 136,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 138,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 141,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 150,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 169,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 198,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 203,
+   "z": 43
+  },
+  {
+   "type": "tree_pine",
+   "x": 41,
+   "z": 44
+  },
+  {
+   "type": "tree_pine",
+   "x": 58,
+   "z": 44
+  },
+  {
+   "type": "tree_pine",
+   "x": 96,
+   "z": 44
+  },
+  {
+   "type": "tree_pine",
+   "x": 177,
+   "z": 44
+  },
+  {
+   "type": "tree_pine",
+   "x": 8,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 121,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 125,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 171,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 196,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 241,
+   "z": 45
+  },
+  {
+   "type": "tree_pine",
+   "x": 14,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 39,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 49,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 53,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 116,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 212,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 236,
+   "z": 46
+  },
+  {
+   "type": "tree_pine",
+   "x": 31,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 47,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 64,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 97,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 105,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 202,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 207,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 213,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 249,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 250,
+   "z": 47
+  },
+  {
+   "type": "tree_pine",
+   "x": 9,
+   "z": 48
+  },
+  {
+   "type": "tree_pine",
+   "x": 35,
+   "z": 48
+  },
+  {
+   "type": "tree_pine",
+   "x": 124,
+   "z": 48
+  },
+  {
+   "type": "tree_pine",
+   "x": 178,
+   "z": 48
+  },
+  {
+   "type": "tree_pine",
+   "x": 202,
+   "z": 48
+  },
+  {
+   "type": "tree_pine",
+   "x": 38,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 62,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 148,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 152,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 176,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 233,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 245,
+   "z": 49
+  },
+  {
+   "type": "tree_pine",
+   "x": 6,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 16,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 27,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 29,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 48,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 86,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 94,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 96,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 131,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 237,
+   "z": 50
+  },
+  {
+   "type": "tree_pine",
+   "x": 198,
+   "z": 51
+  },
+  {
+   "type": "tree_pine",
+   "x": 230,
+   "z": 51
+  },
+  {
+   "type": "tree_pine",
+   "x": 243,
+   "z": 51
+  },
+  {
+   "type": "tree_pine",
+   "x": 19,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 20,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 87,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 134,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 162,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 166,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 177,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 205,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 234,
+   "z": 52
+  },
+  {
+   "type": "tree_pine",
+   "x": 33,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 42,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 64,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 82,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 97,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 187,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 228,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 229,
+   "z": 53
+  },
+  {
+   "type": "tree_pine",
+   "x": 105,
+   "z": 54
+  },
+  {
+   "type": "tree_pine",
+   "x": 120,
+   "z": 54
+  },
+  {
+   "type": "tree_pine",
+   "x": 123,
+   "z": 54
+  },
+  {
+   "type": "tree_pine",
+   "x": 200,
+   "z": 54
+  },
+  {
+   "type": "tree_pine",
+   "x": 233,
+   "z": 54
+  },
+  {
+   "type": "tree_pine",
+   "x": 69,
+   "z": 55
+  },
+  {
+   "type": "tree_pine",
+   "x": 131,
+   "z": 55
+  },
+  {
+   "type": "tree_pine",
+   "x": 176,
+   "z": 55
+  },
+  {
+   "type": "tree_pine",
+   "x": 215,
+   "z": 55
   }
  ]
 }

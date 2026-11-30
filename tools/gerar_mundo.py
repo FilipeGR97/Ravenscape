@@ -40,7 +40,7 @@ def fill(x0, z0, x1, z1, symbol, only_on=None):
 
 
 def place(type_id, x, z):
-    if grid[z][x] not in (".", "d", "w") or (x, z) in taken:
+    if grid[z][x] not in (".", "d", "w", "f") or (x, z) in taken:
         return False
     taken.add((x, z))
     objects.append({"type": type_id, "x": x, "z": z})
@@ -85,6 +85,14 @@ for i in range(SIZE):
 fill(1, 182, SIZE - 2, 183, "s")
 fill(1, 184, SIZE - 2, 189, "~")
 fill(1, 190, SIZE - 2, 191, "s")
+
+# Forest floor (moss and needles) across the north, fading into grass along a ragged edge.
+# A hash, not rng: the random draws of everything below stay the same.
+for z in range(1, 83):
+    for x in range(1, SIZE - 1):
+        fade = (82 - z) / 12.0  # 1 deep in the forest, 0 at its southern edge
+        if fade >= 1.0 or ((x * 73856093) ^ (z * 19349663)) % 100 < fade * 100:
+            set_tile(x, z, "f")
 
 # Quarry floor to the east.
 fill(176, 96, 246, 170, "d")
@@ -154,6 +162,9 @@ scatter("rock_tin", 200, 102, 214, 116, 0.12)
 scatter("rock_iron", 214, 130, 240, 160, 0.07)
 # Some pines south of the river, by the wilderness edge.
 scatter("tree_pine", 4, 192, 250, 203, 0.01)
+# Deep forest: the heart of the north grows thicker, so it reads as a forest and not a park.
+# Last on purpose: earlier scatters keep the same random draws, so the rest of the map is unchanged.
+scatter("tree_pine", 4, 4, 250, 55, 0.028)
 
 data = {
     "id": "mundo",
@@ -165,6 +176,7 @@ data = {
         ":": "floor:stone",
         "s": "floor:sand",
         "d": "floor:dirt",
+        "f": "floor:forest",
         "w": "floor:wild",
         "=": "floor:wood",
         "#": "wall",

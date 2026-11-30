@@ -30,6 +30,7 @@ public static class TerrainBuilder
         [GroundKind.WildGround] = new Color(0.27f, 0.27f, 0.24f),
         [GroundKind.Wood] = new Color(0.52f, 0.37f, 0.24f),
         [GroundKind.Riverbed] = new Color(0.20f, 0.30f, 0.30f),
+        [GroundKind.ForestFloor] = new Color(0.25f, 0.35f, 0.19f),
     };
 
     // Corner offsets from the tile's own (X, Z), in TileCorner order.

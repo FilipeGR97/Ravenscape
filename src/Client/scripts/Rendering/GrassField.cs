@@ -20,6 +20,7 @@ public partial class GrassField : Node3D
         [GroundKind.Grass] = 1f,
         [GroundKind.WildGround] = 0.4f,
         [GroundKind.Dirt] = 0.15f,
+        [GroundKind.ForestFloor] = 0.6f,
     };
 
     private static readonly Dictionary<GroundKind, Color> TuftColor = new()
@@ -27,6 +28,7 @@ public partial class GrassField : Node3D
         [GroundKind.Grass] = TerrainBuilder.ColorOf(GroundKind.Grass),
         [GroundKind.WildGround] = new Color(0.31f, 0.31f, 0.21f),
         [GroundKind.Dirt] = new Color(0.40f, 0.40f, 0.26f),
+        [GroundKind.ForestFloor] = new Color(0.27f, 0.38f, 0.20f),
     };
 
     private const string ShaderCode = """

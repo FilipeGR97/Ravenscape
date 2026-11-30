@@ -36,6 +36,7 @@ public static partial class WorldMapLoader
         ["wild"] = GroundKind.WildGround,
         ["wood"] = GroundKind.Wood,
         ["riverbed"] = GroundKind.Riverbed,
+        ["forest"] = GroundKind.ForestFloor,
     };
 
     public static WorldMap Load(string filePath)
