@@ -25,10 +25,10 @@ public partial class WorldRenderer : Node3D
     private WorldMap? _map;
     private GrassField? _grass;
 
-    public CollisionMap? Collision { get; private set; }
-
     /// <summary>Decides which fires cast real light; the graphics preset sets its limit.</summary>
-    public LightBudget Lights { get; private set; } = new();
+    private LightBudget? _lights;
+
+    public CollisionMap? Collision { get; private set; }
 
     public void Build(WorldMap map)
     {
@@ -59,8 +59,8 @@ public partial class WorldRenderer : Node3D
             .ToList();
         AddChild(StoneWallBuilder.Build(map.Collision, looseWalls, map.Decorations.Select(d => d.Position).ToHashSet()));
         AddChild(DecorationBuilder.Build(map.Decorations));
-        Lights = new LightBudget { Name = "LightBudget" };
-        AddChild(Lights);
+        _lights = new LightBudget { Name = "LightBudget" };
+        AddChild(_lights);
         _grass = new GrassField { Name = "Grass" };
         AddChild(_grass);
         foreach (var door in map.Collision.FindTiles(TileKind.Door))
@@ -70,10 +70,10 @@ public partial class WorldRenderer : Node3D
     /// <summary>Replants the grass and sets the light budget for a graphics preset.</summary>
     public void ApplyGraphics(GraphicsSettings settings)
     {
-        if (_map is null || _grass is null)
+        if (_map is null || _grass is null || _lights is null)
             return;
         _grass.Plant(_map, settings.GrassPerTile, settings.GrassDistance);
-        Lights.MaxLights = settings.MaxFireLights;
+        _lights.MaxLights = settings.MaxFireLights;
     }
 
     public void SetOpenDoors(IReadOnlyList<TilePosition> openDoors)
