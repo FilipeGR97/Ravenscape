@@ -54,6 +54,18 @@ Notas de cada patch, do mais recente para o mais antigo.
 - As paredes continuam saindo da grade de colisão: o desenho nunca discorda do que a simulação permite.
 - Cada casa custa 2 draw calls. Vila: ~168 draw calls e ~244k triângulos, a 218 FPS (`docs/PERFORMANCE.md`).
 
+### Etapa 3 — Chão em duas camadas
+- **O chão deixou de parecer borrado.** Antes, cada canto misturava a cor dos 4 tiles em volta, e a estrada "escorria" na grama. Agora são duas camadas:
+  - **Chão natural** (grama, areia, terra, chão da terra selvagem) continua se misturando suave entre os tiles.
+  - **Chão feito pelo homem** (trilha, calçamento, assoalho) fica por cima com **borda nítida**. Em volta dele a grama fica levemente gasta, puxando para terra.
+- **Curvas e diagonais arredondadas sozinhas:** onde a borda vira, o tile é cortado na diagonal (canto de fora cortado, canto de dentro preenchido). Uma escada de tiles vira uma estrada diagonal lisa. Ninguém precisa desenhar esses formatos no mapa: saem dos vizinhos (`GroundLayout`, com testes).
+- **Detalhe pintado sem textura de imagem** (shader procedural): manchas e tufos na grama, pedrinhas na trilha, **calçamento de pedras com rejunte** e tábuas com emendas no assoalho. O calçamento escurece um pouco na beirada, como meio-fio gasto.
+- **Desempenho:** mesmo número de draw calls (vila: 168).
+
+### Decisão do dono: personagem
+- O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
+- O projeto aberto xrsps (emulador de Old School RuneScape) foi estudado só pela técnica. Os modelos, o mapa e as fontes dele são da Jagex e **não** são usados nem consultados como base.
+
 ## Patch 2 — Habilidades e coleta (concluído em 2026-11-28)
 
 ### Decisões do dono

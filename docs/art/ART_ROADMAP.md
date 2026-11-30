@@ -60,8 +60,9 @@ Entregas:
 5. **Terreno** com mistura de camadas e caminhos.
 6. **UI skin v1** (moldura, ícones-base, tooltips, hit splats).
 7. ~~Ciclo de dia/noite~~ **DECIDIDO (dono, 2026-11-28): não há ciclo de dia e noite.** A luz muda pelo lugar: clara nas vilas e campos, mais sombria na floresta e escura só em lugares obscuros (terra selvagem, cavernas, dungeons).
-8. **Tiro de herói:** uma cena montada com 3 capturas (cidade, floresta, selvagem) para o dono aprovar.
-9. Medição de desempenho dentro do orçamento, nos 3 presets.
+8. **Corpo base do personagem** (decisão do dono, 2026-11-30): procedural, 7 partes e 5 cores trocáveis, parado e andar, para as capturas não mostrarem uma cápsula. Equipamento e combate ficam no Patch 4.
+9. **Tiro de herói:** uma cena montada com 3 capturas (cidade, floresta, selvagem) para o dono aprovar.
+10. Medição de desempenho dentro do orçamento, nos 3 presets.
 
 **Portão:** o dono aprova as 3 capturas e a medição de desempenho. **Só então** entra a produção em volume.
 
