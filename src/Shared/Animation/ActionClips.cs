@@ -53,7 +53,7 @@ public static class ActionClips
         impactKey: 3,
         HeldItem.Pickaxe);
 
-    /// <summary>Kneels on the right knee and strikes the flint down at the tinder, twice a second.</summary>
+    /// <summary>Kneels on the right knee and strikes the flint down at the tinder, once a tick.</summary>
     public static ActionClip LightFire { get; } = new(
         "light_fire",
         new[]

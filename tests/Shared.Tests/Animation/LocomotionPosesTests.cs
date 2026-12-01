@@ -40,27 +40,41 @@ public sealed class LocomotionPosesTests
     }
 
     [Theory]
-    [InlineData(MovementAnimation.Walk)]
-    [InlineData(MovementAnimation.Run)]
-    [InlineData(MovementAnimation.WalkBack)]
-    [InlineData(MovementAnimation.WalkLeft)]
-    public void APlantedFoot_StaysStillOnTheGround_AsTheBodyPassesOverIt(MovementAnimation animation)
+    [InlineData(MovementAnimation.Walk, 0f)]
+    [InlineData(MovementAnimation.Walk, 30f)]
+    [InlineData(MovementAnimation.Walk, -44f)]
+    [InlineData(MovementAnimation.Walk, 180f)]
+    [InlineData(MovementAnimation.Run, 0f)]
+    [InlineData(MovementAnimation.Run, 40f)]
+    [InlineData(MovementAnimation.WalkBack, 180f)]
+    [InlineData(MovementAnimation.WalkBack, 150f)]
+    [InlineData(MovementAnimation.RunBack, 180f)]
+    [InlineData(MovementAnimation.WalkLeft, 90f)]
+    [InlineData(MovementAnimation.WalkRight, -100f)]
+    [InlineData(MovementAnimation.RunLeft, 90f)]
+    public void APlantedFoot_StaysStillOnTheGround_AsTheBodyPassesOverIt(MovementAnimation animation, float degrees)
     {
         // Steps through the left foot's flat-footed stance (after the heel lands, before the heel
-        // lifts) and follows the ankle in the world: the body travels, the foot must not.
-        var gait = GaitFor(animation, out float direction);
-        var start = AnkleInWorld(animation, gait, direction, 0.25f * gait.Stance);
-        for (float cycle = 0.25f * gait.Stance; cycle <= 0.65f * gait.Stance; cycle += 0.01f)
+        // lifts) and follows it in the world: the body travels, the foot must not move, and its
+        // sole must be on the ground.
+        float direction = Angles.FromDegrees(degrees);
+        float stride = LocomotionPoses.StrideOf(animation);
+        float stance = StanceOf(animation);
+        var start = AnkleInWorld(animation, stride, direction, 0.25f * stance);
+        for (float cycle = 0.25f * stance; cycle <= 0.65f * stance; cycle += 0.01f)
         {
-            var now = AnkleInWorld(animation, gait, direction, cycle);
+            var now = AnkleInWorld(animation, stride, direction, cycle);
             Assert.True(MathF.Abs(now.X - start.X) < 0.006f && MathF.Abs(now.Z - start.Z) < 0.006f,
-                $"{animation}: the planted foot slid at cycle {cycle:0.00} ({now.X - start.X:0.000}, {now.Z - start.Z:0.000})");
+                $"{animation} at {degrees}°: the planted foot slid at cycle {cycle:0.00} ({now.X - start.X:0.000}, {now.Z - start.Z:0.000})");
+
+            var pose = LocomotionPoses.Sample(animation, cycle * MathF.Tau, 0f, direction);
+            Assert.InRange(Grounding.SoleHeight(pose.LeftLeg, Grounding.HipsOffset(pose)), -FootTolerance, FootTolerance);
         }
     }
 
     [Theory]
-    [InlineData(MovementAnimation.Walk, -40f, 40f)]
-    [InlineData(MovementAnimation.Run, -40f, 40f)]
+    [InlineData(MovementAnimation.Walk, -180f, 180f)]
+    [InlineData(MovementAnimation.Run, -180f, 180f)]
     [InlineData(MovementAnimation.WalkLeft, 50f, 130f)]
     [InlineData(MovementAnimation.WalkRight, -130f, -50f)]
     [InlineData(MovementAnimation.RunLeft, 50f, 130f)]
@@ -75,8 +89,10 @@ public sealed class LocomotionPosesTests
             for (int i = 0; i < 64; i++)
             {
                 var pose = LocomotionPoses.Sample(animation, i * MathF.Tau / 64f, 0f, Angles.FromDegrees(degrees));
-                var left = AnkleInBody(pose, pose.LeftLeg, 1f);
-                var right = AnkleInBody(pose, pose.RightLeg, -1f);
+                // The feet hang from the hips and point where the hips point: compare them side by
+                // side in the hips' own frame.
+                var left = AnkleInHips(pose.LeftLeg, 1f);
+                var right = AnkleInHips(pose.RightLeg, -1f);
                 if (MathF.Abs(left.Z - right.Z) < footLength)
                 {
                     Assert.True(left.X - right.X >= footWidth,
@@ -100,41 +116,32 @@ public sealed class LocomotionPosesTests
         Assert.InRange(highest - lowest, 0.02f, 0.08f);
     }
 
-    private static Gait GaitFor(MovementAnimation animation, out float direction)
+    private static float StanceOf(MovementAnimation animation) => animation switch
     {
-        direction = animation switch
-        {
-            MovementAnimation.WalkBack => MathF.PI,
-            MovementAnimation.WalkLeft => MathF.PI / 2f,
-            _ => 0f,
-        };
-        return animation switch
-        {
-            MovementAnimation.Run => Gait.Run,
-            MovementAnimation.WalkBack => Gait.Backwards,
-            MovementAnimation.WalkLeft => Gait.Sidestep,
-            _ => Gait.Walk,
-        };
-    }
+        MovementAnimation.Run => Gait.Run.Stance,
+        MovementAnimation.WalkBack => Gait.Backwards.Stance,
+        MovementAnimation.RunBack => Gait.RunningBackwards.Stance,
+        MovementAnimation.WalkLeft or MovementAnimation.WalkRight => Gait.Sidestep.Stance,
+        MovementAnimation.RunLeft or MovementAnimation.RunRight => Gait.RunningSidestep.Stance,
+        _ => Gait.Walk.Stance,
+    };
 
-    /// <summary>An ankle on the ground plane in the body's frame (X left, Z forward), hips twist included.</summary>
-    private static (float X, float Z) AnkleInBody(BodyPose pose, LegPose leg, float side)
+    /// <summary>An ankle on the ground plane in the hips' frame (X left, Z forward).</summary>
+    private static (float X, float Z) AnkleInHips(LegPose leg, float side)
     {
         var (ax, _, az) = LegIk.AnkleFromHip(leg, side);
-        float x = (side * BodyProportions.HipOffset) + ax, z = az;
-        float c = MathF.Cos(pose.HipsTwist), s = MathF.Sin(pose.HipsTwist);
-        return ((x * c) + (z * s), (-x * s) + (z * c));
+        return ((side * BodyProportions.HipOffset) + ax, az);
     }
 
     /// <summary>The left ankle on the ground plane, body travel included (X left, Z forward).</summary>
-    private static (float X, float Z) AnkleInWorld(MovementAnimation animation, Gait gait, float direction, float cycle)
+    private static (float X, float Z) AnkleInWorld(MovementAnimation animation, float stride, float direction, float cycle)
     {
-        var pose = LocomotionPoses.Sample(animation, cycle * MathF.Tau, 0f);
+        var pose = LocomotionPoses.Sample(animation, cycle * MathF.Tau, 0f, direction);
         var (ax, _, az) = LegIk.AnkleFromHip(pose.LeftLeg, 1f);
         float x = BodyProportions.HipOffset + ax, z = az;
         float c = MathF.Cos(pose.HipsTwist), s = MathF.Sin(pose.HipsTwist);
         float bodyX = (x * c) + (z * s), bodyZ = (-x * s) + (z * c);
-        float travel = cycle * gait.Stride;
+        float travel = cycle * stride;
         return (bodyX + (travel * MathF.Sin(direction)), bodyZ + (travel * MathF.Cos(direction)));
     }
 

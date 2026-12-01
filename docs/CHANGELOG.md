@@ -179,6 +179,14 @@ Notas de cada patch, do mais recente para o mais antigo.
 - **Folha de animação** para conferir cada movimento de perto: `-- --photo=X,Z,0,10,10 --anim-sheet`.
 - **Estudo completo do xrsps** (código e 589 commits), só técnica e categorias, em [REFERENCIA_ANIMACAO.md](REFERENCIA_ANIMACAO.md).
 - **Desempenho:** vila no Médio a 157 FPS e 110 draw calls (antes, 151 e 119).
+- **Depois da revisão:**
+  - Nas quinas, o quadril vira primeiro e o tronco acompanha, sem tropeçar num passo de lado.
+  - Na meia-volta, os pés também não se cruzam.
+  - A corrida vem do servidor: um engasgo de quadro não faz mais o boneco "disparar a correr".
+  - Virar para a árvore não congela mais o golpe.
+  - A mesma ação voltando depois de um tick parado continua o golpe em vez de recomeçar.
+  - Materiais e pele são compartilhados entre os bonecos.
+  - Decisão registrada em `docs/decisoes/0007-animacao-em-shared.md`.
 
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.

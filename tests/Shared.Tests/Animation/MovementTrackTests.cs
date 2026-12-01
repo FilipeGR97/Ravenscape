@@ -47,7 +47,7 @@ public sealed class MovementTrackTests
     {
         var track = Standing(0f, 0f);
         track.Follow(new[] { new PlanarPoint(1f, 0f) }, Tick);
-        track.Advance(Tick / 4f);                                 // Next snapshot arrives early...
+        track.Advance(Tick / 4f);                                 // The client fell behind: the next step arrives with this one unfinished...
         track.Follow(new[] { new PlanarPoint(1f, 1f) }, Tick);    // ...turning the corner.
 
         Assert.True(track.Speed > MovementAnimationSelector.WalkSpeed);
@@ -104,6 +104,20 @@ public sealed class MovementTrackTests
         }
 
         Assert.InRange(track.RemainingDistance, 0f, 0.15f); // A small, steady lag behind the server.
+    }
+
+    [Fact]
+    public void IsRunning_FollowsTheStepBeingWalked()
+    {
+        var track = Standing(0f, 0f);
+        track.Follow(new[] { new PlanarPoint(0f, 1f) }, Tick, running: false);
+        track.Follow(new[] { new PlanarPoint(0f, 2f), new PlanarPoint(0f, 3f) }, Tick, running: true);
+        Assert.False(track.IsRunning);
+
+        track.Advance(Tick / 2f); // Past the walked tile, into the run.
+        Assert.True(track.IsRunning);
+        track.Advance(Tick * 2f);
+        Assert.True(track.IsRunning); // Standing after a run still remembers it until the next step.
     }
 
     private static MovementTrack Standing(float x, float z)

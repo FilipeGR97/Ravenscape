@@ -8,7 +8,7 @@ namespace Ravenscape.Client.Diagnostics;
 
 /// <summary>
 /// Look-dev page for animation (<c>-- --photo=X,Z,0,PITCH,DISTANCE --anim-sheet</c>): one figure per
-/// animation in two rows of five (the second row 7 m further north, −Z), everyone facing +X so a
+/// animation in rows of five (each row 7 m further north, −Z), everyone facing +X so a
 /// camera looking north sees them side on. The
 /// ones that travel really move over the ground (and start again every few metres), so planted
 /// feet can be checked against it. Dev only: it is not part of the game and the simulation knows
@@ -32,18 +32,22 @@ public partial class AnimationSheet : Node3D
     {
         var sheet = new AnimationSheet { Name = "AnimationSheet", Position = TileSpace.Center(center) };
         var walk = MovementAnimationSelector.WalkSpeed;
+        var run = walk * 2f;
         var entries = new (string Label, float Speed, float StepDegrees, float Turn, ActionClip? Action)[]
         {
             ("Idle", 0f, 0f, 0f, null),
             ("Turn", 0f, 0f, TurnRate, null),
             ("Walk", walk, 0f, 0f, null),
-            ("Run", walk * 2f, 0f, 0f, null),
+            ("Run", run, 0f, 0f, null),
             ("WalkBack", walk, 180f, 0f, null),
             ("WalkLeft", walk, 90f, 0f, null),
             ("WalkRight", walk, -90f, 0f, null),
             ("Chop", 0f, 0f, 0f, ActionClips.Chop),
             ("Mine", 0f, 0f, 0f, ActionClips.Mine),
             ("LightFire", 0f, 0f, 0f, ActionClips.LightFire),
+            ("RunBack", run, 180f, 0f, null),
+            ("RunLeft", run, 90f, 0f, null),
+            ("RunRight", run, -90f, 0f, null),
         };
 
         for (int i = 0; i < entries.Length; i++)
@@ -101,7 +105,7 @@ public partial class AnimationSheet : Node3D
                 model.Position = _start + (Direction(h) * _travelled);
             }
 
-            animator.Update(dt, speed, heading, _yaw, turnRate);
+            animator.Update(dt, speed, heading, _yaw, turnRate, running: speed > MovementAnimationSelector.WalkSpeed);
             model.ApplyPose(animator.Pose, animator.HipsOffset);
             tools.Show(animator.HeldItem);
         }

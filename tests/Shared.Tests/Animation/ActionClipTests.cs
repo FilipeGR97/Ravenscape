@@ -26,7 +26,7 @@ public sealed class ActionClipTests
         const float frame = 1f / 60f;
         for (float t = 0f; t < clip.Duration * 5f; t += frame)
             impacts += clip.ImpactsBetween(t, t + frame);
-        Assert.InRange(impacts, 4, 5);
+        Assert.Equal(5, impacts);
         Assert.Equal(5, clip.ImpactsBetween(0f, clip.Duration * 5f));
     }
 

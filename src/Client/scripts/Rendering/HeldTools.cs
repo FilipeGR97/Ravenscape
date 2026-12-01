@@ -10,9 +10,10 @@ namespace Ravenscape.Client.Rendering;
 /// </summary>
 public sealed class HeldTools
 {
-    private static readonly Color HandleColor = new(0.72f, 0.62f, 0.45f);
-    private static readonly Color IronColor = new(0.25f, 0.25f, 0.28f);
-    private static readonly Color FlintColor = new(0.30f, 0.29f, 0.27f);
+    // Shared by every tool in the world: one material each, not one per person.
+    private static readonly Material Handle = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.62f, 0.45f) };
+    private static readonly Material Iron = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.25f, 0.28f) };
+    private static readonly Material Flint = new StandardMaterial3D { AlbedoColor = new Color(0.30f, 0.29f, 0.27f) };
 
     private readonly Dictionary<HeldItem, Node3D> _tools = new();
     private HeldItem _shown = HeldItem.None;
@@ -42,7 +43,7 @@ public sealed class HeldTools
             {
                 Mesh = new BoxMesh { Size = new Vector3(0.045f, handleLength, 0.045f) },
                 Position = new Vector3(0f, (-handleLength / 2f) + 0.06f, 0f),
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = HandleColor },
+                MaterialOverride = Handle,
             });
         }
 
@@ -50,7 +51,7 @@ public sealed class HeldTools
         {
             Mesh = head,
             Position = headPosition,
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = handleLength > 0f ? IronColor : FlintColor },
+            MaterialOverride = handleLength > 0f ? Iron : Flint,
         });
         forearm.AddChild(grip);
         return grip;

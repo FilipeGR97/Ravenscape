@@ -25,6 +25,9 @@ public partial class CharacterModel : Node3D
 
     private static readonly Dictionary<CharacterAppearance, Mesh> MeshCache = new();
 
+    /// <summary>Everyone shares the same rest skeleton, so one skin binds every body.</summary>
+    private static Skin? _sharedSkin;
+
     private Skeleton3D _skeleton = null!;
     private Vector3 _hipsRest;
 
@@ -45,12 +48,13 @@ public partial class CharacterModel : Node3D
         {
             Name = "Body",
             Mesh = MeshFor(look),
-            Skin = model._skeleton.CreateSkinFromRestTransforms(),
+            Skin = _sharedSkin ??= model._skeleton.CreateSkinFromRestTransforms(),
             Skeleton = new NodePath(".."),
         });
         model.RightForearm = new BoneAttachment3D { BoneName = nameof(CharacterBone.ForearmRight) };
         model._skeleton.AddChild(model.RightForearm);
-        model.ApplyPose(new CharacterAnimator().Pose, 0f); // Never show the stiff rest pose, not even for one frame.
+        var standing = new CharacterAnimator();
+        model.ApplyPose(standing.Pose, standing.HipsOffset); // Never show the stiff rest pose, not even for one frame.
         return model;
     }
 

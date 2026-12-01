@@ -8,6 +8,9 @@ namespace Ravenscape.Shared.Animation;
 /// </summary>
 public static class LocomotionPoses
 {
+    /// <summary>The standing pose's breathing, weight shift and glance all repeat within this time.</summary>
+    public const float IdleLoopSeconds = 21.6f;
+
     /// <summary>Little steps per second while turning on the spot.</summary>
     public const float TurnSteps = 1.6f;
 
@@ -54,8 +57,8 @@ public static class LocomotionPoses
     public static BodyPose Idle(float time)
     {
         float breath = MathF.Sin(time * MathF.Tau / 3.6f);
-        float shift = MathF.Sin(time * MathF.Tau / 7.3f);
-        float glance = MathF.Sin(time * MathF.Tau / 11.0f);
+        float shift = MathF.Sin(time * MathF.Tau / 7.2f);
+        float glance = MathF.Sin(time * MathF.Tau / 10.8f);
         var arm = ArmPose.Degrees(5f, 10f, 17f + (2f * breath));
         return BodyPose.Degrees(
             spineLean: 2f + breath,

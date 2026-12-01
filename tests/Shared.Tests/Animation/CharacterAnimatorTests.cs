@@ -25,7 +25,7 @@ public sealed class CharacterAnimatorTests
         Run(animator, 0.2f, speed: Walk, heading: 0f);
         Assert.Equal(MovementAnimation.Walk, animator.Movement);
 
-        Run(animator, 0.2f, speed: Walk * 2f, heading: 0f);
+        Run(animator, 0.2f, speed: Walk * 2f, heading: 0f, running: true);
         Assert.Equal(MovementAnimation.Run, animator.Movement);
     }
 
@@ -35,7 +35,7 @@ public sealed class CharacterAnimatorTests
         var animator = new CharacterAnimator();
         Run(animator, 0.5f, speed: 0f, heading: null);
         var before = animator.Pose;
-        animator.Update(Frame, Walk * 2f, 0f, 0f, 0f);
+        animator.Update(Frame, Walk * 2f, 0f, 0f, 0f, running: true);
 
         Assert.True(MathF.Abs(animator.Pose.LeftArm.Elbow - before.LeftArm.Elbow) < 0.1f, "The run's bent arms fade in.");
     }
@@ -117,11 +117,60 @@ public sealed class CharacterAnimatorTests
         Assert.Equal(MovementAnimation.Idle, animator.Movement);
     }
 
-    private static int Run(CharacterAnimator animator, float seconds, float speed, float? heading)
+    [Fact]
+    public void TurningToFaceTheTree_DoesNotFreezeTheSwing()
+    {
+        // The movement layer blends on its own: changing it must not hold the chopping arms still.
+        var animator = new CharacterAnimator();
+        animator.SetAction(ActionClips.Chop);
+        Run(animator, 1f, 0f, null);
+        var before = animator.Pose.RightArm.Forward;
+        animator.Update(Frame, 0f, null, 0f, yawRate: 3f); // Starts turning: Idle to TurnLeft.
+        animator.Update(Frame * 6f, 0f, null, 0f, yawRate: 3f);
+
+        float expected = ActionClips.Chop.Sample(1f + (Frame * 7f)).RightArm.Forward;
+        Assert.Equal(MovementAnimation.TurnLeft, animator.Movement);
+        Assert.Equal(expected, animator.Pose.RightArm.Forward, 0.02f);
+        Assert.NotEqual(before, animator.Pose.RightArm.Forward);
+    }
+
+    [Fact]
+    public void SwitchingFromOneActionToAnother_BlendsWithoutAJump()
+    {
+        // A pop would show right at the switch: the first frames must move like any other frame.
+        var animator = new CharacterAnimator();
+        animator.SetAction(ActionClips.Chop);
+        Run(animator, 1f, 0f, null);
+        var previous = animator.Pose;
+        animator.SetAction(ActionClips.Mine);
+        for (int i = 0; i < 4; i++)
+        {
+            animator.Update(Frame, 0f, null, 0f, 0f);
+            Assert.True(MathF.Abs(animator.Pose.RightArm.Forward - previous.RightArm.Forward) < 0.1f, $"Jump at frame {i}.");
+            Assert.True(MathF.Abs(animator.Pose.SpineTwist - previous.SpineTwist) < 0.1f, $"Chest jump at frame {i}.");
+            previous = animator.Pose;
+        }
+    }
+
+    [Fact]
+    public void TheSameActionComingBackAfterAGap_CarriesOn_WithoutRestartingTheSwing()
+    {
+        var animator = new CharacterAnimator();
+        animator.SetAction(ActionClips.Chop);
+        int impacts = Run(animator, 0.5f, 0f, null);   // Mid-swing, before the first strike.
+        animator.SetAction(null);                      // One tick of "idle" from the server...
+        impacts += Run(animator, 0.05f, 0f, null);
+        animator.SetAction(ActionClips.Chop);          // ...then chopping again.
+        impacts += Run(animator, 0.2f, 0f, null);
+
+        Assert.Equal(1, impacts); // The strike at 0.62 s still lands on time.
+    }
+
+    private static int Run(CharacterAnimator animator, float seconds, float speed, float? heading, bool running = false)
     {
         int impacts = 0;
         for (float t = 0f; t < seconds; t += Frame)
-            impacts += animator.Update(Frame, speed, heading, 0f, 0f);
+            impacts += animator.Update(Frame, speed, heading, 0f, 0f, running);
         return impacts;
     }
 }

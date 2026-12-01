@@ -10,7 +10,7 @@ public sealed class MovementAnimationSelectorTests
     [Fact]
     public void Standing_StillIsIdle()
     {
-        Assert.Equal(MovementAnimation.Idle, MovementAnimationSelector.Select(0f, null, 0f, 0f));
+        Assert.Equal(MovementAnimation.Idle, MovementAnimationSelector.Select(0f, null, 0f, 0f, running: false));
     }
 
     [Theory]
@@ -19,7 +19,7 @@ public sealed class MovementAnimationSelectorTests
     [InlineData(0.1f, MovementAnimation.Idle)]
     public void Standing_WhileTurning_PlaysTheTurn(float yawRate, MovementAnimation expected)
     {
-        Assert.Equal(expected, MovementAnimationSelector.Select(0f, null, 0f, yawRate));
+        Assert.Equal(expected, MovementAnimationSelector.Select(0f, null, 0f, yawRate, running: false));
     }
 
     [Theory]
@@ -33,7 +33,7 @@ public sealed class MovementAnimationSelectorTests
     {
         float bodyYaw = 1f; // Any facing: only the difference matters.
         float heading = bodyYaw + Angles.FromDegrees(stepDegrees);
-        Assert.Equal(expected, MovementAnimationSelector.Select(bodyYaw, heading, Walk, 0f));
+        Assert.Equal(expected, MovementAnimationSelector.Select(bodyYaw, heading, Walk, 0f, running: false));
     }
 
     [Theory]
@@ -43,14 +43,24 @@ public sealed class MovementAnimationSelectorTests
     [InlineData(180f, MovementAnimation.RunBack)]
     public void Running_UsesTheRunVariant(float stepDegrees, MovementAnimation expected)
     {
-        Assert.Equal(expected, MovementAnimationSelector.Select(0f, Angles.FromDegrees(stepDegrees), Run, 0f));
+        Assert.Equal(expected, MovementAnimationSelector.Select(0f, Angles.FromDegrees(stepDegrees), Run, 0f, running: true));
     }
 
     [Fact]
-    public void ADiagonalWalk_StaysAWalk()
+    public void AWalkerCatchingUp_DoesNotBreakIntoARun()
     {
-        float diagonal = Walk * MathF.Sqrt(2f);
-        Assert.Equal(MovementAnimation.Walk, MovementAnimationSelector.Select(0f, 0f, diagonal, 0f));
+        // After a stutter the walker briefly moves at a runner's speed; only the server's run counts.
+        Assert.Equal(MovementAnimation.Walk, MovementAnimationSelector.Select(0f, 0f, Walk * 2f, 0f, running: false));
+    }
+
+    [Theory]
+    [InlineData(false, MovementAnimation.Walk)]
+    [InlineData(true, MovementAnimation.Run)]
+    public void WhileTheBodyIsStillTurning_TheGaitStaysForward(bool running, MovementAnimation expected)
+    {
+        // Rounding a 90° corner: the step already points left, the body is still turning to it.
+        float turning = MovementAnimationSelector.TurnInPlaceRate * 4f;
+        Assert.Equal(expected, MovementAnimationSelector.Select(0f, MathF.PI / 2f, Walk, turning, running));
     }
 
     [Fact]
@@ -58,6 +68,6 @@ public sealed class MovementAnimationSelectorTests
     {
         // A body facing +Z has its left on +X (art bible: the figure is modelled facing +Z).
         float stepTowardsPlusX = new PlanarPoint(0f, 0f).YawTowards(new PlanarPoint(1f, 0f));
-        Assert.Equal(MovementAnimation.WalkLeft, MovementAnimationSelector.Select(0f, stepTowardsPlusX, Walk, 0f));
+        Assert.Equal(MovementAnimation.WalkLeft, MovementAnimationSelector.Select(0f, stepTowardsPlusX, Walk, 0f, running: false));
     }
 }

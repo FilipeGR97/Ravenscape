@@ -22,6 +22,8 @@ public sealed class MovementTrack
     private const float SamePointMetres = 0.0001f;
 
     private readonly List<PlanarPoint> _waypoints = new();
+    private readonly List<bool> _running = new();
+    private bool _lastRunning;
     private float _speed;
 
     public PlanarPoint Position { get; private set; }
@@ -29,6 +31,9 @@ public sealed class MovementTrack
     public bool HasPosition { get; private set; }
 
     public bool IsMoving => _waypoints.Count > 0;
+
+    /// <summary>Whether the step being walked (or the last one) was run by the server.</summary>
+    public bool IsRunning => _running.Count > 0 ? _running[0] : _lastRunning;
 
     /// <summary>Metres per second while moving, zero when standing.</summary>
     public float Speed => IsMoving ? _speed : 0f;
@@ -68,13 +73,15 @@ public sealed class MovementTrack
     public void Snap(PlanarPoint point)
     {
         _waypoints.Clear();
+        _running.Clear();
         _speed = 0f;
         Position = point;
         HasPosition = true;
     }
 
     /// <summary>Queues the points of one server step, to be reached in <paramref name="secondsToArrive"/>.</summary>
-    public void Follow(IReadOnlyList<PlanarPoint> points, float secondsToArrive)
+    /// <param name="running">The server ran this step (two tiles in one tick).</param>
+    public void Follow(IReadOnlyList<PlanarPoint> points, float secondsToArrive, bool running = false)
     {
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count == 0)
@@ -89,7 +96,10 @@ public sealed class MovementTrack
         {
             var last = _waypoints.Count > 0 ? _waypoints[^1] : Position;
             if (last.DistanceTo(point) > SamePointMetres)
+            {
                 _waypoints.Add(point);
+                _running.Add(running);
+            }
         }
 
         float remaining = RemainingDistance;
@@ -113,7 +123,9 @@ public sealed class MovementTrack
             {
                 Position = next;
                 budget -= distance;
+                _lastRunning = _running[0];
                 _waypoints.RemoveAt(0);
+                _running.RemoveAt(0);
             }
             else
             {

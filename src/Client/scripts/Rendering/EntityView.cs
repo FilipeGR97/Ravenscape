@@ -71,7 +71,10 @@ public partial class EntityView : Node3D
         if (!_track.HasPosition || Tile.ChebyshevDistanceTo(tile) > SnapDistanceTiles)
             _track.Snap(target);
         else if (tile != Tile)
-            _track.Follow(runVia is { } via ? new[] { Planar(via), target } : new[] { target }, TickSeconds * MovementTrack.SmoothingTicks);
+        {
+            var steps = runVia is { } via ? new[] { Planar(via), target } : new[] { target };
+            _track.Follow(steps, TickSeconds * MovementTrack.SmoothingTicks, running: runVia is not null);
+        }
 
         Tile = tile;
         PlaceOnTrack();
@@ -101,7 +104,7 @@ public partial class EntityView : Node3D
         float yawRate = dt > 0f ? Angles.Wrap(_bodyYaw - before) / dt : 0f;
         Rotation = new Vector3(0f, _bodyYaw, 0f);
 
-        int impacts = _animator.Update(dt, _track.Speed, _track.Heading, _bodyYaw, yawRate);
+        int impacts = _animator.Update(dt, _track.Speed, _track.Heading, _bodyYaw, yawRate, _track.IsRunning);
         _model.ApplyPose(_animator.Pose, _animator.HipsOffset);
         _tools.Show(_animator.HeldItem);
         if (impacts > 0)

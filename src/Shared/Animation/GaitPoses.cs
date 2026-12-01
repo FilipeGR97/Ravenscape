@@ -9,27 +9,42 @@ namespace Ravenscape.Shared.Animation;
 /// </summary>
 public static class GaitPoses
 {
-    /// <summary>Upper-body style of a gait (degrees).</summary>
-    public readonly record struct Style(float ArmSwing, float ArmOut, float Elbow, float Lean, float HeadNod, float HipsTwist, float ChestTwist);
+    public static GaitStyle WalkStyle { get; } = new(22f, 5f, 16f, 4f, 2f, 5f, 9f);
 
-    public static Style WalkStyle { get; } = new(22f, 5f, 16f, 4f, 2f, 5f, 9f);
+    public static GaitStyle RunStyle { get; } = new(34f, 8f, 85f, 11f, -5f, 7f, 13f);
 
-    public static Style RunStyle { get; } = new(34f, 8f, 85f, 11f, -5f, 7f, 13f);
+    public static GaitStyle CarefulStyle { get; } = new(8f, 10f, 20f, 2f, 3f, 0f, 0f);
 
-    public static Style CarefulStyle { get; } = new(8f, 10f, 20f, 2f, 3f, 0f, 0f);
+    /// <summary>How far the hips may turn ahead of the chest towards a slanted step, as people do mid-turn.</summary>
+    public static float HipsLead { get; } = Angles.FromDegrees(45f);
+
+    /// <summary>
+    /// Room kept between the ankles when a step has a sideways part: a foot is about 12 cm wide and
+    /// the hips' own swing turns the feet a little more.
+    /// </summary>
+    private const float AnkleClearance = 0.08f;
 
     /// <param name="phase">Cycle phase in radians (one cycle is two steps).</param>
     /// <param name="direction">Direction of travel relative to the body: 0 forward, π back, +π/2 to the left.</param>
-    public static BodyPose Sample(Gait gait, Style style, float phase, float direction)
+    public static BodyPose Sample(Gait gait, GaitStyle style, float phase, float direction)
     {
         float cycle = Fraction(phase / MathF.Tau);
-        float twist = Angles.FromDegrees(style.HipsTwist) * -MathF.Cos(phase) * MathF.Cos(direction);
-        // Moving at a slant, the feet stand wider so the sideways part of the step cannot cross them.
-        float sideways = MathF.Min(1f, 1.3f * MathF.Abs(MathF.Sin(direction)));
-        float spread = MathF.Max(gait.Spread, gait.Spread + ((Gait.SidewaysSpread - gait.Spread) * sideways));
-        var left = FootTarget(gait, 1f, cycle, direction, spread);
-        var right = FootTarget(gait, -1f, Fraction(cycle + 0.5f), direction, spread);
 
+        // A walk or run at a slant (rounding a corner) turns the hips towards the step, up to
+        // HipsLead, and the chest twists back to keep facing ahead. Sidesteps keep the hips square.
+        bool forwardGait = gait.Spread < Gait.SidewaysSpread;
+        float fromAxis = MathF.Abs(direction) <= MathF.PI / 2f ? direction : Angles.Wrap(direction - MathF.PI);
+        float lead = forwardGait ? Math.Clamp(fromAxis, -HipsLead, HipsLead) : 0f;
+
+        // Whatever part of the step still goes sideways for the hips widens the stance just enough
+        // that the feet cannot meet.
+        float half = gait.Stride * gait.Stance / 2f;
+        float sideways = half * MathF.Abs(MathF.Sin(direction - lead));
+        float spread = MathF.Max(gait.Spread, sideways + AnkleClearance);
+        var left = FootTarget(gait, 1f, cycle, direction, spread, lead);
+        var right = FootTarget(gait, -1f, Fraction(cycle + 0.5f), direction, spread, lead);
+
+        float twist = lead + (Angles.FromDegrees(style.HipsTwist) * -MathF.Cos(phase) * MathF.Cos(direction));
         float hips = MathF.Min(BodyProportions.HipHeight, MathF.Min(HipsCeiling(gait, 1f, left, twist), HipsCeiling(gait, -1f, right, twist)));
         var leftLeg = Leg(1f, hips, left, twist);
         var rightLeg = Leg(-1f, hips, right, twist);
@@ -43,7 +58,8 @@ public static class GaitPoses
             leftArm: ArmPose.Degrees(swing, style.ArmOut, style.Elbow + (10f * MathF.Max(0f, swing / MathF.Max(style.ArmSwing, 1f)))),
             rightArm: ArmPose.Degrees(-swing, style.ArmOut, style.Elbow + (10f * MathF.Max(0f, -swing / MathF.Max(style.ArmSwing, 1f)))),
             leftLeg: leftLeg,
-            rightLeg: rightLeg) with { HipsTwist = twist };
+            rightLeg: rightLeg);
+        pose = pose with { HipsTwist = twist, SpineTwist = pose.SpineTwist - lead };
 
         // Hips sit exactly at the height the feet were solved for (Grounding reads it back).
         return pose with { HipsLift = hips - BodyProportions.HipHeight + Grounding.Clearance(pose) };
@@ -52,7 +68,8 @@ public static class GaitPoses
     private readonly record struct Foot(float X, float Y, float Z, float ToeLift);
 
     /// <param name="cycle">This foot's own place in the cycle, 0 to 1; 0 is its heel landing.</param>
-    private static Foot FootTarget(Gait gait, float side, float cycle, float direction, float spread)
+    /// <param name="lead">How far the hips turned towards the step: the feet stand either side of the hips.</param>
+    private static Foot FootTarget(Gait gait, float side, float cycle, float direction, float spread, float lead)
     {
         float half = gait.Stride * gait.Stance / 2f;
         float along, lift, toe;
@@ -77,10 +94,11 @@ public static class GaitPoses
         float roll = toe < 0f
             ? (BodyProportions.ToeAheadOfAnkle * (1f - MathF.Cos(toe))) - (BodyProportions.AnkleHeight * MathF.Sin(toe))
             : (BodyProportions.HeelBehindAnkle * (MathF.Cos(toe) - 1f)) - (BodyProportions.AnkleHeight * MathF.Sin(toe));
+        // The roll happens along the foot, which points where the hips point.
         return new Foot(
-            (side * spread) + (along * MathF.Sin(direction)),
+            (side * spread * MathF.Cos(lead)) + (along * MathF.Sin(direction)) + (roll * MathF.Sin(lead)),
             Grounding.AnkleAboveSole(toe) + lift,
-            (along * MathF.Cos(direction)) + roll,
+            (-side * spread * MathF.Sin(lead)) + (along * MathF.Cos(direction)) + (roll * MathF.Cos(lead)),
             toe);
     }
 

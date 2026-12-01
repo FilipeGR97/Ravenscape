@@ -153,6 +153,8 @@ Visto em 2026-11-30 e confirmado agora:
   - o pé de apoio fica fixo no chão e a perna o alcança por cinemática inversa;
   - o calcanhar toca primeiro, o pé sai pela ponta, e o quadril desce só o necessário;
   - de lado, é passo-junta, sem cruzar as pernas;
+  - numa curva, o quadril vira primeiro (até 45°) e o tronco acompanha;
+  - a corrida é decidida pelo servidor, não pela velocidade de recuperação;
   - os pés seguem a direção real do movimento, inclusive em diagonal.
 - **Andar contínuo:**
   - o boneco percorre a fila de tiles mirando chegar 1,1 tick depois, então nunca para entre dois passos;

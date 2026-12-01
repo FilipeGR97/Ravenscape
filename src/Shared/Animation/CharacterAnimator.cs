@@ -20,13 +20,13 @@ public sealed class CharacterAnimator
     public const float ActionFadeInSeconds = 0.22f;
     public const float ActionFadeOutSeconds = 0.25f;
 
-    private const float MovingSpeed = 0.05f;
-
     private float _time;
     private float _phase;
-    private BodyPose _fadeFrom;
-    private float _fade = 1f;
+    private BodyPose _movementFrom;
+    private float _movementFade = 1f;
     private BodyPose _movementPose;
+    private BodyPose _actionSwitchFrom;
+    private float _actionSwitchFade = 1f;
     private ActionClip? _action;
     private ActionClip? _fadingAction;
     private float _actionTime;
@@ -37,7 +37,8 @@ public sealed class CharacterAnimator
     public CharacterAnimator()
     {
         _movementPose = LocomotionPoses.Idle(0f);
-        _fadeFrom = _movementPose;
+        _movementFrom = _movementPose;
+        _actionSwitchFrom = _movementPose;
         Pose = _movementPose;
     }
 
@@ -64,6 +65,15 @@ public sealed class CharacterAnimator
         if (ReferenceEquals(clip, _action))
             return;
 
+        // The same action coming back while it fades out (a one-tick gap from the server) carries
+        // on where it was instead of starting the swing over.
+        if (clip is not null && ReferenceEquals(clip, _fadingAction))
+        {
+            _action = clip;
+            _fadingAction = null;
+            return;
+        }
+
         if (clip is null)
         {
             _fadingAction = _action;
@@ -73,7 +83,11 @@ public sealed class CharacterAnimator
 
         // Another action while one shows: blend from the current pose instead of popping.
         if (_actionWeight > 0f)
-            StartCrossfade();
+        {
+            _actionSwitchFrom = Pose;
+            _actionSwitchFade = 0f;
+        }
+
         _action = clip;
         _fadingAction = null;
         _actionTime = 0f;
@@ -85,36 +99,41 @@ public sealed class CharacterAnimator
     /// <param name="heading">Yaw of the step, or null when standing.</param>
     /// <param name="bodyYaw">Where the body faces.</param>
     /// <param name="yawRate">How fast the body turns (radians per second, positive to the left).</param>
-    public int Update(float seconds, float speed, float? heading, float bodyYaw, float yawRate)
+    /// <param name="running">The server ran the current step.</param>
+    public int Update(float seconds, float speed, float? heading, float bodyYaw, float yawRate, bool running = false)
     {
         float dt = MathF.Max(seconds, 0f);
-        _time += dt;
-        bool moving = heading is not null && speed > MovingSpeed;
+        // Wrapped on the idle's common period so breathing stays smooth after hours of play.
+        _time = (_time + dt) % LocomotionPoses.IdleLoopSeconds;
+        bool moving = heading is not null && speed > MovementAnimationSelector.StandingSpeed;
         _stillFor = moving ? 0f : _stillFor + dt;
-        UpdateMovement(dt, speed, heading, bodyYaw, yawRate, moving);
+        UpdateMovement(dt, speed, heading, bodyYaw, yawRate, moving, running);
         int impacts = UpdateAction(dt, moving);
 
         var pose = _movementPose;
         if (CurrentClip is { } clip && _actionWeight > 0f)
             pose = BodyPose.Blend(pose, clip.Sample(_actionTime), _actionWeight, clip.Mask);
-        if (_fade < 1f)
-            pose = BodyPose.Lerp(_fadeFrom, pose, SmoothStep(_fade));
+        _actionSwitchFade = MathF.Min(1f, _actionSwitchFade + (dt / CrossfadeSeconds));
+        if (_actionSwitchFade < 1f)
+            pose = BodyPose.Lerp(_actionSwitchFrom, pose, SmoothStep(_actionSwitchFade));
         Pose = pose;
         return impacts;
     }
 
-    private void UpdateMovement(float dt, float speed, float? heading, float bodyYaw, float yawRate, bool moving)
+    private void UpdateMovement(float dt, float speed, float? heading, float bodyYaw, float yawRate, bool moving, bool running)
     {
-        var next = MovementAnimationSelector.Select(bodyYaw, heading, speed, yawRate);
+        var next = MovementAnimationSelector.Select(bodyYaw, heading, speed, yawRate, running);
         if (!moving && LocomotionPoses.StrideOf(Movement) > 0f && _stillFor < StopGraceSeconds)
             next = Movement; // Feet stay where they are until the next step arrives.
         if (next != Movement)
         {
-            StartCrossfade();
+            // Only the movement layer blends: a swing playing over it keeps going untouched.
+            _movementFrom = _movementPose;
+            _movementFade = 0f;
             Movement = next;
         }
 
-        _fade = MathF.Min(1f, _fade + (dt / CrossfadeSeconds));
+        _movementFade = MathF.Min(1f, _movementFade + (dt / CrossfadeSeconds));
         float stride = LocomotionPoses.StrideOf(Movement);
         if (stride > 0f)
             _phase += speed * dt / stride * MathF.Tau;
@@ -125,7 +144,8 @@ public sealed class CharacterAnimator
             _direction = Angles.Wrap(step - bodyYaw);
         else if (LocomotionPoses.StrideOf(Movement) == 0f)
             _direction = null;
-        _movementPose = LocomotionPoses.Sample(Movement, _phase, _time, _direction);
+        var sampled = LocomotionPoses.Sample(Movement, _phase, _time, _direction);
+        _movementPose = _movementFade < 1f ? BodyPose.Lerp(_movementFrom, sampled, SmoothStep(_movementFade)) : sampled;
     }
 
     private int UpdateAction(float dt, bool moving)
@@ -142,12 +162,6 @@ public sealed class CharacterAnimator
         float before = _actionTime;
         _actionTime += dt;
         return showing ? clip.ImpactsBetween(before, _actionTime) : 0;
-    }
-
-    private void StartCrossfade()
-    {
-        _fadeFrom = Pose;
-        _fade = 0f;
     }
 
     private static float SmoothStep(float t) => t * t * (3f - (2f * t));
