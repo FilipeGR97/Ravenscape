@@ -26,10 +26,34 @@ public static class MeshMerger
         IReadOnlyList<MeshPart> parts, float jitter, Material material, Vector2? shadeSpan = null, Vector3 origin = default)
     {
         ArgumentNullException.ThrowIfNull(parts);
-        var triangles = new List<(Vector3 A, Vector3 B, Vector3 C, Vector3 Outward, Color Color)>();
+        var triangles = new List<Triangle>();
         foreach (var part in parts)
-            CollectTriangles(part, jitter, triangles);
+            CollectTriangles(part, jitter, bone: -1, triangles);
+        return Build(triangles, material, shadeSpan, origin, skinned: false);
+    }
 
+    /// <summary>
+    /// Like <see cref="MergeFlat"/>, but every group of pieces is bound to one skeleton bone, so one
+    /// mesh (one draw call) bends at every joint. Pieces are modelled in place in the rest pose.
+    /// </summary>
+    public static ArrayMesh MergeSkinned(
+        IEnumerable<(int Bone, IReadOnlyList<MeshPart> Parts)> groups, float jitter, Material material, Vector2 shadeSpan)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        var triangles = new List<Triangle>();
+        foreach (var (bone, parts) in groups)
+        {
+            foreach (var part in parts)
+                CollectTriangles(part, jitter, bone, triangles);
+        }
+
+        return Build(triangles, material, shadeSpan, Vector3.Zero, skinned: true);
+    }
+
+    private readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, Vector3 Outward, Color Color, int Bone);
+
+    private static ArrayMesh Build(List<Triangle> triangles, Material material, Vector2? shadeSpan, Vector3 origin, bool skinned)
+    {
         float minY = shadeSpan?.X ?? (triangles.Count == 0 ? 0f : triangles.Min(t => Mathf.Min(t.A.Y, Mathf.Min(t.B.Y, t.C.Y))));
         float maxY = shadeSpan?.Y ?? (triangles.Count == 0 ? 1f : triangles.Max(t => Mathf.Max(t.A.Y, Mathf.Max(t.B.Y, t.C.Y))));
         float span = Mathf.Max(maxY - minY, 0.01f);
@@ -37,9 +61,11 @@ public static class MeshMerger
         var vertices = new Vector3[triangles.Count * 3];
         var normals = new Vector3[vertices.Length];
         var colors = new Color[vertices.Length];
+        var bones = skinned ? new int[vertices.Length * 4] : null;
+        var weights = skinned ? new float[vertices.Length * 4] : null;
         for (int i = 0; i < triangles.Count; i++)
         {
-            var (a, b, c, outward, color) = triangles[i];
+            var (a, b, c, outward, color, bone) = triangles[i];
             // Godot draws clockwise faces as the front, so seen from outside the cross product of a
             // front face points inwards. The source normals say which side is out.
             if ((b - a).Cross(c - a).Dot(outward) > 0f)
@@ -53,6 +79,15 @@ public static class MeshMerger
             (vertices[v], vertices[v + 1], vertices[v + 2]) = (a - origin, b - origin, c - origin);
             normals[v] = normals[v + 1] = normals[v + 2] = normal;
             colors[v] = colors[v + 1] = colors[v + 2] = shaded;
+            if (bones is not null && weights is not null)
+            {
+                // Rigid binding: each vertex follows its one bone fully.
+                for (int k = 0; k < 3; k++)
+                {
+                    bones[(v + k) * 4] = bone;
+                    weights[(v + k) * 4] = 1f;
+                }
+            }
         }
 
         var arrays = new Godot.Collections.Array();
@@ -60,6 +95,11 @@ public static class MeshMerger
         arrays[(int)Mesh.ArrayType.Vertex] = vertices;
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.Color] = colors;
+        if (bones is not null && weights is not null)
+        {
+            arrays[(int)Mesh.ArrayType.Bones] = bones;
+            arrays[(int)Mesh.ArrayType.Weights] = weights;
+        }
 
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
@@ -67,8 +107,7 @@ public static class MeshMerger
         return mesh;
     }
 
-    private static void CollectTriangles(
-        MeshPart part, float jitter, List<(Vector3, Vector3, Vector3, Vector3, Color)> into)
+    private static void CollectTriangles(MeshPart part, float jitter, int bone, List<Triangle> into)
     {
         var arrays = part.Mesh.SurfaceGetArrays(0);
         var source = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -86,7 +125,7 @@ public static class MeshMerger
             var (a, b, c) = (placed[ia], placed[ib], placed[ic]);
             if ((b - a).Cross(c - a).LengthSquared() < 1e-10f)
                 continue; // Poles of spheres and cones collapse into slivers: nothing to draw.
-            into.Add((a, b, c, outward, part.Color));
+            into.Add(new Triangle(a, b, c, outward, part.Color, bone));
         }
     }
 

@@ -138,6 +138,48 @@ Notas de cada patch, do mais recente para o mais antigo.
 - Trocar de mapa no futuro mantém o preset de gráficos. A atmosfera para de se atualizar a cada quadro depois que a transição termina.
 - A ajuda na tela cita o F4 (gráficos).
 
+### Boneco v2 — esqueleto e animação (pedido do dono, 2026-12-01)
+- **Esqueleto de verdade:**
+  - 13 ossos: quadril, tronco, cabeça, braço e antebraço, coxa, canela e pé.
+  - Uma malha só por personagem (1 draw call em vez de 5).
+  - Cotovelos e joelhos dobram, com articulações arredondadas para não abrir fresta.
+- **Corpo refeito:**
+  - peito mais largo que a cintura;
+  - mãos maiores com polegar;
+  - bota com bico, sola e dobra no cano;
+  - queixo marcado, e a cabeça um pouco maior.
+- **Duas camadas de animação:**
+  - O movimento (parado, andar, correr, de lado, de costas, virar no lugar) e a ação (cortar, minerar, acender fogo) tocam juntos.
+  - A ação comanda braços e tronco, e as pernas seguem o movimento.
+  - Toda troca de animação é suavizada.
+- **Pés plantados (cinemática inversa):**
+  - O pé de apoio fica parado no chão enquanto o corpo passa por cima: não escorrega mais.
+  - O calcanhar toca primeiro, o pé sai pela ponta, e o quadril sobe e desce na medida certa.
+  - A corrida tem fase no ar.
+  - Andar de lado é passo-junta: as pernas nunca se cruzam.
+  - Em diagonal, os pés também ficam plantados.
+- **Andar contínuo:**
+  - O boneco percorre os tiles na ordem, sem cortar quina, e nunca para entre dois ticks. Antes parava um instante e parecia deslizar ou flutuar.
+  - Se fica para trás, acelera para alcançar o servidor.
+  - O corpo vira com velocidade limitada.
+- **Ações:**
+  - Cortar é um golpe na horizontal, com o tronco girando.
+  - Minerar é um golpe por cima da cabeça, com o corpo descendo junto.
+  - Acender fogo é ajoelhado, batendo a pederneira.
+  - A ferramenta aparece na mão só durante a ação.
+  - O som sai no instante do impacto.
+  - Pedir a mesma ação de novo não reinicia o golpe.
+- **Lógica sem Godot e com testes**, em `src/Shared/Animation/` (o cliente só desenha a pose). Os testes garantem que:
+  - o pé plantado não escorrega;
+  - a sola toca o chão;
+  - os pés nunca se cruzam;
+  - joelhos e cotovelos nunca dobram ao contrário;
+  - há um impacto por golpe;
+  - o boneco não para entre ticks.
+- **Folha de animação** para conferir cada movimento de perto: `-- --photo=X,Z,0,10,10 --anim-sheet`.
+- **Estudo completo do xrsps** (código e 589 commits), só técnica e categorias, em [REFERENCIA_ANIMACAO.md](REFERENCIA_ANIMACAO.md).
+- **Desempenho:** vila no Médio a 157 FPS e 110 draw calls (antes, 151 e 119).
+
 ### Decisão do dono: personagem
 - O personagem ganha um **corpo base procedural nosso ainda no Patch 2.5**, para as capturas de herói não mostrarem uma cápsula. Estrutura clássica: 7 partes (cabelo, barba, tronco, braços, mãos, pernas, pés), 5 cores trocáveis (cabelo, tronco, pernas, pés, pele), animações de parado e andar. Equipamento e animações de combate continuam no Patch 4.
 - O projeto aberto xrsps (emulador de Old School RuneScape) foi estudado só pela técnica. Os modelos, o mapa e as fontes dele são da Jagex e **não** são usados nem consultados como base.

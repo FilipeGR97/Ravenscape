@@ -1,0 +1,63 @@
+using Ravenscape.Shared.Animation;
+
+namespace Ravenscape.Shared.Tests.Animation;
+
+public sealed class MovementAnimationSelectorTests
+{
+    private static readonly float Walk = MovementAnimationSelector.WalkSpeed;
+    private static readonly float Run = MovementAnimationSelector.WalkSpeed * 2f;
+
+    [Fact]
+    public void Standing_StillIsIdle()
+    {
+        Assert.Equal(MovementAnimation.Idle, MovementAnimationSelector.Select(0f, null, 0f, 0f));
+    }
+
+    [Theory]
+    [InlineData(2f, MovementAnimation.TurnLeft)]
+    [InlineData(-2f, MovementAnimation.TurnRight)]
+    [InlineData(0.1f, MovementAnimation.Idle)]
+    public void Standing_WhileTurning_PlaysTheTurn(float yawRate, MovementAnimation expected)
+    {
+        Assert.Equal(expected, MovementAnimationSelector.Select(0f, null, 0f, yawRate));
+    }
+
+    [Theory]
+    [InlineData(0f, MovementAnimation.Walk)]
+    [InlineData(40f, MovementAnimation.Walk)]
+    [InlineData(90f, MovementAnimation.WalkLeft)]
+    [InlineData(-90f, MovementAnimation.WalkRight)]
+    [InlineData(180f, MovementAnimation.WalkBack)]
+    [InlineData(-150f, MovementAnimation.WalkBack)]
+    public void Walking_PicksTheDirectionRelativeToTheBody(float stepDegrees, MovementAnimation expected)
+    {
+        float bodyYaw = 1f; // Any facing: only the difference matters.
+        float heading = bodyYaw + Angles.FromDegrees(stepDegrees);
+        Assert.Equal(expected, MovementAnimationSelector.Select(bodyYaw, heading, Walk, 0f));
+    }
+
+    [Theory]
+    [InlineData(0f, MovementAnimation.Run)]
+    [InlineData(90f, MovementAnimation.RunLeft)]
+    [InlineData(-90f, MovementAnimation.RunRight)]
+    [InlineData(180f, MovementAnimation.RunBack)]
+    public void Running_UsesTheRunVariant(float stepDegrees, MovementAnimation expected)
+    {
+        Assert.Equal(expected, MovementAnimationSelector.Select(0f, Angles.FromDegrees(stepDegrees), Run, 0f));
+    }
+
+    [Fact]
+    public void ADiagonalWalk_StaysAWalk()
+    {
+        float diagonal = Walk * MathF.Sqrt(2f);
+        Assert.Equal(MovementAnimation.Walk, MovementAnimationSelector.Select(0f, 0f, diagonal, 0f));
+    }
+
+    [Fact]
+    public void FacingLeft_IsPositiveYaw_SoAStepToPlusXIsToTheLeftOfABodyFacingPlusZ()
+    {
+        // A body facing +Z has its left on +X (art bible: the figure is modelled facing +Z).
+        float stepTowardsPlusX = new PlanarPoint(0f, 0f).YawTowards(new PlanarPoint(1f, 0f));
+        Assert.Equal(MovementAnimation.WalkLeft, MovementAnimationSelector.Select(0f, stepTowardsPlusX, Walk, 0f));
+    }
+}

@@ -124,6 +124,8 @@ public partial class Main : Node3D
         _atmosphere.SetAtmosphere(_content.Map.AtmosphereAt(_content.Map.PlayerSpawn));
         _camera.FocusOn(TileSpace.Center(_content.Map.PlayerSpawn));
         _photoTile = PhotoMode.Apply(_camera, new[] { GetNode<CanvasLayer>("Ui"), GetNode<CanvasLayer>("Hud"), GetNode<CanvasLayer>("PerformanceOverlay") });
+        if (AnimationSheet.Requested && _photoTile is { } sheetTile)
+            AddChild(AnimationSheet.Create(sheetTile));
         return true;
     }
 
@@ -151,8 +153,13 @@ public partial class Main : Node3D
 
     private void OnToolStrike(int entityId, EntityActivity activity)
     {
-        if (entityId == _playerEntityId)
-            _sounds.Play(activity == EntityActivity.Mining ? SoundBank.Pick : SoundBank.Chop, -10f);
+        if (entityId != _playerEntityId)
+            return;
+        // Striking the flint has no sound of its own yet (Patch 6 brings the fire sounds).
+        if (activity == EntityActivity.Mining)
+            _sounds.Play(SoundBank.Pick, -10f);
+        else if (activity == EntityActivity.Woodcutting)
+            _sounds.Play(SoundBank.Chop, -10f);
     }
 
     private void OnMessageReceived(ServerMessage message)

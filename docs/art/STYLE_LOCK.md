@@ -17,7 +17,7 @@ Peças de apoio:
 
 | Peça | Captura |
 |---|---|
-| Corpo base do personagem | ![Personagem](style-lock/personagem_base.jpg) |
+| Corpo base do personagem (Boneco v2: esqueleto, pose parada viva) | ![Personagem](style-lock/personagem_base.jpg) |
 | UI skin v1 (moldura, ícones-base, tooltip, botões, hit splats) | ![UI](style-lock/ui_skin_v1.jpg) |
 
 ## 2. Linguagem de forma
@@ -113,5 +113,7 @@ Peças de apoio:
 | Floresta | `60,40,100,22,15` | — |
 | Selvagem | `92,237,10,22,11` | — |
 | Folha de UI | `124,118,0,40,20` | troque `--photo-hide-ui` por `--ui-sheet` |
+| Personagem | `129,113,0,8,3.2` | o jogador salvo nesse tile |
+| Folha de animação | `128,128,0,10,10` | acrescente `--anim-sheet` (giro `180` mostra a segunda fileira) |
 
 Use 300 quadros: a atmosfera leva de 2 a 3 segundos para chegar no perfil do lugar.

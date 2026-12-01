@@ -11,6 +11,7 @@ Leia antes de qualquer tarefa:
 - `README.md` (visão geral)
 - `docs/HABILIDADES.md` (catálogo aprovado de habilidades e combate; **fonte de verdade** para habilidades, fórmulas e Nível de Combate)
 - `docs/REFERENCIA_COMBATE.md` (estudo + proposta de combate, morte, PvP, hub, coleta Clássica/Ativa e minérios; números são valores iniciais para `data/`; a camada dinâmica e o Modo Ativo entram **atrás de chave**)
+- `docs/REFERENCIA_ANIMACAO.md` (estudo de animação e sistemas de um MMO clássico: duas camadas, catálogo do que animar por patch, lições de bugs; só técnica, nada de conteúdo de terceiros)
 - `docs/art/ART_BIBLE.md`, `ART_PIPELINE.md` e `ART_ROADMAP.md` (direção de arte, produção de arte e arte por patch)
 - `docs/spec-completo.md` (spec longa, referência de longo prazo; **não** implementar tudo de uma vez). *Ainda não está no repositório.*
 
